@@ -23,4 +23,5 @@
 - [x] Copied app source from the uploaded ZIP; enabled Lovable Cloud.
 - [x] Re-applied all 29 database migrations verbatim.
 - [x] Installed packages from the source package.json.
-- [ ] Verify build and screens after all migrations.
+- [x] Typecheck clean; sign-in screen loads with no errors.
+- [ ] Owner creates the first account (becomes admin) and checks screens signed in.
