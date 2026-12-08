@@ -1,5 +1,13 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": []
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796750925689,
+      "tag": "0000_import_profiles_roles_and_inventory_tables",
+      "breakpoints": true
+    }
+  ]
 }
