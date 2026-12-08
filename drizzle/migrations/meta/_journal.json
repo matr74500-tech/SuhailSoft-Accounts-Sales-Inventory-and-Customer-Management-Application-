@@ -22,6 +22,20 @@
       "when": 1796751070483,
       "tag": "0002_import_minimums_backups_permissions_and_shelves",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796751209663,
+      "tag": "0003_import_cleanup_currencies_sales_and_customers",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796751307934,
+      "tag": "0004_import_sale_drafts_posting_vouchers_and_suppliers",
+      "breakpoints": true
     }
   ]
 }
