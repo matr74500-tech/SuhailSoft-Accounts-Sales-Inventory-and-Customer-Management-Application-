@@ -99,6 +99,13 @@
       "when": 1796752510477,
       "tag": "0013_import_accounting_ledgers_and_offline_cash",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796752597167,
+      "tag": "0014_import_accounting_features_and_sales_documents",
+      "breakpoints": true
     }
   ]
 }

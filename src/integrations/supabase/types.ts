@@ -365,6 +365,63 @@ export type Database = {
         }
         Relationships: []
       }
+      budgets: {
+        Row: {
+          account_id: string
+          amount: number
+          created_at: string
+          fiscal_year_id: string
+          id: string
+          period_number: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          amount: number
+          created_at?: string
+          fiscal_year_id: string
+          id?: string
+          period_number?: number | null
+        }
+        Update: {
+          account_id?: string
+          amount?: number
+          created_at?: string
+          fiscal_year_id?: string
+          id?: string
+          period_number?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budgets_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budgets_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trial_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budgets_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "v_trial_balance"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "budgets_fiscal_year_id_fkey"
+            columns: ["fiscal_year_id"]
+            isOneToOne: false
+            referencedRelation: "fiscal_years"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cash_shifts: {
         Row: {
           closed_at: string | null
@@ -484,6 +541,45 @@ export type Database = {
         }
         Relationships: []
       }
+      cost_centers: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          parent_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          parent_id?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          parent_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cost_centers_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "cost_centers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       currencies: {
         Row: {
           active: boolean
@@ -585,15 +681,21 @@ export type Database = {
           address: string
           balance_yer: number
           code: string | null
+          commercial_register: string
           created_at: string
           credit_limit_yer: number
           customer_type: string
+          email: string
           id: string
           inactive_alert_enabled: boolean
           last_sale_at: string | null
           name: string
+          notes: string
+          operation_id: string | null
           phone: string
+          sales_rep_id: string | null
           secondary_phone: string | null
+          tax_number: string
           updated_at: string
         }
         ComputedFields: never
@@ -602,15 +704,21 @@ export type Database = {
           address?: string
           balance_yer?: number
           code?: string | null
+          commercial_register?: string
           created_at?: string
           credit_limit_yer?: number
           customer_type?: string
+          email?: string
           id?: string
           inactive_alert_enabled?: boolean
           last_sale_at?: string | null
           name: string
+          notes?: string
+          operation_id?: string | null
           phone?: string
+          sales_rep_id?: string | null
           secondary_phone?: string | null
+          tax_number?: string
           updated_at?: string
         }
         Update: {
@@ -618,18 +726,32 @@ export type Database = {
           address?: string
           balance_yer?: number
           code?: string | null
+          commercial_register?: string
           created_at?: string
           credit_limit_yer?: number
           customer_type?: string
+          email?: string
           id?: string
           inactive_alert_enabled?: boolean
           last_sale_at?: string | null
           name?: string
+          notes?: string
+          operation_id?: string | null
           phone?: string
+          sales_rep_id?: string | null
           secondary_phone?: string | null
+          tax_number?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "customers_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "sales_representatives"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       daily_cash_closings: {
         Row: {
@@ -673,6 +795,145 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "currencies"
             referencedColumns: ["code"]
+          },
+        ]
+      }
+      delivery_note_items: {
+        Row: {
+          delivery_id: string
+          id: string
+          price_tier: string
+          product_id: string
+          quantity: number
+          total_yer: number
+          unit_price_yer: number
+        }
+        ComputedFields: never
+        Insert: {
+          delivery_id: string
+          id?: string
+          price_tier?: string
+          product_id: string
+          quantity: number
+          total_yer?: number
+          unit_price_yer?: number
+        }
+        Update: {
+          delivery_id?: string
+          id?: string
+          price_tier?: string
+          product_id?: string
+          quantity?: number
+          total_yer?: number
+          unit_price_yer?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_note_items_delivery_id_fkey"
+            columns: ["delivery_id"]
+            isOneToOne: false
+            referencedRelation: "delivery_notes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_note_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      delivery_notes: {
+        Row: {
+          created_at: string
+          currency_code: string
+          customer_id: string | null
+          customer_name: string
+          delivery_address: string
+          delivery_date: string | null
+          driver_name: string
+          exchange_rate_to_yer: number
+          id: string
+          notes: string
+          number: number
+          sales_rep_id: string | null
+          source_invoice_id: string | null
+          status: string
+          subtotal_yer: number
+          total_qty: number
+          vehicle_no: string
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency_code?: string
+          customer_id?: string | null
+          customer_name?: string
+          delivery_address?: string
+          delivery_date?: string | null
+          driver_name?: string
+          exchange_rate_to_yer?: number
+          id?: string
+          notes?: string
+          number?: number
+          sales_rep_id?: string | null
+          source_invoice_id?: string | null
+          status?: string
+          subtotal_yer?: number
+          total_qty?: number
+          vehicle_no?: string
+          warehouse_id: string
+        }
+        Update: {
+          created_at?: string
+          currency_code?: string
+          customer_id?: string | null
+          customer_name?: string
+          delivery_address?: string
+          delivery_date?: string | null
+          driver_name?: string
+          exchange_rate_to_yer?: number
+          id?: string
+          notes?: string
+          number?: number
+          sales_rep_id?: string | null
+          source_invoice_id?: string | null
+          status?: string
+          subtotal_yer?: number
+          total_qty?: number
+          vehicle_no?: string
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_notes_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_notes_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "sales_representatives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_notes_source_invoice_id_fkey"
+            columns: ["source_invoice_id"]
+            isOneToOne: false
+            referencedRelation: "sales_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_notes_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -787,8 +1048,13 @@ export type Database = {
           created_by: string | null
           currency_code: string
           effective_at: string
+          from_currency: string | null
           id: string
+          rate: number | null
+          rate_date: string | null
           rate_to_yer: number
+          source: string | null
+          to_currency: string | null
         }
         ComputedFields: never
         Insert: {
@@ -796,16 +1062,26 @@ export type Database = {
           created_by?: string | null
           currency_code: string
           effective_at?: string
+          from_currency?: string | null
           id?: string
+          rate?: number | null
+          rate_date?: string | null
           rate_to_yer: number
+          source?: string | null
+          to_currency?: string | null
         }
         Update: {
           created_at?: string
           created_by?: string | null
           currency_code?: string
           effective_at?: string
+          from_currency?: string | null
           id?: string
+          rate?: number | null
+          rate_date?: string | null
           rate_to_yer?: number
+          source?: string | null
+          to_currency?: string | null
         }
         Relationships: [
           {
@@ -928,6 +1204,65 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      fixed_assets: {
+        Row: {
+          account_id: string | null
+          accumulated_depreciation: number
+          code: string
+          cost: number
+          created_at: string
+          id: string
+          name: string
+          purchased_at: string
+          useful_life_months: number
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          accumulated_depreciation?: number
+          code: string
+          cost: number
+          created_at?: string
+          id?: string
+          name: string
+          purchased_at: string
+          useful_life_months: number
+        }
+        Update: {
+          account_id?: string | null
+          accumulated_depreciation?: number
+          code?: string
+          cost?: number
+          created_at?: string
+          id?: string
+          name?: string
+          purchased_at?: string
+          useful_life_months?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fixed_assets_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fixed_assets_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trial_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fixed_assets_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "v_trial_balance"
+            referencedColumns: ["account_id"]
+          },
+        ]
       }
       general_expenses: {
         Row: {
@@ -1258,6 +1593,7 @@ export type Database = {
           line_no: number
           party_id: string | null
           party_type: string | null
+          project_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1277,6 +1613,7 @@ export type Database = {
           line_no: number
           party_id?: string | null
           party_type?: string | null
+          project_id?: string | null
         }
         Update: {
           account_id?: string
@@ -1295,6 +1632,7 @@ export type Database = {
           line_no?: number
           party_id?: string | null
           party_type?: string | null
+          project_id?: string | null
         }
         Relationships: [
           {
@@ -1323,6 +1661,13 @@ export type Database = {
             columns: ["journal_entry_id"]
             isOneToOne: false
             referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_lines_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
@@ -1803,6 +2148,40 @@ export type Database = {
         }
         Relationships: []
       }
+      projects: {
+        Row: {
+          code: string
+          created_at: string
+          end_date: string | null
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          start_date: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          start_date?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          start_date?: string | null
+        }
+        Relationships: []
+      }
       purchase_invoices: {
         Row: {
           created_at: string
@@ -1990,6 +2369,297 @@ export type Database = {
           },
         ]
       }
+      quotation_items: {
+        Row: {
+          id: string
+          price_tier: string
+          product_id: string
+          quantity: number
+          quotation_id: string
+          total_yer: number
+          unit_price_yer: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          price_tier?: string
+          product_id: string
+          quantity: number
+          quotation_id: string
+          total_yer?: number
+          unit_price_yer?: number
+        }
+        Update: {
+          id?: string
+          price_tier?: string
+          product_id?: string
+          quantity?: number
+          quotation_id?: string
+          total_yer?: number
+          unit_price_yer?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotation_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotation_items_quotation_id_fkey"
+            columns: ["quotation_id"]
+            isOneToOne: false
+            referencedRelation: "quotations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quotations: {
+        Row: {
+          created_at: string
+          currency_code: string
+          customer_id: string | null
+          customer_name: string
+          discount_yer: number
+          exchange_rate_to_yer: number
+          id: string
+          notes: string
+          number: number
+          quotation_date: string | null
+          sales_rep_id: string | null
+          status: string
+          subtotal_yer: number
+          tax_yer: number
+          terms: string
+          total_yer: number
+          valid_until: string | null
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency_code?: string
+          customer_id?: string | null
+          customer_name?: string
+          discount_yer?: number
+          exchange_rate_to_yer?: number
+          id?: string
+          notes?: string
+          number?: number
+          quotation_date?: string | null
+          sales_rep_id?: string | null
+          status?: string
+          subtotal_yer?: number
+          tax_yer?: number
+          terms?: string
+          total_yer?: number
+          valid_until?: string | null
+          warehouse_id: string
+        }
+        Update: {
+          created_at?: string
+          currency_code?: string
+          customer_id?: string | null
+          customer_name?: string
+          discount_yer?: number
+          exchange_rate_to_yer?: number
+          id?: string
+          notes?: string
+          number?: number
+          quotation_date?: string | null
+          sales_rep_id?: string | null
+          status?: string
+          subtotal_yer?: number
+          tax_yer?: number
+          terms?: string
+          total_yer?: number
+          valid_until?: string | null
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quotations_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "sales_representatives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotations_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recurring_journal_lines: {
+        Row: {
+          account_id: string
+          cost_center_id: string | null
+          created_at: string
+          credit_base: number
+          debit_base: number
+          description: string | null
+          id: string
+          line_no: number
+          party_id: string | null
+          party_type: string | null
+          project_id: string | null
+          recurring_journal_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          cost_center_id?: string | null
+          created_at?: string
+          credit_base?: number
+          debit_base?: number
+          description?: string | null
+          id?: string
+          line_no: number
+          party_id?: string | null
+          party_type?: string | null
+          project_id?: string | null
+          recurring_journal_id: string
+        }
+        Update: {
+          account_id?: string
+          cost_center_id?: string | null
+          created_at?: string
+          credit_base?: number
+          debit_base?: number
+          description?: string | null
+          id?: string
+          line_no?: number
+          party_id?: string | null
+          party_type?: string | null
+          project_id?: string | null
+          recurring_journal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trial_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "v_trial_balance"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "recurring_journal_lines_cost_center_id_fkey"
+            columns: ["cost_center_id"]
+            isOneToOne: false
+            referencedRelation: "cost_centers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_journal_lines_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_journal_lines_recurring_journal_id_fkey"
+            columns: ["recurring_journal_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_journals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recurring_journals: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          description: string | null
+          end_date: string | null
+          entry_type: string
+          exchange_rate: number
+          fiscal_period_id: string | null
+          fiscal_year_id: string | null
+          frequency: string
+          id: string
+          name: string
+          next_run_date: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          description?: string | null
+          end_date?: string | null
+          entry_type?: string
+          exchange_rate?: number
+          fiscal_period_id?: string | null
+          fiscal_year_id?: string | null
+          frequency: string
+          id?: string
+          name: string
+          next_run_date: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          description?: string | null
+          end_date?: string | null
+          entry_type?: string
+          exchange_rate?: number
+          fiscal_period_id?: string | null
+          fiscal_year_id?: string | null
+          frequency?: string
+          id?: string
+          name?: string
+          next_run_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_journals_fiscal_period_id_fkey"
+            columns: ["fiscal_period_id"]
+            isOneToOne: false
+            referencedRelation: "fiscal_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_journals_fiscal_year_id_fkey"
+            columns: ["fiscal_year_id"]
+            isOneToOne: false
+            referencedRelation: "fiscal_years"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reorder_requests: {
         Row: {
           created_at: string
@@ -2160,8 +2830,10 @@ export type Database = {
           discount_yer: number
           display_number: string | null
           document_date: string
+          due_date: string | null
           exchange_rate_to_yer: number
           id: string
+          invoice_date: string | null
           is_backdated: boolean
           notes: string | null
           number: number
@@ -2169,6 +2841,8 @@ export type Database = {
           paid_amount: number
           payment_method: string
           posted_at: string | null
+          reference_no: string
+          sales_rep_id: string | null
           status: string
           subtotal_yer: number
           tax_yer: number
@@ -2187,8 +2861,10 @@ export type Database = {
           discount_yer?: number
           display_number?: string | null
           document_date?: string
+          due_date?: string | null
           exchange_rate_to_yer: number
           id?: string
+          invoice_date?: string | null
           is_backdated?: boolean
           notes?: string | null
           number?: number
@@ -2196,6 +2872,8 @@ export type Database = {
           paid_amount?: number
           payment_method?: string
           posted_at?: string | null
+          reference_no?: string
+          sales_rep_id?: string | null
           status?: string
           subtotal_yer?: number
           tax_yer?: number
@@ -2213,8 +2891,10 @@ export type Database = {
           discount_yer?: number
           display_number?: string | null
           document_date?: string
+          due_date?: string | null
           exchange_rate_to_yer?: number
           id?: string
+          invoice_date?: string | null
           is_backdated?: boolean
           notes?: string | null
           number?: number
@@ -2222,6 +2902,8 @@ export type Database = {
           paid_amount?: number
           payment_method?: string
           posted_at?: string | null
+          reference_no?: string
+          sales_rep_id?: string | null
           status?: string
           subtotal_yer?: number
           tax_yer?: number
@@ -2241,6 +2923,13 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_invoices_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "sales_representatives"
             referencedColumns: ["id"]
           },
           {
@@ -2323,6 +3012,138 @@ export type Database = {
           },
         ]
       }
+      sales_order_items: {
+        Row: {
+          id: string
+          order_id: string
+          price_tier: string
+          product_id: string
+          quantity: number
+          total_yer: number
+          unit_price_yer: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          order_id: string
+          price_tier?: string
+          product_id: string
+          quantity: number
+          total_yer?: number
+          unit_price_yer?: number
+        }
+        Update: {
+          id?: string
+          order_id?: string
+          price_tier?: string
+          product_id?: string
+          quantity?: number
+          total_yer?: number
+          unit_price_yer?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_order_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_orders: {
+        Row: {
+          created_at: string
+          currency_code: string
+          customer_id: string | null
+          customer_name: string
+          delivery_date: string | null
+          discount_yer: number
+          exchange_rate_to_yer: number
+          id: string
+          notes: string
+          number: number
+          order_date: string | null
+          sales_rep_id: string | null
+          status: string
+          subtotal_yer: number
+          tax_yer: number
+          terms: string
+          total_yer: number
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency_code?: string
+          customer_id?: string | null
+          customer_name?: string
+          delivery_date?: string | null
+          discount_yer?: number
+          exchange_rate_to_yer?: number
+          id?: string
+          notes?: string
+          number?: number
+          order_date?: string | null
+          sales_rep_id?: string | null
+          status?: string
+          subtotal_yer?: number
+          tax_yer?: number
+          terms?: string
+          total_yer?: number
+          warehouse_id: string
+        }
+        Update: {
+          created_at?: string
+          currency_code?: string
+          customer_id?: string | null
+          customer_name?: string
+          delivery_date?: string | null
+          discount_yer?: number
+          exchange_rate_to_yer?: number
+          id?: string
+          notes?: string
+          number?: number
+          order_date?: string | null
+          sales_rep_id?: string | null
+          status?: string
+          subtotal_yer?: number
+          tax_yer?: number
+          terms?: string
+          total_yer?: number
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_orders_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "sales_representatives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_orders_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_representatives: {
         Row: {
           active: boolean
@@ -2365,6 +3186,9 @@ export type Database = {
           condition: string
           disposition: string
           id: string
+          original_invoice_id: string | null
+          original_line_id: string | null
+          price_tier: string
           product_id: string
           quantity: number
           return_id: string
@@ -2376,6 +3200,9 @@ export type Database = {
           condition?: string
           disposition?: string
           id?: string
+          original_invoice_id?: string | null
+          original_line_id?: string | null
+          price_tier?: string
           product_id: string
           quantity: number
           return_id: string
@@ -2386,6 +3213,9 @@ export type Database = {
           condition?: string
           disposition?: string
           id?: string
+          original_invoice_id?: string | null
+          original_line_id?: string | null
+          price_tier?: string
           product_id?: string
           quantity?: number
           return_id?: string
@@ -2393,6 +3223,20 @@ export type Database = {
           unit_price_yer?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "sales_return_items_original_invoice_id_fkey"
+            columns: ["original_invoice_id"]
+            isOneToOne: false
+            referencedRelation: "sales_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_return_items_original_line_id_fkey"
+            columns: ["original_line_id"]
+            isOneToOne: false
+            referencedRelation: "sales_items"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sales_return_items_product_id_fkey"
             columns: ["product_id"]
@@ -2418,20 +3262,27 @@ export type Database = {
           currency_code: string
           customer_id: string | null
           customer_name: string | null
+          discount_yer: number
           display_number: string | null
           document_date: string
+          due_date: string | null
           exchange_rate_to_yer: number
           id: string
+          invoice_date: string | null
           invoice_id: string | null
           is_backdated: boolean
           notes: string | null
           number: number
           operation_id: string
+          paid_amount: number
           payment_method: string
           posted_at: string | null
+          reference_no: string
           refund_kind: string
+          sales_rep_id: string | null
           status: string
           subtotal_yer: number
+          tax_yer: number
           total_yer: number
           warehouse_id: string
         }
@@ -2444,20 +3295,27 @@ export type Database = {
           currency_code: string
           customer_id?: string | null
           customer_name?: string | null
+          discount_yer?: number
           display_number?: string | null
           document_date?: string
+          due_date?: string | null
           exchange_rate_to_yer: number
           id?: string
+          invoice_date?: string | null
           invoice_id?: string | null
           is_backdated?: boolean
           notes?: string | null
           number?: number
           operation_id: string
+          paid_amount?: number
           payment_method?: string
           posted_at?: string | null
+          reference_no?: string
           refund_kind?: string
+          sales_rep_id?: string | null
           status?: string
           subtotal_yer?: number
+          tax_yer?: number
           total_yer?: number
           warehouse_id: string
         }
@@ -2469,20 +3327,27 @@ export type Database = {
           currency_code?: string
           customer_id?: string | null
           customer_name?: string | null
+          discount_yer?: number
           display_number?: string | null
           document_date?: string
+          due_date?: string | null
           exchange_rate_to_yer?: number
           id?: string
+          invoice_date?: string | null
           invoice_id?: string | null
           is_backdated?: boolean
           notes?: string | null
           number?: number
           operation_id?: string
+          paid_amount?: number
           payment_method?: string
           posted_at?: string | null
+          reference_no?: string
           refund_kind?: string
+          sales_rep_id?: string | null
           status?: string
           subtotal_yer?: number
+          tax_yer?: number
           total_yer?: number
           warehouse_id?: string
         }
@@ -2506,6 +3371,13 @@ export type Database = {
             columns: ["invoice_id"]
             isOneToOne: false
             referencedRelation: "sales_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_returns_sales_rep_id_fkey"
+            columns: ["sales_rep_id"]
+            isOneToOne: false
+            referencedRelation: "sales_representatives"
             referencedColumns: ["id"]
           },
           {
@@ -3035,6 +3907,65 @@ export type Database = {
         }
         Relationships: []
       }
+      tax_codes: {
+        Row: {
+          account_id: string | null
+          code: string
+          created_at: string
+          id: string
+          is_active: boolean
+          name_ar: string
+          name_en: string
+          rate: number
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          code: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name_ar: string
+          name_en: string
+          rate: number
+          type: string
+        }
+        Update: {
+          account_id?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name_ar?: string
+          name_en?: string
+          rate?: number
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tax_codes_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tax_codes_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trial_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tax_codes_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "v_trial_balance"
+            referencedColumns: ["account_id"]
+          },
+        ]
+      }
       ui_theme_settings: {
         Row: {
           accent_color: string
@@ -3154,6 +4085,76 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      vat_returns: {
+        Row: {
+          created_at: string
+          filed_at: string | null
+          filed_by: string | null
+          fiscal_period_id: string
+          fiscal_year_id: string
+          id: string
+          input_tax: number
+          net_tax_due: number
+          output_tax: number
+          period_from: string
+          period_to: string
+          purchases_vatable: number
+          sales_exempt: number
+          sales_vatable: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          filed_at?: string | null
+          filed_by?: string | null
+          fiscal_period_id: string
+          fiscal_year_id: string
+          id?: string
+          input_tax?: number
+          net_tax_due?: number
+          output_tax?: number
+          period_from: string
+          period_to: string
+          purchases_vatable?: number
+          sales_exempt?: number
+          sales_vatable?: number
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          filed_at?: string | null
+          filed_by?: string | null
+          fiscal_period_id?: string
+          fiscal_year_id?: string
+          id?: string
+          input_tax?: number
+          net_tax_due?: number
+          output_tax?: number
+          period_from?: string
+          period_to?: string
+          purchases_vatable?: number
+          sales_exempt?: number
+          sales_vatable?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vat_returns_fiscal_period_id_fkey"
+            columns: ["fiscal_period_id"]
+            isOneToOne: false
+            referencedRelation: "fiscal_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vat_returns_fiscal_year_id_fkey"
+            columns: ["fiscal_year_id"]
+            isOneToOne: false
+            referencedRelation: "fiscal_years"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       vouchers: {
         Row: {
@@ -3275,6 +4276,49 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: []
+      }
+      v_budget_vs_actual: {
+        Row: {
+          account_id: string | null
+          actual_amount: number | null
+          budget_amount: number | null
+          code: string | null
+          fiscal_year_id: string | null
+          name_ar: string | null
+          period_number: number | null
+          variance: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "budgets_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budgets_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trial_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budgets_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "v_trial_balance"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "budgets_fiscal_year_id_fkey"
+            columns: ["fiscal_year_id"]
+            isOneToOne: false
+            referencedRelation: "fiscal_years"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       v_trial_balance: {
         Row: {
@@ -3555,6 +4599,21 @@ export type Database = {
             }
             Returns: string
           }
+      save_customer_offline: {
+        Args: {
+          _address: string
+          _code: string
+          _credit_limit_yer: number
+          _customer_type: string
+          _id: string
+          _inactive_alert_enabled: boolean
+          _name: string
+          _operation_id: string
+          _phone: string
+          _secondary_phone: string
+        }
+        Returns: string
+      }
       save_payment_plan: {
         Args: {
           _customer_id: string
