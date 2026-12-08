@@ -183,6 +183,27 @@
       "when": 1796752892781,
       "tag": "0025_sale_draft_accepts_new_client_id",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796752909473,
+      "tag": "0026_drafts_accept_new_client_ids",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796752912832,
+      "tag": "0027_restrict_units_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796752918507,
+      "tag": "0028_save_reorder_limits",
+      "breakpoints": true
     }
   ]
 }

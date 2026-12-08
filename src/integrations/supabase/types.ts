@@ -4780,6 +4780,7 @@ export type Database = {
         }
         Returns: string
       }
+      save_reorder_limits: { Args: { _items: Json }; Returns: number }
       save_sale_draft: {
         Args: {
           _affects_drawer: boolean
