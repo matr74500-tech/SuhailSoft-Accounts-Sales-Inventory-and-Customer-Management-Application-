@@ -22,4 +22,5 @@
 
 - [x] Copied app source from the uploaded ZIP; enabled Lovable Cloud.
 - [ ] Re-apply the 29 database migrations from the ZIP (/tmp/imp/.../drizzle/migrations) verbatim via the migration tool, in order. Done: 0000–0010 (next: 0011).
-- [ ] Install packages from the source package.json (keep TanStack pins), then verify build and screens.
+- [x] Installed packages from the source package.json.
+- [ ] Verify build and screens after all migrations.
