@@ -67,6 +67,52 @@ export type Database = {
         }
         Relationships: []
       }
+      cash_shifts: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          counted: Json | null
+          created_at: string
+          difference: Json | null
+          expected: Json | null
+          id: string
+          notes: string | null
+          opened_at: string
+          opened_by: string | null
+          opening: NonNullable<Json>
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          counted?: Json | null
+          created_at?: string
+          difference?: Json | null
+          expected?: Json | null
+          id?: string
+          notes?: string | null
+          opened_at?: string
+          opened_by?: string | null
+          opening?: NonNullable<Json>
+          status?: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          counted?: Json | null
+          created_at?: string
+          difference?: Json | null
+          expected?: Json | null
+          id?: string
+          notes?: string | null
+          opened_at?: string
+          opened_by?: string | null
+          opening?: NonNullable<Json>
+          status?: string
+        }
+        Relationships: []
+      }
       cash_transactions: {
         Row: {
           affects_drawer: boolean
@@ -990,6 +1036,151 @@ export type Database = {
           },
         ]
       }
+      sales_return_items: {
+        Row: {
+          condition: string
+          disposition: string
+          id: string
+          product_id: string
+          quantity: number
+          return_id: string
+          total_yer: number
+          unit_price_yer: number
+        }
+        ComputedFields: never
+        Insert: {
+          condition?: string
+          disposition?: string
+          id?: string
+          product_id: string
+          quantity: number
+          return_id: string
+          total_yer: number
+          unit_price_yer: number
+        }
+        Update: {
+          condition?: string
+          disposition?: string
+          id?: string
+          product_id?: string
+          quantity?: number
+          return_id?: string
+          total_yer?: number
+          unit_price_yer?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_return_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_return_items_return_id_fkey"
+            columns: ["return_id"]
+            isOneToOne: false
+            referencedRelation: "sales_returns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_returns: {
+        Row: {
+          affects_drawer: boolean
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          customer_id: string | null
+          customer_name: string | null
+          exchange_rate_to_yer: number
+          id: string
+          invoice_id: string | null
+          notes: string | null
+          number: number
+          operation_id: string
+          payment_method: string
+          posted_at: string | null
+          refund_kind: string
+          status: string
+          subtotal_yer: number
+          total_yer: number
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          affects_drawer?: boolean
+          created_at?: string
+          created_by?: string | null
+          currency_code: string
+          customer_id?: string | null
+          customer_name?: string | null
+          exchange_rate_to_yer: number
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          number?: number
+          operation_id: string
+          payment_method?: string
+          posted_at?: string | null
+          refund_kind?: string
+          status?: string
+          subtotal_yer?: number
+          total_yer?: number
+          warehouse_id: string
+        }
+        Update: {
+          affects_drawer?: boolean
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          customer_id?: string | null
+          customer_name?: string | null
+          exchange_rate_to_yer?: number
+          id?: string
+          invoice_id?: string | null
+          notes?: string | null
+          number?: number
+          operation_id?: string
+          payment_method?: string
+          posted_at?: string | null
+          refund_kind?: string
+          status?: string
+          subtotal_yer?: number
+          total_yer?: number
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_returns_currency_code_fkey"
+            columns: ["currency_code"]
+            isOneToOne: false
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "sales_returns_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_returns_invoice_id_fkey"
+            columns: ["invoice_id"]
+            isOneToOne: false
+            referencedRelation: "sales_invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_returns_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shelf_stock: {
         Row: {
           product_id: string
@@ -1143,6 +1334,108 @@ export type Database = {
           },
           {
             foreignKeyName: "stock_movements_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_return_items: {
+        Row: {
+          id: string
+          product_id: string
+          quantity: number
+          supplier_return_id: string
+          unit_cost: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          product_id: string
+          quantity: number
+          supplier_return_id: string
+          unit_cost: number
+        }
+        Update: {
+          id?: string
+          product_id?: string
+          quantity?: number
+          supplier_return_id?: string
+          unit_cost?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_return_items_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_return_items_supplier_return_id_fkey"
+            columns: ["supplier_return_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_returns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      supplier_returns: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          notes: string | null
+          number: number
+          return_id: string | null
+          status: string
+          supplier_id: string
+          total_cost: number
+          warehouse_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          number?: number
+          return_id?: string | null
+          status?: string
+          supplier_id: string
+          total_cost?: number
+          warehouse_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          number?: number
+          return_id?: string | null
+          status?: string
+          supplier_id?: string
+          total_cost?: number
+          warehouse_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_returns_return_id_fkey"
+            columns: ["return_id"]
+            isOneToOne: false
+            referencedRelation: "sales_returns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_returns_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_returns_warehouse_id_fkey"
             columns: ["warehouse_id"]
             isOneToOne: false
             referencedRelation: "warehouses"
@@ -1329,6 +1622,10 @@ export type Database = {
       archive_customer: { Args: { _id: string }; Returns: undefined }
       archive_supplier: { Args: { _id: string }; Returns: undefined }
       can_manage_stock: { Args: { _user_id: string }; Returns: boolean }
+      close_cash_shift: {
+        Args: { _counts: Json; _id: string; _notes?: string }
+        Returns: undefined
+      }
       close_daily_cash: {
         Args: { _business_date: string; _counts: Json; _notes?: string }
         Returns: undefined
@@ -1345,6 +1642,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      open_cash_shift: { Args: { _opening?: Json }; Returns: string }
       post_purchase: {
         Args: { _items: Json; _supplier: string; _warehouse: string }
         Returns: string
@@ -1354,6 +1652,22 @@ export type Database = {
           _items: Json
           _operation_id: string
           _supplier: string
+          _warehouse: string
+        }
+        Returns: string
+      }
+      post_return: {
+        Args: {
+          _currency_code: string
+          _customer_id: string
+          _customer_name: string
+          _invoice_id: string
+          _items: Json
+          _notes: string
+          _operation_id: string
+          _payment_method: string
+          _rate_to_yer: number
+          _refund_kind: string
           _warehouse: string
         }
         Returns: string
