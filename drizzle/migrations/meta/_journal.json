@@ -8,6 +8,13 @@
       "when": 1796750925689,
       "tag": "0000_import_profiles_roles_and_inventory_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796750976713,
+      "tag": "0001_import_stock_operations_catalog_and_purchases",
+      "breakpoints": true
     }
   ]
 }
