@@ -4400,6 +4400,8 @@ export type Database = {
         Args: { _from_user: string; _to_user: string }
         Returns: undefined
       }
+      delete_general_expense: { Args: { _id: string }; Returns: undefined }
+      delete_sales_representative: { Args: { _id: string }; Returns: undefined }
       ean13: { Args: { _d12: string }; Returns: string }
       employee_can: {
         Args: { _key: string; _kind: string; _user_id: string }
@@ -4544,6 +4546,7 @@ export type Database = {
         Returns: undefined
       }
       remove_home_shortcut: { Args: { _id: string }; Returns: undefined }
+      restore_customer: { Args: { _id: string }; Returns: undefined }
       save_barcode_label_settings: {
         Args: {
           _custom_price: number
@@ -4625,6 +4628,16 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      save_price_category: {
+        Args: {
+          _active: boolean
+          _description: string
+          _id: string
+          _multiplier: number
+          _name: string
+        }
+        Returns: string
       }
       save_print_settings: {
         Args: {
