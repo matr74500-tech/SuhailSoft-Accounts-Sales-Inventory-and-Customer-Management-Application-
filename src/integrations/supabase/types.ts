@@ -16,9 +16,16 @@ export type Database = {
     Tables: {
       app_settings: {
         Row: {
+          active_marketing_slogan_index: number
+          address: string | null
           backup_max_bytes: number
+          business_activity: string | null
+          business_name: string | null
+          contact_numbers: string | null
           id: number
           inactive_customer_days: number | null
+          logo_url: string | null
+          marketing_slogans: NonNullable<Json>
           payment_methods: NonNullable<Json>
           phone: string | null
           shop_name: string
@@ -26,18 +33,32 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          active_marketing_slogan_index?: number
+          address?: string | null
           backup_max_bytes?: number
+          business_activity?: string | null
+          business_name?: string | null
+          contact_numbers?: string | null
           id?: number
           inactive_customer_days?: number | null
+          logo_url?: string | null
+          marketing_slogans?: NonNullable<Json>
           payment_methods?: NonNullable<Json>
           phone?: string | null
           shop_name?: string
           updated_at?: string
         }
         Update: {
+          active_marketing_slogan_index?: number
+          address?: string | null
           backup_max_bytes?: number
+          business_activity?: string | null
+          business_name?: string | null
+          contact_numbers?: string | null
           id?: number
           inactive_customer_days?: number | null
+          logo_url?: string | null
+          marketing_slogans?: NonNullable<Json>
           payment_methods?: NonNullable<Json>
           phone?: string | null
           shop_name?: string
@@ -816,12 +837,15 @@ export type Database = {
           margin_left: number
           margin_right: number
           margin_top: number
+          marketing_mode: string
           orientation: string
           paper_size: string
           primary_color: string
           printer_type: string | null
           secondary_color: string
           show_barcode: boolean
+          show_cashier_name: boolean
+          show_customer_balance: boolean
           show_customer_info: boolean
           show_date_time: boolean
           show_discount: boolean
@@ -833,6 +857,7 @@ export type Database = {
           show_shop_address: boolean
           show_shop_name: boolean
           show_shop_phone: boolean
+          show_tasqit: boolean
           show_tax: boolean
           show_totals: boolean
           updated_at: string
@@ -851,12 +876,15 @@ export type Database = {
           margin_left?: number
           margin_right?: number
           margin_top?: number
+          marketing_mode?: string
           orientation?: string
           paper_size?: string
           primary_color?: string
           printer_type?: string | null
           secondary_color?: string
           show_barcode?: boolean
+          show_cashier_name?: boolean
+          show_customer_balance?: boolean
           show_customer_info?: boolean
           show_date_time?: boolean
           show_discount?: boolean
@@ -868,6 +896,7 @@ export type Database = {
           show_shop_address?: boolean
           show_shop_name?: boolean
           show_shop_phone?: boolean
+          show_tasqit?: boolean
           show_tax?: boolean
           show_totals?: boolean
           updated_at?: string
@@ -885,12 +914,15 @@ export type Database = {
           margin_left?: number
           margin_right?: number
           margin_top?: number
+          marketing_mode?: string
           orientation?: string
           paper_size?: string
           primary_color?: string
           printer_type?: string | null
           secondary_color?: string
           show_barcode?: boolean
+          show_cashier_name?: boolean
+          show_customer_balance?: boolean
           show_customer_info?: boolean
           show_date_time?: boolean
           show_discount?: boolean
@@ -902,6 +934,7 @@ export type Database = {
           show_shop_address?: boolean
           show_shop_name?: boolean
           show_shop_phone?: boolean
+          show_tasqit?: boolean
           show_tax?: boolean
           show_totals?: boolean
           updated_at?: string
@@ -2401,10 +2434,12 @@ export type Database = {
           accent_color: string
           compact_mode: boolean
           created_at: string
+          feature_flags: NonNullable<Json>
           font_family: string
           font_size: string
           id: string
           language: string
+          max_discount_percent: number
           notification_enabled: boolean
           notification_importance: string
           notification_sound: boolean
@@ -2414,19 +2449,23 @@ export type Database = {
           secondary_color: string
           show_animations: boolean
           show_avatars: boolean
+          start_screen_path: string
           theme_mode: string
           updated_at: string
           user_id: string | null
+          visible_columns: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
           accent_color?: string
           compact_mode?: boolean
           created_at?: string
+          feature_flags?: NonNullable<Json>
           font_family?: string
           font_size?: string
           id?: string
           language?: string
+          max_discount_percent?: number
           notification_enabled?: boolean
           notification_importance?: string
           notification_sound?: boolean
@@ -2436,18 +2475,22 @@ export type Database = {
           secondary_color?: string
           show_animations?: boolean
           show_avatars?: boolean
+          start_screen_path?: string
           theme_mode?: string
           updated_at?: string
           user_id?: string | null
+          visible_columns?: NonNullable<Json>
         }
         Update: {
           accent_color?: string
           compact_mode?: boolean
           created_at?: string
+          feature_flags?: NonNullable<Json>
           font_family?: string
           font_size?: string
           id?: string
           language?: string
+          max_discount_percent?: number
           notification_enabled?: boolean
           notification_importance?: string
           notification_sound?: boolean
@@ -2457,9 +2500,11 @@ export type Database = {
           secondary_color?: string
           show_animations?: boolean
           show_avatars?: boolean
+          start_screen_path?: string
           theme_mode?: string
           updated_at?: string
           user_id?: string | null
+          visible_columns?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -2665,6 +2710,10 @@ export type Database = {
         Args: { _business_date: string; _counts: Json; _notes?: string }
         Returns: undefined
       }
+      copy_user_ui_settings: {
+        Args: { _from_user: string; _to_user: string }
+        Returns: undefined
+      }
       ean13: { Args: { _d12: string }; Returns: string }
       employee_can: {
         Args: { _key: string; _kind: string; _user_id: string }
@@ -2756,6 +2805,10 @@ export type Database = {
         Returns: string
       }
       post_sale: { Args: { _id: string }; Returns: undefined }
+      post_sale_offline: {
+        Args: { _id: string; _operation_id: string }
+        Returns: undefined
+      }
       post_voucher: { Args: { _id: string }; Returns: undefined }
       receive_purchase_order: { Args: { _id: string }; Returns: string }
       receive_reorder: { Args: { _id: string }; Returns: undefined }
@@ -2872,40 +2925,79 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      save_print_settings: {
-        Args: {
-          _accent_color: string
-          _copies: number
-          _document_type: string
-          _font_family: string
-          _font_size: number
-          _footer_text: string
-          _margin_bottom: number
-          _margin_left: number
-          _margin_right: number
-          _margin_top: number
-          _orientation: string
-          _paper_size: string
-          _primary_color: string
-          _printer_type: string
-          _secondary_color: string
-          _show_barcode: boolean
-          _show_customer_info: boolean
-          _show_date_time: boolean
-          _show_discount: boolean
-          _show_footer: boolean
-          _show_items_table: boolean
-          _show_logo: boolean
-          _show_payment_method: boolean
-          _show_qr_code: boolean
-          _show_shop_address: boolean
-          _show_shop_name: boolean
-          _show_shop_phone: boolean
-          _show_tax: boolean
-          _show_totals: boolean
-        }
-        Returns: undefined
-      }
+      save_print_settings:
+        | {
+            Args: {
+              _accent_color: string
+              _copies: number
+              _document_type: string
+              _font_family: string
+              _font_size: number
+              _footer_text: string
+              _margin_bottom: number
+              _margin_left: number
+              _margin_right: number
+              _margin_top: number
+              _orientation: string
+              _paper_size: string
+              _primary_color: string
+              _printer_type: string
+              _secondary_color: string
+              _show_barcode: boolean
+              _show_customer_info: boolean
+              _show_date_time: boolean
+              _show_discount: boolean
+              _show_footer: boolean
+              _show_items_table: boolean
+              _show_logo: boolean
+              _show_payment_method: boolean
+              _show_qr_code: boolean
+              _show_shop_address: boolean
+              _show_shop_name: boolean
+              _show_shop_phone: boolean
+              _show_tax: boolean
+              _show_totals: boolean
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _accent_color: string
+              _copies: number
+              _document_type: string
+              _font_family: string
+              _font_size: number
+              _footer_text: string
+              _margin_bottom: number
+              _margin_left: number
+              _margin_right: number
+              _margin_top: number
+              _marketing_mode?: string
+              _orientation: string
+              _paper_size: string
+              _primary_color: string
+              _printer_type: string
+              _secondary_color: string
+              _show_barcode: boolean
+              _show_cashier_name?: boolean
+              _show_customer_balance?: boolean
+              _show_customer_info: boolean
+              _show_date_time: boolean
+              _show_discount: boolean
+              _show_footer: boolean
+              _show_items_table: boolean
+              _show_logo: boolean
+              _show_payment_method: boolean
+              _show_qr_code: boolean
+              _show_shop_address: boolean
+              _show_shop_name: boolean
+              _show_shop_phone: boolean
+              _show_tasqit?: boolean
+              _show_tax: boolean
+              _show_totals: boolean
+            }
+            Returns: undefined
+          }
       save_product_attributes: {
         Args: { _attributes: Json; _product: string }
         Returns: undefined
@@ -2975,42 +3067,88 @@ export type Database = {
         }
         Returns: string
       }
-      save_sale_draft: {
-        Args: {
-          _affects_drawer: boolean
-          _currency_code: string
-          _customer_id: string
-          _customer_name: string
-          _discount_yer: number
-          _id: string
-          _items: Json
-          _notes: string
-          _paid_amount: number
-          _payment_method: string
-          _rate_to_yer: number
-          _tax_yer: number
-          _warehouse: string
-        }
-        Returns: string
-      }
-      save_sale_draft_offline: {
-        Args: {
-          _affects_drawer: boolean
-          _currency_code: string
-          _customer_id: string
-          _customer_name: string
-          _discount_yer: number
-          _id: string
-          _items: Json
-          _notes: string
-          _paid_amount: number
-          _payment_method: string
-          _rate_to_yer: number
-          _tax_yer: number
-          _warehouse: string
-        }
-        Returns: string
-      }
+      save_sale_draft:
+        | {
+            Args: {
+              _affects_drawer: boolean
+              _currency_code: string
+              _customer_id: string
+              _customer_name: string
+              _discount_yer: number
+              _id: string
+              _items: Json
+              _notes: string
+              _paid_amount: number
+              _payment_method: string
+              _rate_to_yer: number
+              _tax_yer: number
+              _warehouse: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _affects_drawer: boolean
+              _backdate_reason?: string
+              _currency_code: string
+              _customer_id: string
+              _customer_name: string
+              _discount_yer: number
+              _document_date?: string
+              _id: string
+              _is_backdated?: boolean
+              _items: Json
+              _manual_number?: string
+              _notes: string
+              _paid_amount: number
+              _payment_method: string
+              _rate_to_yer: number
+              _tax_yer: number
+              _warehouse: string
+            }
+            Returns: string
+          }
+      save_sale_draft_offline:
+        | {
+            Args: {
+              _affects_drawer: boolean
+              _currency_code: string
+              _customer_id: string
+              _customer_name: string
+              _discount_yer: number
+              _id: string
+              _items: Json
+              _notes: string
+              _paid_amount: number
+              _payment_method: string
+              _rate_to_yer: number
+              _tax_yer: number
+              _warehouse: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _affects_drawer: boolean
+              _backdate_reason?: string
+              _currency_code: string
+              _customer_id: string
+              _customer_name: string
+              _discount_yer: number
+              _document_date?: string
+              _id: string
+              _is_backdated?: boolean
+              _items: Json
+              _manual_number?: string
+              _notes: string
+              _paid_amount: number
+              _payment_method: string
+              _rate_to_yer: number
+              _tax_yer: number
+              _warehouse: string
+            }
+            Returns: string
+          }
       save_sales_defaults:
         | {
             Args: {
@@ -3126,26 +3264,51 @@ export type Database = {
         }
         Returns: undefined
       }
-      save_ui_theme_settings: {
-        Args: {
-          _accent_color: string
-          _compact_mode: boolean
-          _font_family: string
-          _font_size: string
-          _language: string
-          _notification_enabled: boolean
-          _notification_importance: string
-          _notification_sound: boolean
-          _notification_vibrate: boolean
-          _primary_color: string
-          _rtl_layout: boolean
-          _secondary_color: string
-          _show_animations: boolean
-          _show_avatars: boolean
-          _theme_mode: string
-        }
-        Returns: undefined
-      }
+      save_ui_theme_settings:
+        | {
+            Args: {
+              _accent_color: string
+              _compact_mode: boolean
+              _font_family: string
+              _font_size: string
+              _language: string
+              _notification_enabled: boolean
+              _notification_importance: string
+              _notification_sound: boolean
+              _notification_vibrate: boolean
+              _primary_color: string
+              _rtl_layout: boolean
+              _secondary_color: string
+              _show_animations: boolean
+              _show_avatars: boolean
+              _theme_mode: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _accent_color: string
+              _compact_mode: boolean
+              _feature_flags?: Json
+              _font_family: string
+              _font_size: string
+              _language: string
+              _max_discount_percent?: number
+              _notification_enabled: boolean
+              _notification_importance: string
+              _notification_sound: boolean
+              _notification_vibrate: boolean
+              _primary_color: string
+              _rtl_layout: boolean
+              _secondary_color: string
+              _show_animations: boolean
+              _show_avatars: boolean
+              _start_screen_path?: string
+              _theme_mode: string
+              _visible_columns?: Json
+            }
+            Returns: undefined
+          }
       save_voucher_draft: {
         Args: {
           _affects_drawer: boolean
