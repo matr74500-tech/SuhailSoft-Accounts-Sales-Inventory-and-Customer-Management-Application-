@@ -134,6 +134,13 @@
       "when": 1796752719838,
       "tag": "0018_restore_base_sale_draft_and_print_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796752746749,
+      "tag": "0019_separate_base_and_extended_save_functions",
+      "breakpoints": true
     }
   ]
 }
