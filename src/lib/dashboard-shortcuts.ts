@@ -1,0 +1,64 @@
+import type { FileRouteTypes } from "@/routeTree.gen";
+import { pageForPath } from "@/lib/permissions";
+
+export type DashboardShortcut = {
+  id: string;
+  label: string;
+  to: FileRouteTypes["fullPaths"];
+  icon: string;
+  group: "sales" | "accounting" | "inventory" | "purchases" | "tools";
+  search?: { voucher?: "receipt" | "payment"; view?: "pos" | "invoice" };
+};
+
+export const DASHBOARD_SHORTCUTS: DashboardShortcut[] = [
+  { id: "quick", label: "بيع سريع", to: "/sales/quick", icon: "Zap", group: "sales" },
+  { id: "invoice", label: "فاتورة مفصّلة", to: "/sales/invoice", icon: "FileText", group: "sales", search: { view: "invoice" } },
+  { id: "pos", label: "نقطة البيع", to: "/sales/pos", icon: "ShoppingCart", group: "sales" },
+  { id: "quotations", label: "عروض الأسعار", to: "/sales/quotations", icon: "Tags", group: "sales" },
+  { id: "sales-orders", label: "طلبات البيع", to: "/sales/orders", icon: "ClipboardList", group: "sales" },
+  { id: "delivery", label: "أذونات التسليم", to: "/sales/delivery", icon: "Truck", group: "sales" },
+  { id: "sales-returns", label: "مرتجع مبيعات", to: "/sales/returns", icon: "RotateCcw", group: "sales" },
+  { id: "customers", label: "العملاء", to: "/customers", icon: "Users", group: "sales" },
+  { id: "receipt", label: "سند قبض", to: "/customers", icon: "Receipt", group: "accounting", search: { voucher: "receipt" } },
+  { id: "payment", label: "سند صرف", to: "/customers", icon: "CreditCard", group: "accounting", search: { voucher: "payment" } },
+  { id: "cash", label: "الصندوق والإقفال", to: "/cash", icon: "Wallet", group: "accounting" },
+  { id: "expenses", label: "المصروفات", to: "/expenses", icon: "CreditCard", group: "accounting" },
+  { id: "journal", label: "القيود اليومية", to: "/accounting/journal-entry", icon: "BookOpen", group: "accounting" },
+  { id: "accounts", label: "دليل الحسابات", to: "/accounting/accounts", icon: "ListTree", group: "accounting" },
+  { id: "ledger", label: "دفتر الأستاذ", to: "/accounting/general-ledger", icon: "BookOpen", group: "accounting" },
+  { id: "trial", label: "ميزان المراجعة", to: "/accounting/trial-balance", icon: "Scale", group: "accounting" },
+  { id: "income", label: "قائمة الدخل", to: "/accounting/income-statement", icon: "TrendingUp", group: "accounting" },
+  { id: "balance", label: "الميزانية العمومية", to: "/accounting/balance-sheet", icon: "Landmark", group: "accounting" },
+  { id: "statements", label: "كشوف الحسابات", to: "/account_statements", icon: "FileText", group: "accounting" },
+  { id: "inventory", label: "الأصناف والمخزون", to: "/inventory", icon: "Boxes", group: "inventory" },
+  { id: "stocktake", label: "الجرد والإدخال", to: "/stocktake", icon: "ClipboardCheck", group: "inventory" },
+  { id: "transfers", label: "تحويل المخزون", to: "/transfers", icon: "ArrowLeftRight", group: "inventory" },
+  { id: "reorders", label: "طلبات التوريد", to: "/reorders", icon: "Truck", group: "inventory" },
+  { id: "movements", label: "حركة المخزون", to: "/movements", icon: "Move", group: "inventory" },
+  { id: "prices", label: "تحديث الأسعار", to: "/prices", icon: "Tags", group: "inventory" },
+  { id: "alerts", label: "تنبيهات المخزون", to: "/alerts", icon: "Bell", group: "inventory" },
+  { id: "purchases", label: "فاتورة مشتريات", to: "/purchases", icon: "ShoppingBag", group: "purchases" },
+  { id: "purchase-orders", label: "أوامر الشراء", to: "/purchase_orders", icon: "ClipboardList", group: "purchases" },
+  { id: "suppliers", label: "الموردون", to: "/suppliers", icon: "Truck", group: "purchases" },
+  { id: "returns", label: "المرتجعات والمردودات", to: "/returns", icon: "RotateCcw", group: "purchases" },
+  { id: "documents", label: "مراجعة الفواتير والسندات", to: "/documents_review", icon: "FileSearch", group: "tools" },
+  { id: "reports", label: "التقارير", to: "/reports", icon: "ChartNoAxesCombined", group: "tools" },
+  { id: "sales-reports", label: "تقارير المبيعات", to: "/sales/reports", icon: "TrendingUp", group: "tools" },
+  { id: "accounting", label: "لوحة المحاسبة", to: "/accounting/dashboard", icon: "Scale", group: "tools" },
+  { id: "labels", label: "ملصقات الباركود", to: "/labels", icon: "Barcode", group: "tools" },
+  { id: "catalog", label: "الكتالوج", to: "/catalog", icon: "FileText", group: "tools" },
+  { id: "backup", label: "النسخ الاحتياطي", to: "/backup", icon: "Database", group: "tools" },
+  { id: "settings", label: "الإعدادات", to: "/settings", icon: "Settings", group: "tools" },
+];
+
+export function availableDashboardShortcuts(canPage: (page: string) => boolean) {
+  return DASHBOARD_SHORTCUTS.filter(shortcut => canPage(pageForPath(shortcut.to)));
+}
+
+export function resolveSavedShortcuts(rows: { id: string; label: string; page_path: string; icon: string }[], canPage: (page: string) => boolean): DashboardShortcut[] {
+  return rows.flatMap(row => {
+    const destination = DASHBOARD_SHORTCUTS.find(shortcut => shortcut.to === row.page_path && !shortcut.search?.voucher);
+    if (!destination || !canPage(pageForPath(destination.to))) return [];
+    return [{ ...destination, id: row.id, label: row.label, icon: row.icon }];
+  });
+}

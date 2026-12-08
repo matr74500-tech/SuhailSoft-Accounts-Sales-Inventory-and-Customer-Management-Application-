@@ -10,33 +10,956 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as Account_statementsRouteImport } from './routes/account_statements'
+import { Route as Activity_logRouteImport } from './routes/activity_log'
+import { Route as AlertsRouteImport } from './routes/alerts'
+import { Route as BackupRouteImport } from './routes/backup'
+import { Route as Barcode_labelsRouteImport } from './routes/barcode_labels'
+import { Route as CashRouteImport } from './routes/cash'
+import { Route as CatalogRouteImport } from './routes/catalog'
+import { Route as CleanupRouteImport } from './routes/cleanup'
+import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as Documents_reviewRouteImport } from './routes/documents_review'
+import { Route as ExpensesRouteImport } from './routes/expenses'
+import { Route as Home_shortcutsRouteImport } from './routes/home_shortcuts'
+import { Route as InventoryRouteImport } from './routes/inventory'
+import { Route as LabelsRouteImport } from './routes/labels'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as MovementsRouteImport } from './routes/movements'
+import { Route as PricesRouteImport } from './routes/prices'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as Purchase_ordersRouteImport } from './routes/purchase_orders'
+import { Route as PurchasesRouteImport } from './routes/purchases'
+import { Route as ReordersRouteImport } from './routes/reorders'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as ReturnsRouteImport } from './routes/returns'
+import { Route as SalesRouteImport } from './routes/sales'
+import { Route as Sales_repsRouteImport } from './routes/sales_reps'
+import { Route as Sales_settingsRouteImport } from './routes/sales_settings'
+import { Route as Scanner_settingsRouteImport } from './routes/scanner_settings'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as Settings_establishmentRouteImport } from './routes/settings_establishment'
+import { Route as Settings_salesRouteImport } from './routes/settings_sales'
+import { Route as Share_settingsRouteImport } from './routes/share_settings'
+import { Route as StocktakeRouteImport } from './routes/stocktake'
+import { Route as SuppliersRouteImport } from './routes/suppliers'
+import { Route as System_timezoneRouteImport } from './routes/system_timezone'
+import { Route as TransfersRouteImport } from './routes/transfers'
+import { Route as Ui_themeRouteImport } from './routes/ui_theme'
+import { Route as UsersRouteImport } from './routes/users'
+import { Route as AccountingAccountsRouteImport } from './routes/accounting/accounts'
+import { Route as AccountingAgingRouteImport } from './routes/accounting/aging'
+import { Route as AccountingAuditLogRouteImport } from './routes/accounting/audit-log'
+import { Route as AccountingBalanceSheetRouteImport } from './routes/accounting/balance-sheet'
+import { Route as AccountingBankReconciliationRouteImport } from './routes/accounting/bank-reconciliation'
+import { Route as AccountingBudgetVsActualRouteImport } from './routes/accounting/budget-vs-actual'
+import { Route as AccountingBudgetsRouteImport } from './routes/accounting/budgets'
+import { Route as AccountingCashFlowRouteImport } from './routes/accounting/cash-flow'
+import { Route as AccountingCostCentersRouteImport } from './routes/accounting/cost-centers'
+import { Route as AccountingCustomerStatementRouteImport } from './routes/accounting/customer-statement'
+import { Route as AccountingDashboardRouteImport } from './routes/accounting/dashboard'
+import { Route as AccountingExchangeRatesRouteImport } from './routes/accounting/exchange-rates'
+import { Route as AccountingFixedAssetsRouteImport } from './routes/accounting/fixed-assets'
+import { Route as AccountingFxRevaluationRouteImport } from './routes/accounting/fx-revaluation'
+import { Route as AccountingGeneralLedgerRouteImport } from './routes/accounting/general-ledger'
+import { Route as AccountingIncomeStatementRouteImport } from './routes/accounting/income-statement'
+import { Route as AccountingJournalEntryRouteImport } from './routes/accounting/journal-entry'
+import { Route as AccountingPeriodLocksRouteImport } from './routes/accounting/period-locks'
+import { Route as AccountingProjectsRouteImport } from './routes/accounting/projects'
+import { Route as AccountingRecurringJournalsRouteImport } from './routes/accounting/recurring-journals'
+import { Route as AccountingTaxCodesRouteImport } from './routes/accounting/tax-codes'
+import { Route as AccountingTrialBalanceRouteImport } from './routes/accounting/trial-balance'
+import { Route as AccountingVatReportRouteImport } from './routes/accounting/vat-report'
+import { Route as AccountingVatReturnRouteImport } from './routes/accounting/vat-return'
+import { Route as AdminInventoryRouteImport } from './routes/admin/inventory'
+import { Route as SalesCustomersRouteImport } from './routes/sales/customers'
+import { Route as SalesDeliveryRouteImport } from './routes/sales/delivery'
+import { Route as SalesInvoiceRouteImport } from './routes/sales/invoice'
+import { Route as SalesOrdersRouteImport } from './routes/sales/orders'
+import { Route as SalesPosRouteImport } from './routes/sales/pos'
+import { Route as SalesQuickRouteImport } from './routes/sales/quick'
+import { Route as SalesQuotationsRouteImport } from './routes/sales/quotations'
+import { Route as SalesReportsRouteImport } from './routes/sales/reports'
+import { Route as SalesReturnsRouteImport } from './routes/sales/returns'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Account_statementsRoute = Account_statementsRouteImport.update({
+  id: '/account_statements',
+  path: '/account_statements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Activity_logRoute = Activity_logRouteImport.update({
+  id: '/activity_log',
+  path: '/activity_log',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AlertsRoute = AlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BackupRoute = BackupRouteImport.update({
+  id: '/backup',
+  path: '/backup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Barcode_labelsRoute = Barcode_labelsRouteImport.update({
+  id: '/barcode_labels',
+  path: '/barcode_labels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CashRoute = CashRouteImport.update({
+  id: '/cash',
+  path: '/cash',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatalogRoute = CatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CleanupRoute = CleanupRouteImport.update({
+  id: '/cleanup',
+  path: '/cleanup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CustomersRoute = CustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Documents_reviewRoute = Documents_reviewRouteImport.update({
+  id: '/documents_review',
+  path: '/documents_review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExpensesRoute = ExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Home_shortcutsRoute = Home_shortcutsRouteImport.update({
+  id: '/home_shortcuts',
+  path: '/home_shortcuts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InventoryRoute = InventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabelsRoute = LabelsRouteImport.update({
+  id: '/labels',
+  path: '/labels',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MovementsRoute = MovementsRouteImport.update({
+  id: '/movements',
+  path: '/movements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricesRoute = PricesRouteImport.update({
+  id: '/prices',
+  path: '/prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Purchase_ordersRoute = Purchase_ordersRouteImport.update({
+  id: '/purchase_orders',
+  path: '/purchase_orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PurchasesRoute = PurchasesRouteImport.update({
+  id: '/purchases',
+  path: '/purchases',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReordersRoute = ReordersRouteImport.update({
+  id: '/reorders',
+  path: '/reorders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReturnsRoute = ReturnsRouteImport.update({
+  id: '/returns',
+  path: '/returns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SalesRoute = SalesRouteImport.update({
+  id: '/sales',
+  path: '/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Sales_repsRoute = Sales_repsRouteImport.update({
+  id: '/sales_reps',
+  path: '/sales_reps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Sales_settingsRoute = Sales_settingsRouteImport.update({
+  id: '/sales_settings',
+  path: '/sales_settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Scanner_settingsRoute = Scanner_settingsRouteImport.update({
+  id: '/scanner_settings',
+  path: '/scanner_settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Settings_establishmentRoute = Settings_establishmentRouteImport.update({
+  id: '/settings_establishment',
+  path: '/settings_establishment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Settings_salesRoute = Settings_salesRouteImport.update({
+  id: '/settings_sales',
+  path: '/settings_sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Share_settingsRoute = Share_settingsRouteImport.update({
+  id: '/share_settings',
+  path: '/share_settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StocktakeRoute = StocktakeRouteImport.update({
+  id: '/stocktake',
+  path: '/stocktake',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuppliersRoute = SuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const System_timezoneRoute = System_timezoneRouteImport.update({
+  id: '/system_timezone',
+  path: '/system_timezone',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransfersRoute = TransfersRouteImport.update({
+  id: '/transfers',
+  path: '/transfers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Ui_themeRoute = Ui_themeRouteImport.update({
+  id: '/ui_theme',
+  path: '/ui_theme',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UsersRoute = UsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingAccountsRoute = AccountingAccountsRouteImport.update({
+  id: '/accounting/accounts',
+  path: '/accounting/accounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingAgingRoute = AccountingAgingRouteImport.update({
+  id: '/accounting/aging',
+  path: '/accounting/aging',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingAuditLogRoute = AccountingAuditLogRouteImport.update({
+  id: '/accounting/audit-log',
+  path: '/accounting/audit-log',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingBalanceSheetRoute = AccountingBalanceSheetRouteImport.update({
+  id: '/accounting/balance-sheet',
+  path: '/accounting/balance-sheet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingBankReconciliationRoute =
+  AccountingBankReconciliationRouteImport.update({
+    id: '/accounting/bank-reconciliation',
+    path: '/accounting/bank-reconciliation',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AccountingBudgetVsActualRoute =
+  AccountingBudgetVsActualRouteImport.update({
+    id: '/accounting/budget-vs-actual',
+    path: '/accounting/budget-vs-actual',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AccountingBudgetsRoute = AccountingBudgetsRouteImport.update({
+  id: '/accounting/budgets',
+  path: '/accounting/budgets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingCashFlowRoute = AccountingCashFlowRouteImport.update({
+  id: '/accounting/cash-flow',
+  path: '/accounting/cash-flow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingCostCentersRoute = AccountingCostCentersRouteImport.update({
+  id: '/accounting/cost-centers',
+  path: '/accounting/cost-centers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingCustomerStatementRoute =
+  AccountingCustomerStatementRouteImport.update({
+    id: '/accounting/customer-statement',
+    path: '/accounting/customer-statement',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AccountingDashboardRoute = AccountingDashboardRouteImport.update({
+  id: '/accounting/dashboard',
+  path: '/accounting/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingExchangeRatesRoute = AccountingExchangeRatesRouteImport.update({
+  id: '/accounting/exchange-rates',
+  path: '/accounting/exchange-rates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingFixedAssetsRoute = AccountingFixedAssetsRouteImport.update({
+  id: '/accounting/fixed-assets',
+  path: '/accounting/fixed-assets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingFxRevaluationRoute = AccountingFxRevaluationRouteImport.update({
+  id: '/accounting/fx-revaluation',
+  path: '/accounting/fx-revaluation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingGeneralLedgerRoute = AccountingGeneralLedgerRouteImport.update({
+  id: '/accounting/general-ledger',
+  path: '/accounting/general-ledger',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingIncomeStatementRoute =
+  AccountingIncomeStatementRouteImport.update({
+    id: '/accounting/income-statement',
+    path: '/accounting/income-statement',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AccountingJournalEntryRoute = AccountingJournalEntryRouteImport.update({
+  id: '/accounting/journal-entry',
+  path: '/accounting/journal-entry',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingPeriodLocksRoute = AccountingPeriodLocksRouteImport.update({
+  id: '/accounting/period-locks',
+  path: '/accounting/period-locks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingProjectsRoute = AccountingProjectsRouteImport.update({
+  id: '/accounting/projects',
+  path: '/accounting/projects',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingRecurringJournalsRoute =
+  AccountingRecurringJournalsRouteImport.update({
+    id: '/accounting/recurring-journals',
+    path: '/accounting/recurring-journals',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const AccountingTaxCodesRoute = AccountingTaxCodesRouteImport.update({
+  id: '/accounting/tax-codes',
+  path: '/accounting/tax-codes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingTrialBalanceRoute = AccountingTrialBalanceRouteImport.update({
+  id: '/accounting/trial-balance',
+  path: '/accounting/trial-balance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingVatReportRoute = AccountingVatReportRouteImport.update({
+  id: '/accounting/vat-report',
+  path: '/accounting/vat-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountingVatReturnRoute = AccountingVatReturnRouteImport.update({
+  id: '/accounting/vat-return',
+  path: '/accounting/vat-return',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminInventoryRoute = AdminInventoryRouteImport.update({
+  id: '/admin/inventory',
+  path: '/admin/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SalesCustomersRoute = SalesCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesDeliveryRoute = SalesDeliveryRouteImport.update({
+  id: '/delivery',
+  path: '/delivery',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesInvoiceRoute = SalesInvoiceRouteImport.update({
+  id: '/invoice',
+  path: '/invoice',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesOrdersRoute = SalesOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesPosRoute = SalesPosRouteImport.update({
+  id: '/pos',
+  path: '/pos',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesQuickRoute = SalesQuickRouteImport.update({
+  id: '/quick',
+  path: '/quick',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesQuotationsRoute = SalesQuotationsRouteImport.update({
+  id: '/quotations',
+  path: '/quotations',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesReportsRoute = SalesReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesReturnsRoute = SalesReturnsRouteImport.update({
+  id: '/returns',
+  path: '/returns',
+  getParentRoute: () => SalesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account_statements': typeof Account_statementsRoute
+  '/activity_log': typeof Activity_logRoute
+  '/alerts': typeof AlertsRoute
+  '/backup': typeof BackupRoute
+  '/barcode_labels': typeof Barcode_labelsRoute
+  '/cash': typeof CashRoute
+  '/catalog': typeof CatalogRoute
+  '/cleanup': typeof CleanupRoute
+  '/customers': typeof CustomersRoute
+  '/documents_review': typeof Documents_reviewRoute
+  '/expenses': typeof ExpensesRoute
+  '/home_shortcuts': typeof Home_shortcutsRoute
+  '/inventory': typeof InventoryRoute
+  '/labels': typeof LabelsRoute
+  '/login': typeof LoginRoute
+  '/movements': typeof MovementsRoute
+  '/prices': typeof PricesRoute
+  '/profile': typeof ProfileRoute
+  '/purchase_orders': typeof Purchase_ordersRoute
+  '/purchases': typeof PurchasesRoute
+  '/reorders': typeof ReordersRoute
+  '/reports': typeof ReportsRoute
+  '/returns': typeof ReturnsRoute
+  '/sales': typeof SalesRouteWithChildren
+  '/sales_reps': typeof Sales_repsRoute
+  '/sales_settings': typeof Sales_settingsRoute
+  '/scanner_settings': typeof Scanner_settingsRoute
+  '/settings': typeof SettingsRoute
+  '/settings_establishment': typeof Settings_establishmentRoute
+  '/settings_sales': typeof Settings_salesRoute
+  '/share_settings': typeof Share_settingsRoute
+  '/stocktake': typeof StocktakeRoute
+  '/suppliers': typeof SuppliersRoute
+  '/system_timezone': typeof System_timezoneRoute
+  '/transfers': typeof TransfersRoute
+  '/ui_theme': typeof Ui_themeRoute
+  '/users': typeof UsersRoute
+  '/accounting/accounts': typeof AccountingAccountsRoute
+  '/accounting/aging': typeof AccountingAgingRoute
+  '/accounting/audit-log': typeof AccountingAuditLogRoute
+  '/accounting/balance-sheet': typeof AccountingBalanceSheetRoute
+  '/accounting/bank-reconciliation': typeof AccountingBankReconciliationRoute
+  '/accounting/budget-vs-actual': typeof AccountingBudgetVsActualRoute
+  '/accounting/budgets': typeof AccountingBudgetsRoute
+  '/accounting/cash-flow': typeof AccountingCashFlowRoute
+  '/accounting/cost-centers': typeof AccountingCostCentersRoute
+  '/accounting/customer-statement': typeof AccountingCustomerStatementRoute
+  '/accounting/dashboard': typeof AccountingDashboardRoute
+  '/accounting/exchange-rates': typeof AccountingExchangeRatesRoute
+  '/accounting/fixed-assets': typeof AccountingFixedAssetsRoute
+  '/accounting/fx-revaluation': typeof AccountingFxRevaluationRoute
+  '/accounting/general-ledger': typeof AccountingGeneralLedgerRoute
+  '/accounting/income-statement': typeof AccountingIncomeStatementRoute
+  '/accounting/journal-entry': typeof AccountingJournalEntryRoute
+  '/accounting/period-locks': typeof AccountingPeriodLocksRoute
+  '/accounting/projects': typeof AccountingProjectsRoute
+  '/accounting/recurring-journals': typeof AccountingRecurringJournalsRoute
+  '/accounting/tax-codes': typeof AccountingTaxCodesRoute
+  '/accounting/trial-balance': typeof AccountingTrialBalanceRoute
+  '/accounting/vat-report': typeof AccountingVatReportRoute
+  '/accounting/vat-return': typeof AccountingVatReturnRoute
+  '/admin/inventory': typeof AdminInventoryRoute
+  '/sales/customers': typeof SalesCustomersRoute
+  '/sales/delivery': typeof SalesDeliveryRoute
+  '/sales/invoice': typeof SalesInvoiceRoute
+  '/sales/orders': typeof SalesOrdersRoute
+  '/sales/pos': typeof SalesPosRoute
+  '/sales/quick': typeof SalesQuickRoute
+  '/sales/quotations': typeof SalesQuotationsRoute
+  '/sales/reports': typeof SalesReportsRoute
+  '/sales/returns': typeof SalesReturnsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account_statements': typeof Account_statementsRoute
+  '/activity_log': typeof Activity_logRoute
+  '/alerts': typeof AlertsRoute
+  '/backup': typeof BackupRoute
+  '/barcode_labels': typeof Barcode_labelsRoute
+  '/cash': typeof CashRoute
+  '/catalog': typeof CatalogRoute
+  '/cleanup': typeof CleanupRoute
+  '/customers': typeof CustomersRoute
+  '/documents_review': typeof Documents_reviewRoute
+  '/expenses': typeof ExpensesRoute
+  '/home_shortcuts': typeof Home_shortcutsRoute
+  '/inventory': typeof InventoryRoute
+  '/labels': typeof LabelsRoute
+  '/login': typeof LoginRoute
+  '/movements': typeof MovementsRoute
+  '/prices': typeof PricesRoute
+  '/profile': typeof ProfileRoute
+  '/purchase_orders': typeof Purchase_ordersRoute
+  '/purchases': typeof PurchasesRoute
+  '/reorders': typeof ReordersRoute
+  '/reports': typeof ReportsRoute
+  '/returns': typeof ReturnsRoute
+  '/sales': typeof SalesRouteWithChildren
+  '/sales_reps': typeof Sales_repsRoute
+  '/sales_settings': typeof Sales_settingsRoute
+  '/scanner_settings': typeof Scanner_settingsRoute
+  '/settings': typeof SettingsRoute
+  '/settings_establishment': typeof Settings_establishmentRoute
+  '/settings_sales': typeof Settings_salesRoute
+  '/share_settings': typeof Share_settingsRoute
+  '/stocktake': typeof StocktakeRoute
+  '/suppliers': typeof SuppliersRoute
+  '/system_timezone': typeof System_timezoneRoute
+  '/transfers': typeof TransfersRoute
+  '/ui_theme': typeof Ui_themeRoute
+  '/users': typeof UsersRoute
+  '/accounting/accounts': typeof AccountingAccountsRoute
+  '/accounting/aging': typeof AccountingAgingRoute
+  '/accounting/audit-log': typeof AccountingAuditLogRoute
+  '/accounting/balance-sheet': typeof AccountingBalanceSheetRoute
+  '/accounting/bank-reconciliation': typeof AccountingBankReconciliationRoute
+  '/accounting/budget-vs-actual': typeof AccountingBudgetVsActualRoute
+  '/accounting/budgets': typeof AccountingBudgetsRoute
+  '/accounting/cash-flow': typeof AccountingCashFlowRoute
+  '/accounting/cost-centers': typeof AccountingCostCentersRoute
+  '/accounting/customer-statement': typeof AccountingCustomerStatementRoute
+  '/accounting/dashboard': typeof AccountingDashboardRoute
+  '/accounting/exchange-rates': typeof AccountingExchangeRatesRoute
+  '/accounting/fixed-assets': typeof AccountingFixedAssetsRoute
+  '/accounting/fx-revaluation': typeof AccountingFxRevaluationRoute
+  '/accounting/general-ledger': typeof AccountingGeneralLedgerRoute
+  '/accounting/income-statement': typeof AccountingIncomeStatementRoute
+  '/accounting/journal-entry': typeof AccountingJournalEntryRoute
+  '/accounting/period-locks': typeof AccountingPeriodLocksRoute
+  '/accounting/projects': typeof AccountingProjectsRoute
+  '/accounting/recurring-journals': typeof AccountingRecurringJournalsRoute
+  '/accounting/tax-codes': typeof AccountingTaxCodesRoute
+  '/accounting/trial-balance': typeof AccountingTrialBalanceRoute
+  '/accounting/vat-report': typeof AccountingVatReportRoute
+  '/accounting/vat-return': typeof AccountingVatReturnRoute
+  '/admin/inventory': typeof AdminInventoryRoute
+  '/sales/customers': typeof SalesCustomersRoute
+  '/sales/delivery': typeof SalesDeliveryRoute
+  '/sales/invoice': typeof SalesInvoiceRoute
+  '/sales/orders': typeof SalesOrdersRoute
+  '/sales/pos': typeof SalesPosRoute
+  '/sales/quick': typeof SalesQuickRoute
+  '/sales/quotations': typeof SalesQuotationsRoute
+  '/sales/reports': typeof SalesReportsRoute
+  '/sales/returns': typeof SalesReturnsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account_statements': typeof Account_statementsRoute
+  '/activity_log': typeof Activity_logRoute
+  '/alerts': typeof AlertsRoute
+  '/backup': typeof BackupRoute
+  '/barcode_labels': typeof Barcode_labelsRoute
+  '/cash': typeof CashRoute
+  '/catalog': typeof CatalogRoute
+  '/cleanup': typeof CleanupRoute
+  '/customers': typeof CustomersRoute
+  '/documents_review': typeof Documents_reviewRoute
+  '/expenses': typeof ExpensesRoute
+  '/home_shortcuts': typeof Home_shortcutsRoute
+  '/inventory': typeof InventoryRoute
+  '/labels': typeof LabelsRoute
+  '/login': typeof LoginRoute
+  '/movements': typeof MovementsRoute
+  '/prices': typeof PricesRoute
+  '/profile': typeof ProfileRoute
+  '/purchase_orders': typeof Purchase_ordersRoute
+  '/purchases': typeof PurchasesRoute
+  '/reorders': typeof ReordersRoute
+  '/reports': typeof ReportsRoute
+  '/returns': typeof ReturnsRoute
+  '/sales': typeof SalesRouteWithChildren
+  '/sales_reps': typeof Sales_repsRoute
+  '/sales_settings': typeof Sales_settingsRoute
+  '/scanner_settings': typeof Scanner_settingsRoute
+  '/settings': typeof SettingsRoute
+  '/settings_establishment': typeof Settings_establishmentRoute
+  '/settings_sales': typeof Settings_salesRoute
+  '/share_settings': typeof Share_settingsRoute
+  '/stocktake': typeof StocktakeRoute
+  '/suppliers': typeof SuppliersRoute
+  '/system_timezone': typeof System_timezoneRoute
+  '/transfers': typeof TransfersRoute
+  '/ui_theme': typeof Ui_themeRoute
+  '/users': typeof UsersRoute
+  '/accounting/accounts': typeof AccountingAccountsRoute
+  '/accounting/aging': typeof AccountingAgingRoute
+  '/accounting/audit-log': typeof AccountingAuditLogRoute
+  '/accounting/balance-sheet': typeof AccountingBalanceSheetRoute
+  '/accounting/bank-reconciliation': typeof AccountingBankReconciliationRoute
+  '/accounting/budget-vs-actual': typeof AccountingBudgetVsActualRoute
+  '/accounting/budgets': typeof AccountingBudgetsRoute
+  '/accounting/cash-flow': typeof AccountingCashFlowRoute
+  '/accounting/cost-centers': typeof AccountingCostCentersRoute
+  '/accounting/customer-statement': typeof AccountingCustomerStatementRoute
+  '/accounting/dashboard': typeof AccountingDashboardRoute
+  '/accounting/exchange-rates': typeof AccountingExchangeRatesRoute
+  '/accounting/fixed-assets': typeof AccountingFixedAssetsRoute
+  '/accounting/fx-revaluation': typeof AccountingFxRevaluationRoute
+  '/accounting/general-ledger': typeof AccountingGeneralLedgerRoute
+  '/accounting/income-statement': typeof AccountingIncomeStatementRoute
+  '/accounting/journal-entry': typeof AccountingJournalEntryRoute
+  '/accounting/period-locks': typeof AccountingPeriodLocksRoute
+  '/accounting/projects': typeof AccountingProjectsRoute
+  '/accounting/recurring-journals': typeof AccountingRecurringJournalsRoute
+  '/accounting/tax-codes': typeof AccountingTaxCodesRoute
+  '/accounting/trial-balance': typeof AccountingTrialBalanceRoute
+  '/accounting/vat-report': typeof AccountingVatReportRoute
+  '/accounting/vat-return': typeof AccountingVatReturnRoute
+  '/admin/inventory': typeof AdminInventoryRoute
+  '/sales/customers': typeof SalesCustomersRoute
+  '/sales/delivery': typeof SalesDeliveryRoute
+  '/sales/invoice': typeof SalesInvoiceRoute
+  '/sales/orders': typeof SalesOrdersRoute
+  '/sales/pos': typeof SalesPosRoute
+  '/sales/quick': typeof SalesQuickRoute
+  '/sales/quotations': typeof SalesQuotationsRoute
+  '/sales/reports': typeof SalesReportsRoute
+  '/sales/returns': typeof SalesReturnsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/account_statements'
+    | '/activity_log'
+    | '/alerts'
+    | '/backup'
+    | '/barcode_labels'
+    | '/cash'
+    | '/catalog'
+    | '/cleanup'
+    | '/customers'
+    | '/documents_review'
+    | '/expenses'
+    | '/home_shortcuts'
+    | '/inventory'
+    | '/labels'
+    | '/login'
+    | '/movements'
+    | '/prices'
+    | '/profile'
+    | '/purchase_orders'
+    | '/purchases'
+    | '/reorders'
+    | '/reports'
+    | '/returns'
+    | '/sales'
+    | '/sales_reps'
+    | '/sales_settings'
+    | '/scanner_settings'
+    | '/settings'
+    | '/settings_establishment'
+    | '/settings_sales'
+    | '/share_settings'
+    | '/stocktake'
+    | '/suppliers'
+    | '/system_timezone'
+    | '/transfers'
+    | '/ui_theme'
+    | '/users'
+    | '/accounting/accounts'
+    | '/accounting/aging'
+    | '/accounting/audit-log'
+    | '/accounting/balance-sheet'
+    | '/accounting/bank-reconciliation'
+    | '/accounting/budget-vs-actual'
+    | '/accounting/budgets'
+    | '/accounting/cash-flow'
+    | '/accounting/cost-centers'
+    | '/accounting/customer-statement'
+    | '/accounting/dashboard'
+    | '/accounting/exchange-rates'
+    | '/accounting/fixed-assets'
+    | '/accounting/fx-revaluation'
+    | '/accounting/general-ledger'
+    | '/accounting/income-statement'
+    | '/accounting/journal-entry'
+    | '/accounting/period-locks'
+    | '/accounting/projects'
+    | '/accounting/recurring-journals'
+    | '/accounting/tax-codes'
+    | '/accounting/trial-balance'
+    | '/accounting/vat-report'
+    | '/accounting/vat-return'
+    | '/admin/inventory'
+    | '/sales/customers'
+    | '/sales/delivery'
+    | '/sales/invoice'
+    | '/sales/orders'
+    | '/sales/pos'
+    | '/sales/quick'
+    | '/sales/quotations'
+    | '/sales/reports'
+    | '/sales/returns'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/account_statements'
+    | '/activity_log'
+    | '/alerts'
+    | '/backup'
+    | '/barcode_labels'
+    | '/cash'
+    | '/catalog'
+    | '/cleanup'
+    | '/customers'
+    | '/documents_review'
+    | '/expenses'
+    | '/home_shortcuts'
+    | '/inventory'
+    | '/labels'
+    | '/login'
+    | '/movements'
+    | '/prices'
+    | '/profile'
+    | '/purchase_orders'
+    | '/purchases'
+    | '/reorders'
+    | '/reports'
+    | '/returns'
+    | '/sales'
+    | '/sales_reps'
+    | '/sales_settings'
+    | '/scanner_settings'
+    | '/settings'
+    | '/settings_establishment'
+    | '/settings_sales'
+    | '/share_settings'
+    | '/stocktake'
+    | '/suppliers'
+    | '/system_timezone'
+    | '/transfers'
+    | '/ui_theme'
+    | '/users'
+    | '/accounting/accounts'
+    | '/accounting/aging'
+    | '/accounting/audit-log'
+    | '/accounting/balance-sheet'
+    | '/accounting/bank-reconciliation'
+    | '/accounting/budget-vs-actual'
+    | '/accounting/budgets'
+    | '/accounting/cash-flow'
+    | '/accounting/cost-centers'
+    | '/accounting/customer-statement'
+    | '/accounting/dashboard'
+    | '/accounting/exchange-rates'
+    | '/accounting/fixed-assets'
+    | '/accounting/fx-revaluation'
+    | '/accounting/general-ledger'
+    | '/accounting/income-statement'
+    | '/accounting/journal-entry'
+    | '/accounting/period-locks'
+    | '/accounting/projects'
+    | '/accounting/recurring-journals'
+    | '/accounting/tax-codes'
+    | '/accounting/trial-balance'
+    | '/accounting/vat-report'
+    | '/accounting/vat-return'
+    | '/admin/inventory'
+    | '/sales/customers'
+    | '/sales/delivery'
+    | '/sales/invoice'
+    | '/sales/orders'
+    | '/sales/pos'
+    | '/sales/quick'
+    | '/sales/quotations'
+    | '/sales/reports'
+    | '/sales/returns'
+  id:
+    | '__root__'
+    | '/'
+    | '/account_statements'
+    | '/activity_log'
+    | '/alerts'
+    | '/backup'
+    | '/barcode_labels'
+    | '/cash'
+    | '/catalog'
+    | '/cleanup'
+    | '/customers'
+    | '/documents_review'
+    | '/expenses'
+    | '/home_shortcuts'
+    | '/inventory'
+    | '/labels'
+    | '/login'
+    | '/movements'
+    | '/prices'
+    | '/profile'
+    | '/purchase_orders'
+    | '/purchases'
+    | '/reorders'
+    | '/reports'
+    | '/returns'
+    | '/sales'
+    | '/sales_reps'
+    | '/sales_settings'
+    | '/scanner_settings'
+    | '/settings'
+    | '/settings_establishment'
+    | '/settings_sales'
+    | '/share_settings'
+    | '/stocktake'
+    | '/suppliers'
+    | '/system_timezone'
+    | '/transfers'
+    | '/ui_theme'
+    | '/users'
+    | '/accounting/accounts'
+    | '/accounting/aging'
+    | '/accounting/audit-log'
+    | '/accounting/balance-sheet'
+    | '/accounting/bank-reconciliation'
+    | '/accounting/budget-vs-actual'
+    | '/accounting/budgets'
+    | '/accounting/cash-flow'
+    | '/accounting/cost-centers'
+    | '/accounting/customer-statement'
+    | '/accounting/dashboard'
+    | '/accounting/exchange-rates'
+    | '/accounting/fixed-assets'
+    | '/accounting/fx-revaluation'
+    | '/accounting/general-ledger'
+    | '/accounting/income-statement'
+    | '/accounting/journal-entry'
+    | '/accounting/period-locks'
+    | '/accounting/projects'
+    | '/accounting/recurring-journals'
+    | '/accounting/tax-codes'
+    | '/accounting/trial-balance'
+    | '/accounting/vat-report'
+    | '/accounting/vat-return'
+    | '/admin/inventory'
+    | '/sales/customers'
+    | '/sales/delivery'
+    | '/sales/invoice'
+    | '/sales/orders'
+    | '/sales/pos'
+    | '/sales/quick'
+    | '/sales/quotations'
+    | '/sales/reports'
+    | '/sales/returns'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  Account_statementsRoute: typeof Account_statementsRoute
+  Activity_logRoute: typeof Activity_logRoute
+  AlertsRoute: typeof AlertsRoute
+  BackupRoute: typeof BackupRoute
+  Barcode_labelsRoute: typeof Barcode_labelsRoute
+  CashRoute: typeof CashRoute
+  CatalogRoute: typeof CatalogRoute
+  CleanupRoute: typeof CleanupRoute
+  CustomersRoute: typeof CustomersRoute
+  Documents_reviewRoute: typeof Documents_reviewRoute
+  ExpensesRoute: typeof ExpensesRoute
+  Home_shortcutsRoute: typeof Home_shortcutsRoute
+  InventoryRoute: typeof InventoryRoute
+  LabelsRoute: typeof LabelsRoute
+  LoginRoute: typeof LoginRoute
+  MovementsRoute: typeof MovementsRoute
+  PricesRoute: typeof PricesRoute
+  ProfileRoute: typeof ProfileRoute
+  Purchase_ordersRoute: typeof Purchase_ordersRoute
+  PurchasesRoute: typeof PurchasesRoute
+  ReordersRoute: typeof ReordersRoute
+  ReportsRoute: typeof ReportsRoute
+  ReturnsRoute: typeof ReturnsRoute
+  SalesRoute: typeof SalesRouteWithChildren
+  Sales_repsRoute: typeof Sales_repsRoute
+  Sales_settingsRoute: typeof Sales_settingsRoute
+  Scanner_settingsRoute: typeof Scanner_settingsRoute
+  SettingsRoute: typeof SettingsRoute
+  Settings_establishmentRoute: typeof Settings_establishmentRoute
+  Settings_salesRoute: typeof Settings_salesRoute
+  Share_settingsRoute: typeof Share_settingsRoute
+  StocktakeRoute: typeof StocktakeRoute
+  SuppliersRoute: typeof SuppliersRoute
+  System_timezoneRoute: typeof System_timezoneRoute
+  TransfersRoute: typeof TransfersRoute
+  Ui_themeRoute: typeof Ui_themeRoute
+  UsersRoute: typeof UsersRoute
+  AccountingAccountsRoute: typeof AccountingAccountsRoute
+  AccountingAgingRoute: typeof AccountingAgingRoute
+  AccountingAuditLogRoute: typeof AccountingAuditLogRoute
+  AccountingBalanceSheetRoute: typeof AccountingBalanceSheetRoute
+  AccountingBankReconciliationRoute: typeof AccountingBankReconciliationRoute
+  AccountingBudgetVsActualRoute: typeof AccountingBudgetVsActualRoute
+  AccountingBudgetsRoute: typeof AccountingBudgetsRoute
+  AccountingCashFlowRoute: typeof AccountingCashFlowRoute
+  AccountingCostCentersRoute: typeof AccountingCostCentersRoute
+  AccountingCustomerStatementRoute: typeof AccountingCustomerStatementRoute
+  AccountingDashboardRoute: typeof AccountingDashboardRoute
+  AccountingExchangeRatesRoute: typeof AccountingExchangeRatesRoute
+  AccountingFixedAssetsRoute: typeof AccountingFixedAssetsRoute
+  AccountingFxRevaluationRoute: typeof AccountingFxRevaluationRoute
+  AccountingGeneralLedgerRoute: typeof AccountingGeneralLedgerRoute
+  AccountingIncomeStatementRoute: typeof AccountingIncomeStatementRoute
+  AccountingJournalEntryRoute: typeof AccountingJournalEntryRoute
+  AccountingPeriodLocksRoute: typeof AccountingPeriodLocksRoute
+  AccountingProjectsRoute: typeof AccountingProjectsRoute
+  AccountingRecurringJournalsRoute: typeof AccountingRecurringJournalsRoute
+  AccountingTaxCodesRoute: typeof AccountingTaxCodesRoute
+  AccountingTrialBalanceRoute: typeof AccountingTrialBalanceRoute
+  AccountingVatReportRoute: typeof AccountingVatReportRoute
+  AccountingVatReturnRoute: typeof AccountingVatReturnRoute
+  AdminInventoryRoute: typeof AdminInventoryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +971,596 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account_statements': {
+      id: '/account_statements'
+      path: '/account_statements'
+      fullPath: '/account_statements'
+      preLoaderRoute: typeof Account_statementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/activity_log': {
+      id: '/activity_log'
+      path: '/activity_log'
+      fullPath: '/activity_log'
+      preLoaderRoute: typeof Activity_logRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/alerts': {
+      id: '/alerts'
+      path: '/alerts'
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/backup': {
+      id: '/backup'
+      path: '/backup'
+      fullPath: '/backup'
+      preLoaderRoute: typeof BackupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/barcode_labels': {
+      id: '/barcode_labels'
+      path: '/barcode_labels'
+      fullPath: '/barcode_labels'
+      preLoaderRoute: typeof Barcode_labelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cash': {
+      id: '/cash'
+      path: '/cash'
+      fullPath: '/cash'
+      preLoaderRoute: typeof CashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cleanup': {
+      id: '/cleanup'
+      path: '/cleanup'
+      fullPath: '/cleanup'
+      preLoaderRoute: typeof CleanupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/customers': {
+      id: '/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documents_review': {
+      id: '/documents_review'
+      path: '/documents_review'
+      fullPath: '/documents_review'
+      preLoaderRoute: typeof Documents_reviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expenses': {
+      id: '/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/home_shortcuts': {
+      id: '/home_shortcuts'
+      path: '/home_shortcuts'
+      fullPath: '/home_shortcuts'
+      preLoaderRoute: typeof Home_shortcutsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inventory': {
+      id: '/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof InventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/labels': {
+      id: '/labels'
+      path: '/labels'
+      fullPath: '/labels'
+      preLoaderRoute: typeof LabelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/movements': {
+      id: '/movements'
+      path: '/movements'
+      fullPath: '/movements'
+      preLoaderRoute: typeof MovementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prices': {
+      id: '/prices'
+      path: '/prices'
+      fullPath: '/prices'
+      preLoaderRoute: typeof PricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/purchase_orders': {
+      id: '/purchase_orders'
+      path: '/purchase_orders'
+      fullPath: '/purchase_orders'
+      preLoaderRoute: typeof Purchase_ordersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/purchases': {
+      id: '/purchases'
+      path: '/purchases'
+      fullPath: '/purchases'
+      preLoaderRoute: typeof PurchasesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reorders': {
+      id: '/reorders'
+      path: '/reorders'
+      fullPath: '/reorders'
+      preLoaderRoute: typeof ReordersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/returns': {
+      id: '/returns'
+      path: '/returns'
+      fullPath: '/returns'
+      preLoaderRoute: typeof ReturnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sales': {
+      id: '/sales'
+      path: '/sales'
+      fullPath: '/sales'
+      preLoaderRoute: typeof SalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sales_reps': {
+      id: '/sales_reps'
+      path: '/sales_reps'
+      fullPath: '/sales_reps'
+      preLoaderRoute: typeof Sales_repsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sales_settings': {
+      id: '/sales_settings'
+      path: '/sales_settings'
+      fullPath: '/sales_settings'
+      preLoaderRoute: typeof Sales_settingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/scanner_settings': {
+      id: '/scanner_settings'
+      path: '/scanner_settings'
+      fullPath: '/scanner_settings'
+      preLoaderRoute: typeof Scanner_settingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings_establishment': {
+      id: '/settings_establishment'
+      path: '/settings_establishment'
+      fullPath: '/settings_establishment'
+      preLoaderRoute: typeof Settings_establishmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings_sales': {
+      id: '/settings_sales'
+      path: '/settings_sales'
+      fullPath: '/settings_sales'
+      preLoaderRoute: typeof Settings_salesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/share_settings': {
+      id: '/share_settings'
+      path: '/share_settings'
+      fullPath: '/share_settings'
+      preLoaderRoute: typeof Share_settingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stocktake': {
+      id: '/stocktake'
+      path: '/stocktake'
+      fullPath: '/stocktake'
+      preLoaderRoute: typeof StocktakeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suppliers': {
+      id: '/suppliers'
+      path: '/suppliers'
+      fullPath: '/suppliers'
+      preLoaderRoute: typeof SuppliersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/system_timezone': {
+      id: '/system_timezone'
+      path: '/system_timezone'
+      fullPath: '/system_timezone'
+      preLoaderRoute: typeof System_timezoneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transfers': {
+      id: '/transfers'
+      path: '/transfers'
+      fullPath: '/transfers'
+      preLoaderRoute: typeof TransfersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ui_theme': {
+      id: '/ui_theme'
+      path: '/ui_theme'
+      fullPath: '/ui_theme'
+      preLoaderRoute: typeof Ui_themeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/users': {
+      id: '/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/accounts': {
+      id: '/accounting/accounts'
+      path: '/accounting/accounts'
+      fullPath: '/accounting/accounts'
+      preLoaderRoute: typeof AccountingAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/aging': {
+      id: '/accounting/aging'
+      path: '/accounting/aging'
+      fullPath: '/accounting/aging'
+      preLoaderRoute: typeof AccountingAgingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/audit-log': {
+      id: '/accounting/audit-log'
+      path: '/accounting/audit-log'
+      fullPath: '/accounting/audit-log'
+      preLoaderRoute: typeof AccountingAuditLogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/balance-sheet': {
+      id: '/accounting/balance-sheet'
+      path: '/accounting/balance-sheet'
+      fullPath: '/accounting/balance-sheet'
+      preLoaderRoute: typeof AccountingBalanceSheetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/bank-reconciliation': {
+      id: '/accounting/bank-reconciliation'
+      path: '/accounting/bank-reconciliation'
+      fullPath: '/accounting/bank-reconciliation'
+      preLoaderRoute: typeof AccountingBankReconciliationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/budget-vs-actual': {
+      id: '/accounting/budget-vs-actual'
+      path: '/accounting/budget-vs-actual'
+      fullPath: '/accounting/budget-vs-actual'
+      preLoaderRoute: typeof AccountingBudgetVsActualRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/budgets': {
+      id: '/accounting/budgets'
+      path: '/accounting/budgets'
+      fullPath: '/accounting/budgets'
+      preLoaderRoute: typeof AccountingBudgetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/cash-flow': {
+      id: '/accounting/cash-flow'
+      path: '/accounting/cash-flow'
+      fullPath: '/accounting/cash-flow'
+      preLoaderRoute: typeof AccountingCashFlowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/cost-centers': {
+      id: '/accounting/cost-centers'
+      path: '/accounting/cost-centers'
+      fullPath: '/accounting/cost-centers'
+      preLoaderRoute: typeof AccountingCostCentersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/customer-statement': {
+      id: '/accounting/customer-statement'
+      path: '/accounting/customer-statement'
+      fullPath: '/accounting/customer-statement'
+      preLoaderRoute: typeof AccountingCustomerStatementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/dashboard': {
+      id: '/accounting/dashboard'
+      path: '/accounting/dashboard'
+      fullPath: '/accounting/dashboard'
+      preLoaderRoute: typeof AccountingDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/exchange-rates': {
+      id: '/accounting/exchange-rates'
+      path: '/accounting/exchange-rates'
+      fullPath: '/accounting/exchange-rates'
+      preLoaderRoute: typeof AccountingExchangeRatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/fixed-assets': {
+      id: '/accounting/fixed-assets'
+      path: '/accounting/fixed-assets'
+      fullPath: '/accounting/fixed-assets'
+      preLoaderRoute: typeof AccountingFixedAssetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/fx-revaluation': {
+      id: '/accounting/fx-revaluation'
+      path: '/accounting/fx-revaluation'
+      fullPath: '/accounting/fx-revaluation'
+      preLoaderRoute: typeof AccountingFxRevaluationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/general-ledger': {
+      id: '/accounting/general-ledger'
+      path: '/accounting/general-ledger'
+      fullPath: '/accounting/general-ledger'
+      preLoaderRoute: typeof AccountingGeneralLedgerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/income-statement': {
+      id: '/accounting/income-statement'
+      path: '/accounting/income-statement'
+      fullPath: '/accounting/income-statement'
+      preLoaderRoute: typeof AccountingIncomeStatementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/journal-entry': {
+      id: '/accounting/journal-entry'
+      path: '/accounting/journal-entry'
+      fullPath: '/accounting/journal-entry'
+      preLoaderRoute: typeof AccountingJournalEntryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/period-locks': {
+      id: '/accounting/period-locks'
+      path: '/accounting/period-locks'
+      fullPath: '/accounting/period-locks'
+      preLoaderRoute: typeof AccountingPeriodLocksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/projects': {
+      id: '/accounting/projects'
+      path: '/accounting/projects'
+      fullPath: '/accounting/projects'
+      preLoaderRoute: typeof AccountingProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/recurring-journals': {
+      id: '/accounting/recurring-journals'
+      path: '/accounting/recurring-journals'
+      fullPath: '/accounting/recurring-journals'
+      preLoaderRoute: typeof AccountingRecurringJournalsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/tax-codes': {
+      id: '/accounting/tax-codes'
+      path: '/accounting/tax-codes'
+      fullPath: '/accounting/tax-codes'
+      preLoaderRoute: typeof AccountingTaxCodesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/trial-balance': {
+      id: '/accounting/trial-balance'
+      path: '/accounting/trial-balance'
+      fullPath: '/accounting/trial-balance'
+      preLoaderRoute: typeof AccountingTrialBalanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/vat-report': {
+      id: '/accounting/vat-report'
+      path: '/accounting/vat-report'
+      fullPath: '/accounting/vat-report'
+      preLoaderRoute: typeof AccountingVatReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accounting/vat-return': {
+      id: '/accounting/vat-return'
+      path: '/accounting/vat-return'
+      fullPath: '/accounting/vat-return'
+      preLoaderRoute: typeof AccountingVatReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/inventory': {
+      id: '/admin/inventory'
+      path: '/admin/inventory'
+      fullPath: '/admin/inventory'
+      preLoaderRoute: typeof AdminInventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sales/customers': {
+      id: '/sales/customers'
+      path: '/customers'
+      fullPath: '/sales/customers'
+      preLoaderRoute: typeof SalesCustomersRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/delivery': {
+      id: '/sales/delivery'
+      path: '/delivery'
+      fullPath: '/sales/delivery'
+      preLoaderRoute: typeof SalesDeliveryRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/invoice': {
+      id: '/sales/invoice'
+      path: '/invoice'
+      fullPath: '/sales/invoice'
+      preLoaderRoute: typeof SalesInvoiceRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/orders': {
+      id: '/sales/orders'
+      path: '/orders'
+      fullPath: '/sales/orders'
+      preLoaderRoute: typeof SalesOrdersRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/pos': {
+      id: '/sales/pos'
+      path: '/pos'
+      fullPath: '/sales/pos'
+      preLoaderRoute: typeof SalesPosRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/quick': {
+      id: '/sales/quick'
+      path: '/quick'
+      fullPath: '/sales/quick'
+      preLoaderRoute: typeof SalesQuickRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/quotations': {
+      id: '/sales/quotations'
+      path: '/quotations'
+      fullPath: '/sales/quotations'
+      preLoaderRoute: typeof SalesQuotationsRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/reports': {
+      id: '/sales/reports'
+      path: '/reports'
+      fullPath: '/sales/reports'
+      preLoaderRoute: typeof SalesReportsRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/returns': {
+      id: '/sales/returns'
+      path: '/returns'
+      fullPath: '/sales/returns'
+      preLoaderRoute: typeof SalesReturnsRouteImport
+      parentRoute: typeof SalesRoute
+    }
   }
 }
 
+interface SalesRouteChildren {
+  SalesCustomersRoute: typeof SalesCustomersRoute
+  SalesDeliveryRoute: typeof SalesDeliveryRoute
+  SalesInvoiceRoute: typeof SalesInvoiceRoute
+  SalesOrdersRoute: typeof SalesOrdersRoute
+  SalesPosRoute: typeof SalesPosRoute
+  SalesQuickRoute: typeof SalesQuickRoute
+  SalesQuotationsRoute: typeof SalesQuotationsRoute
+  SalesReportsRoute: typeof SalesReportsRoute
+  SalesReturnsRoute: typeof SalesReturnsRoute
+}
+
+const SalesRouteChildren: SalesRouteChildren = {
+  SalesCustomersRoute: SalesCustomersRoute,
+  SalesDeliveryRoute: SalesDeliveryRoute,
+  SalesInvoiceRoute: SalesInvoiceRoute,
+  SalesOrdersRoute: SalesOrdersRoute,
+  SalesPosRoute: SalesPosRoute,
+  SalesQuickRoute: SalesQuickRoute,
+  SalesQuotationsRoute: SalesQuotationsRoute,
+  SalesReportsRoute: SalesReportsRoute,
+  SalesReturnsRoute: SalesReturnsRoute,
+}
+
+const SalesRouteWithChildren = SalesRoute._addFileChildren(SalesRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  Account_statementsRoute: Account_statementsRoute,
+  Activity_logRoute: Activity_logRoute,
+  AlertsRoute: AlertsRoute,
+  BackupRoute: BackupRoute,
+  Barcode_labelsRoute: Barcode_labelsRoute,
+  CashRoute: CashRoute,
+  CatalogRoute: CatalogRoute,
+  CleanupRoute: CleanupRoute,
+  CustomersRoute: CustomersRoute,
+  Documents_reviewRoute: Documents_reviewRoute,
+  ExpensesRoute: ExpensesRoute,
+  Home_shortcutsRoute: Home_shortcutsRoute,
+  InventoryRoute: InventoryRoute,
+  LabelsRoute: LabelsRoute,
+  LoginRoute: LoginRoute,
+  MovementsRoute: MovementsRoute,
+  PricesRoute: PricesRoute,
+  ProfileRoute: ProfileRoute,
+  Purchase_ordersRoute: Purchase_ordersRoute,
+  PurchasesRoute: PurchasesRoute,
+  ReordersRoute: ReordersRoute,
+  ReportsRoute: ReportsRoute,
+  ReturnsRoute: ReturnsRoute,
+  SalesRoute: SalesRouteWithChildren,
+  Sales_repsRoute: Sales_repsRoute,
+  Sales_settingsRoute: Sales_settingsRoute,
+  Scanner_settingsRoute: Scanner_settingsRoute,
+  SettingsRoute: SettingsRoute,
+  Settings_establishmentRoute: Settings_establishmentRoute,
+  Settings_salesRoute: Settings_salesRoute,
+  Share_settingsRoute: Share_settingsRoute,
+  StocktakeRoute: StocktakeRoute,
+  SuppliersRoute: SuppliersRoute,
+  System_timezoneRoute: System_timezoneRoute,
+  TransfersRoute: TransfersRoute,
+  Ui_themeRoute: Ui_themeRoute,
+  UsersRoute: UsersRoute,
+  AccountingAccountsRoute: AccountingAccountsRoute,
+  AccountingAgingRoute: AccountingAgingRoute,
+  AccountingAuditLogRoute: AccountingAuditLogRoute,
+  AccountingBalanceSheetRoute: AccountingBalanceSheetRoute,
+  AccountingBankReconciliationRoute: AccountingBankReconciliationRoute,
+  AccountingBudgetVsActualRoute: AccountingBudgetVsActualRoute,
+  AccountingBudgetsRoute: AccountingBudgetsRoute,
+  AccountingCashFlowRoute: AccountingCashFlowRoute,
+  AccountingCostCentersRoute: AccountingCostCentersRoute,
+  AccountingCustomerStatementRoute: AccountingCustomerStatementRoute,
+  AccountingDashboardRoute: AccountingDashboardRoute,
+  AccountingExchangeRatesRoute: AccountingExchangeRatesRoute,
+  AccountingFixedAssetsRoute: AccountingFixedAssetsRoute,
+  AccountingFxRevaluationRoute: AccountingFxRevaluationRoute,
+  AccountingGeneralLedgerRoute: AccountingGeneralLedgerRoute,
+  AccountingIncomeStatementRoute: AccountingIncomeStatementRoute,
+  AccountingJournalEntryRoute: AccountingJournalEntryRoute,
+  AccountingPeriodLocksRoute: AccountingPeriodLocksRoute,
+  AccountingProjectsRoute: AccountingProjectsRoute,
+  AccountingRecurringJournalsRoute: AccountingRecurringJournalsRoute,
+  AccountingTaxCodesRoute: AccountingTaxCodesRoute,
+  AccountingTrialBalanceRoute: AccountingTrialBalanceRoute,
+  AccountingVatReportRoute: AccountingVatReportRoute,
+  AccountingVatReturnRoute: AccountingVatReturnRoute,
+  AdminInventoryRoute: AdminInventoryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

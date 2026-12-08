@@ -8,8 +8,57 @@
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  vite: {
+    plugins: [
+      VitePWA({
+        strategies: "generateSW",
+        registerType: "autoUpdate",
+        injectRegister: null,
+        devOptions: { enabled: false },
+        base: "/",
+        scope: "/",
+        filename: "sw.js",
+        outDir: "dist/client",
+        workbox: {
+          globPatterns: ["**/*.{js,css,ico,html,png,svg,webp,woff2}"],
+          navigateFallback: null,
+          runtimeCaching: [
+            {
+              urlPattern: ({ request, url }) =>
+                request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
+              handler: "NetworkFirst",
+            },
+            {
+              urlPattern: ({ url }) =>
+                url.origin === globalThis.location.origin &&
+                url.pathname.startsWith("/assets/") &&
+                /-[\w-]+\.[a-z0-9]+$/i.test(url.pathname),
+              handler: "CacheFirst",
+            },
+            {
+              urlPattern: /^https:\/\/fonts\.(?:gstatic|googleapis)\.com\//,
+              handler: "StaleWhileRevalidate",
+              options: { cacheName: "google-fonts" },
+            },
+          ],
+        },
+        manifest: {
+          name: "Smart Inventory ERP",
+          short_name: "Smart Inv",
+          description: "نظام إدارة المخزون ونقاط البيع",
+          start_url: "/",
+          display: "standalone",
+          orientation: "any",
+          background_color: "#f8fafc",
+          theme_color: "#0f172a",
+          icons: [{ src: "/favicon.ico", sizes: "any", type: "image/x-icon", purpose: "any" }],
+        },
+      }),
+    ],
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
