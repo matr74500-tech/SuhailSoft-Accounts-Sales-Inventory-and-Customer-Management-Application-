@@ -630,6 +630,31 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_import_staging: {
+        Row: {
+          balance_yer: number | null
+          customer_type: string | null
+          name: string | null
+          notes: string | null
+          phone: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          balance_yer?: number | null
+          customer_type?: string | null
+          name?: string | null
+          notes?: string | null
+          phone?: string | null
+        }
+        Update: {
+          balance_yer?: number | null
+          customer_type?: string | null
+          name?: string | null
+          notes?: string | null
+          phone?: string | null
+        }
+        Relationships: []
+      }
       customer_payment_plans: {
         Row: {
           created_at: string
