@@ -17,3 +17,9 @@
 - [x] Removed the check's test data and reset numbering and settings.
 - [ ] Not checked: barcode camera scanning, Excel/PDF/CSV exports and imports, backup and restore, offline replay, label/catalog printing, cash AI analysis, adding staff users, Android build.
 - [ ] Sales reference number, sales rep and due date on the detailed invoice are kept in the notes only (the save operation has no fields for them); needs a decision if they must be stored separately.
+
+# Import into this project (Dec 8, second import)
+
+- [x] Copied app source from the uploaded ZIP; enabled Lovable Cloud.
+- [ ] Re-apply the 29 database migrations from the ZIP (/tmp/imp/.../drizzle/migrations) verbatim via the migration tool, in order. Done: 0000–0002.
+- [ ] Install packages from the source package.json (keep TanStack pins), then verify build and screens.
