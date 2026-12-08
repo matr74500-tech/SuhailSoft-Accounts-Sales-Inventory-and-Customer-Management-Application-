@@ -187,6 +187,51 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_payment_plans: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          due_date: string
+          id: string
+          installments_count: number
+          status: string
+          total_amount_yer: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          due_date: string
+          id?: string
+          installments_count?: number
+          status?: string
+          total_amount_yer: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          due_date?: string
+          id?: string
+          installments_count?: number
+          status?: string
+          total_amount_yer?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_payment_plans_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           active: boolean
@@ -1215,6 +1260,7 @@ export type Database = {
         Returns: undefined
       }
       archive_customer: { Args: { _id: string }; Returns: undefined }
+      archive_supplier: { Args: { _id: string }; Returns: undefined }
       can_manage_stock: { Args: { _user_id: string }; Returns: boolean }
       close_daily_cash: {
         Args: { _business_date: string; _counts: Json; _notes?: string }
@@ -1238,7 +1284,12 @@ export type Database = {
       }
       post_sale: { Args: { _id: string }; Returns: undefined }
       post_voucher: { Args: { _id: string }; Returns: undefined }
+      receive_purchase_order: { Args: { _id: string }; Returns: string }
       receive_reorder: { Args: { _id: string }; Returns: undefined }
+      refresh_payment_plan_statuses: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       save_customer: {
         Args: {
           _address: string
@@ -1252,9 +1303,55 @@ export type Database = {
         }
         Returns: string
       }
+      save_payment_plan: {
+        Args: {
+          _customer_id: string
+          _due_date: string
+          _id: string
+          _installments_count: number
+          _total_amount_yer: number
+        }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          due_date: string
+          id: string
+          installments_count: number
+          status: string
+          total_amount_yer: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "customer_payment_plans"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       save_product_attributes: {
         Args: { _attributes: Json; _product: string }
         Returns: undefined
+      }
+      save_product_supplier: {
+        Args: {
+          _is_primary: boolean
+          _last_cost: number
+          _product_id: string
+          _supplier_id: string
+          _supplier_sku: string
+        }
+        Returns: undefined
+      }
+      save_purchase_order_draft: {
+        Args: {
+          _id: string
+          _items: Json
+          _notes: string
+          _supplier_id: string
+          _warehouse: string
+        }
+        Returns: string
       }
       save_sale_draft: {
         Args: {
@@ -1274,6 +1371,34 @@ export type Database = {
         }
         Returns: string
       }
+      save_sale_draft_offline: {
+        Args: {
+          _affects_drawer: boolean
+          _currency_code: string
+          _customer_id: string
+          _customer_name: string
+          _discount_yer: number
+          _id: string
+          _items: Json
+          _notes: string
+          _paid_amount: number
+          _payment_method: string
+          _rate_to_yer: number
+          _tax_yer: number
+          _warehouse: string
+        }
+        Returns: string
+      }
+      save_supplier: {
+        Args: {
+          _address: string
+          _id: string
+          _name: string
+          _notes: string
+          _phone: string
+        }
+        Returns: string
+      }
       save_voucher_draft: {
         Args: {
           _affects_drawer: boolean
@@ -1290,6 +1415,10 @@ export type Database = {
         }
         Returns: string
       }
+      set_initial_stocks: {
+        Args: { _balances: Json; _product: string }
+        Returns: undefined
+      }
       set_stock: {
         Args: {
           _kind?: string
@@ -1299,6 +1428,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      submit_purchase_order: { Args: { _id: string }; Returns: undefined }
       transfer_shelf_stock: {
         Args: {
           _from_shelf: string
@@ -1313,6 +1443,26 @@ export type Database = {
       transfer_stock: {
         Args: { _from: string; _product: string; _qty: number; _to: string }
         Returns: undefined
+      }
+      update_payment_plan_status: {
+        Args: { _id: string; _status: string }
+        Returns: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          due_date: string
+          id: string
+          installments_count: number
+          status: string
+          total_amount_yer: number
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "customer_payment_plans"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       visible_products: { Args: Record<PropertyKey, never>; Returns: Json[] }
     }

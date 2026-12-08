@@ -36,6 +36,13 @@
       "when": 1796751307934,
       "tag": "0004_import_sale_drafts_posting_vouchers_and_suppliers",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796751517577,
+      "tag": "0005_import_purchase_orders_suppliers_and_payment_plans",
+      "breakpoints": true
     }
   ]
 }
