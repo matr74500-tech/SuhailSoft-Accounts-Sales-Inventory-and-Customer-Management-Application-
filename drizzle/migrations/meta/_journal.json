@@ -211,6 +211,13 @@
       "when": 1796757101813,
       "tag": "0029_customer_import_staging",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796757842985,
+      "tag": "0030_auto_journal_and_legacy_customer_entries",
+      "breakpoints": true
     }
   ]
 }
