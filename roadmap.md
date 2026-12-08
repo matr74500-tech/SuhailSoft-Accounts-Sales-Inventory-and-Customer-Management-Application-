@@ -21,6 +21,6 @@
 # Import into this project (Dec 8, second import)
 
 - [x] Copied app source from the uploaded ZIP; enabled Lovable Cloud.
-- [ ] Re-apply the 29 database migrations from the ZIP (/tmp/imp/.../drizzle/migrations) verbatim via the migration tool, in order. Done: 0000–0025 (next: 0026).
+- [x] Re-applied all 29 database migrations verbatim.
 - [x] Installed packages from the source package.json.
 - [ ] Verify build and screens after all migrations.
