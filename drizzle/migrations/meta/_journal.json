@@ -15,6 +15,13 @@
       "when": 1796750976713,
       "tag": "0001_import_stock_operations_catalog_and_purchases",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796751070483,
+      "tag": "0002_import_minimums_backups_permissions_and_shelves",
+      "breakpoints": true
     }
   ]
 }
