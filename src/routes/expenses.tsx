@@ -26,9 +26,12 @@ export const Route = createFileRoute("/expenses")({
         name: "description",
         content: "تسجيل المصروفات اليومية والشهرية والدورية والتشغيلية وربطها بحركات الصندوق.",
       },
-    
+
       { property: "og:title", content: "المصروفات العامة | نظام المخزون الذكي" },
-      { property: "og:description", content: "تسجيل المصروفات اليومية والشهرية والدورية والتشغيلية وربطها بحركات الصندوق." },
+      {
+        property: "og:description",
+        content: "تسجيل المصروفات اليومية والشهرية والدورية والتشغيلية وربطها بحركات الصندوق.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -256,7 +259,11 @@ function ExpensesPage() {
   return (
     <AppShell title="المصروفات العامة" roles={["storekeeper"]}>
       <div className="space-y-5">
-        <FinancePageHeader page="expenses" title="المصروفات العامة" description="تسجيل المصروفات ومتابعة إجماليها حسب التصنيف." />
+        <FinancePageHeader
+          page="expenses"
+          title="المصروفات العامة"
+          description="تسجيل المصروفات ومتابعة إجماليها حسب التصنيف."
+        />
         {/* Header: total + add button */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

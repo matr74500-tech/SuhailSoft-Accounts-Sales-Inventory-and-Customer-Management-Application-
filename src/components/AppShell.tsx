@@ -580,12 +580,13 @@ export function AppShellFn(props: AppShellProps) {
               <X className="size-5" />
             </Button>
           </div>
-          <nav aria-label="صفحات التطبيق" className="app-navigation flex-1 overflow-y-auto p-3 flex flex-col gap-1">
+          <nav
+            aria-label="صفحات التطبيق"
+            className="app-navigation flex-1 overflow-y-auto p-3 flex flex-col gap-1"
+          >
             {sortedGroups.map((g) => (
               <div key={g} className="mb-2">
-                <h3 className="text-xs font-semibold  text-muted-foreground px-3 mb-2">
-                  {g}
-                </h3>
+                <h3 className="text-xs font-semibold  text-muted-foreground px-3 mb-2">{g}</h3>
                 {Object.entries(groups[g] ?? {}).map(([sg, items]) => (
                   <div key={sg} className="mb-1">
                     {sg !== "عام" && (
@@ -689,7 +690,6 @@ export function AppShellFn(props: AppShellProps) {
             >
               <Keyboard className="size-5" />
             </Button>
-
           </div>
         </header>
       </div>

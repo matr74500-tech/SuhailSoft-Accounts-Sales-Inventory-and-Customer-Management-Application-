@@ -155,7 +155,9 @@ export function searchProducts<
   }
 
   // Sort by score descending, then by name
-  results.sort((a, b) => b.score - a.score || (a.product.name ?? "").localeCompare(b.product.name ?? ""));
+  results.sort(
+    (a, b) => b.score - a.score || (a.product.name ?? "").localeCompare(b.product.name ?? ""),
+  );
 
   return results.slice(0, options?.limit ?? 50);
 }

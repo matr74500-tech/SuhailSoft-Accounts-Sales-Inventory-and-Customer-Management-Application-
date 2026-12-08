@@ -58,7 +58,7 @@ export const Route = createFileRoute("/inventory")({
       },
       { property: "og:title", content: "الأصناف والمخزون | نظام المخزون الذكي" },
       { property: "og:description", content: "بحث ذكي وماسح باركود واستيراد وتصدير Excel." },
-    
+
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

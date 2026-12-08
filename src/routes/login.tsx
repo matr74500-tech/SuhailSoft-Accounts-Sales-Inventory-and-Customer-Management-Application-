@@ -153,7 +153,6 @@ function LoginPage() {
           >
             {mode === "in" ? "ليس لديك حساب؟ أنشئ حساباً" : "لديك حساب؟ سجّل الدخول"}
           </Button>
-
         </form>
       </div>
     </div>

@@ -15,24 +15,69 @@ export function CashAnalysisPanel() {
   const mutation = useMutation({ mutationFn: () => analyze({ data: { from, to } }) });
   const result = mutation.data;
   return (
-    <section className="rounded-xl bg-card p-5 shadow-card space-y-4" aria-labelledby="cash-ai-title">
+    <section
+      className="rounded-xl bg-card p-5 shadow-card space-y-4"
+      aria-labelledby="cash-ai-title"
+    >
       <div>
-        <h2 id="cash-ai-title" className="flex items-center gap-2 text-lg font-bold"><Sparkles className="size-5 text-primary" />تحليل ذكي لحركات الصندوق</h2>
-        <p className="text-sm text-muted-foreground">اختر فترة ليكشف التحليل الأنماط غير المعتادة ويقترح نقاط تحقق. النتائج إرشادية وتحتاج مراجعتك.</p>
+        <h2 id="cash-ai-title" className="flex items-center gap-2 text-lg font-bold">
+          <Sparkles className="size-5 text-primary" />
+          تحليل ذكي لحركات الصندوق
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          اختر فترة ليكشف التحليل الأنماط غير المعتادة ويقترح نقاط تحقق. النتائج إرشادية وتحتاج
+          مراجعتك.
+        </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end lg:max-w-2xl">
-        <div className="space-y-1"><Label htmlFor="cash-ai-from">من تاريخ</Label><Input id="cash-ai-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
-        <div className="space-y-1"><Label htmlFor="cash-ai-to">إلى تاريخ</Label><Input id="cash-ai-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+        <div className="space-y-1">
+          <Label htmlFor="cash-ai-from">من تاريخ</Label>
+          <Input
+            id="cash-ai-from"
+            type="date"
+            value={from}
+            onChange={(e) => setFrom(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="cash-ai-to">إلى تاريخ</Label>
+          <Input id="cash-ai-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </div>
         <Button onClick={() => mutation.mutate()} disabled={mutation.isPending || !from || !to}>
-          {mutation.isPending ? <><Loader2 className="animate-spin" />جارٍ التحليل…</> : <><Sparkles />حلّل الفترة</>}
+          {mutation.isPending ? (
+            <>
+              <Loader2 className="animate-spin" />
+              جارٍ التحليل…
+            </>
+          ) : (
+            <>
+              <Sparkles />
+              حلّل الفترة
+            </>
+          )}
         </Button>
       </div>
-      {mutation.isError && <p role="alert" className="text-sm font-bold text-destructive">تعذّر إكمال التحليل، حاول مرة أخرى.</p>}
-      {result && !result.ok && <p role="alert" className="text-sm font-bold text-destructive">{result.error}</p>}
+      {mutation.isError && (
+        <p role="alert" className="text-sm font-bold text-destructive">
+          تعذّر إكمال التحليل، حاول مرة أخرى.
+        </p>
+      )}
+      {result && !result.ok && (
+        <p role="alert" className="text-sm font-bold text-destructive">
+          {result.error}
+        </p>
+      )}
       {result?.ok && (
-        <div className="rounded-lg border border-primary/20 bg-secondary p-4" data-testid="cash-ai-result">
-          <div className="mb-2 text-xs font-bold text-muted-foreground">تم تحليل {result.count} حركة</div>
-          <div className="whitespace-pre-wrap text-sm leading-7">{result.text.replace(/\*\*/g, "")}</div>
+        <div
+          className="rounded-lg border border-primary/20 bg-secondary p-4"
+          data-testid="cash-ai-result"
+        >
+          <div className="mb-2 text-xs font-bold text-muted-foreground">
+            تم تحليل {result.count} حركة
+          </div>
+          <div className="whitespace-pre-wrap text-sm leading-7">
+            {result.text.replace(/\*\*/g, "")}
+          </div>
         </div>
       )}
     </section>

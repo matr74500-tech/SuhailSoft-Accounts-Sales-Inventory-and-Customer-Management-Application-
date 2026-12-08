@@ -4,7 +4,21 @@ import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/accounting/trial-balance")({
-  head: () => ({ meta: [{ title: "ميزان المراجعة | نظام المخزون الذكي" }, { name: "description", content: "ميزان المراجعة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "ميزان المراجعة | نظام المخزون الذكي" }, { property: "og:description", content: "ميزان المراجعة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: TrialBalancePage });
+  head: () => ({
+    meta: [
+      { title: "ميزان المراجعة | نظام المخزون الذكي" },
+      { name: "description", content: "ميزان المراجعة وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "ميزان المراجعة | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "ميزان المراجعة وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: TrialBalancePage,
+});
 
 function TrialBalancePage() {
   const [rows, setRows] = useState<any[]>([]);
@@ -21,36 +35,38 @@ function TrialBalancePage() {
     <AppShell>
       <div className="p-4">
         <h1 className="text-xl font-bold mb-4">ميزان المراجعة</h1>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>الكود</th>
-              <th>الحساب</th>
-              <th>مدين</th>
-              <th>دائن</th>
-              <th>الرصيد</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.account_id}>
-                <td>{r.code}</td>
-                <td>{r.name_ar}</td>
-                <td>{r.total_debit}</td>
-                <td>{r.total_credit}</td>
-                <td>{r.net_balance}</td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>الكود</th>
+                <th>الحساب</th>
+                <th>مدين</th>
+                <th>دائن</th>
+                <th>الرصيد</th>
               </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colSpan={2}>الإجمالي</td>
-              <td>{td}</td>
-              <td>{tc}</td>
-              <td>{td - tc}</td>
-            </tr>
-          </tfoot>
-        </table></div>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.account_id}>
+                  <td>{r.code}</td>
+                  <td>{r.name_ar}</td>
+                  <td>{r.total_debit}</td>
+                  <td>{r.total_credit}</td>
+                  <td>{r.net_balance}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={2}>الإجمالي</td>
+                <td>{td}</td>
+                <td>{tc}</td>
+                <td>{td - tc}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </div>
     </AppShell>
   );

@@ -91,9 +91,12 @@ export const Route = createFileRoute("/sales/pos")({
         name: "description",
         content: "نقطة بيع محسنة للشاشات اللمسية - سريعة، باللمس، بدون لوحة مفاتيح",
       },
-    
+
       { property: "og:title", content: "نقطة البيع السريعة | نظام المخزون الذكي" },
-      { property: "og:description", content: "نقطة بيع محسنة للشاشات اللمسية - سريعة، باللمس، بدون لوحة مفاتيح" },
+      {
+        property: "og:description",
+        content: "نقطة بيع محسنة للشاشات اللمسية - سريعة، باللمس، بدون لوحة مفاتيح",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -137,7 +140,13 @@ const PAYMENT_METHODS = [
     color: "bg-info",
     text: "text-info",
   },
-  { id: "credit", name: "آجل", icon: RotateCcw, color: "bg-warning", text: "text-warning-foreground" },
+  {
+    id: "credit",
+    name: "آجل",
+    icon: RotateCcw,
+    color: "bg-warning",
+    text: "text-warning-foreground",
+  },
 ] as const;
 
 function POSPage() {
@@ -184,7 +193,11 @@ function POSPage() {
     let result = products;
     if (selectedCategory !== "all") {
       result = result.filter(
-        (p) => p.category_id === selectedCategory || (typeof p.attributes === "object" && !Array.isArray(p.attributes) ? p.attributes["category"] : undefined) === selectedCategory,
+        (p) =>
+          p.category_id === selectedCategory ||
+          (typeof p.attributes === "object" && !Array.isArray(p.attributes)
+            ? p.attributes["category"]
+            : undefined) === selectedCategory,
       );
     }
     if (searchQuery.trim()) {
@@ -222,8 +235,7 @@ function POSPage() {
 
   function addToCart(product: Product, quantity = 1, priceOverride?: number) {
     const warehouseId = selectedWarehouse;
-    const stock =
-      qty(product.id, warehouseId);
+    const stock = qty(product.id, warehouseId);
     if (stock < quantity) {
       toast.error(`مخزون غير كافٍ لـ ${product.name} (متاح: ${stock})`);
       return;
@@ -267,8 +279,7 @@ function POSPage() {
       c.map((item) => {
         if (item.id !== id) return item;
         const newQty = Math.max(1, item.qty + delta);
-        const stock =
-          qty(item.product.id, item.warehouseId);
+        const stock = qty(item.product.id, item.warehouseId);
         if (newQty > stock) {
           toast.error("الكمية تتجاوز المخزون");
           return item;
@@ -488,7 +499,13 @@ function POSPage() {
 
   return (
     <AppShell>
-      <div className={cn("h-full flex flex-col", highContrast && "contrast-125", densityClasses[density])}>
+      <div
+        className={cn(
+          "h-full flex flex-col",
+          highContrast && "contrast-125",
+          densityClasses[density],
+        )}
+      >
         {/* Header */}
         <header className="flex flex-wrap items-center gap-3 p-3 bg-card border-b sticky top-0 z-10">
           <h1 className="font-bold text-xl flex-1">نقطة البيع</h1>
@@ -637,7 +654,12 @@ function POSPage() {
               <div className="flex items-center justify-between mb-2">
                 <h3 className="font-medium">السلة ({cart.reduce((s, i) => s + i.qty, 0)} أصناف)</h3>
                 {cart.length > 0 && (
-                  <Button variant="ghost" size="sm" onClick={clearCart} className="text-destructive">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={clearCart}
+                    className="text-destructive"
+                  >
                     <X className="h-4 w-4 mr-1" /> مسح الكل
                   </Button>
                 )}

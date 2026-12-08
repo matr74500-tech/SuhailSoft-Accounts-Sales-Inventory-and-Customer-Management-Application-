@@ -21,9 +21,12 @@ export const Route = createFileRoute("/activity_log")({
         name: "description",
         content: "توثيق العمليات والتعديلات والحركات المهمة مع المستخدم والوقت والتفاصيل.",
       },
-    
+
       { property: "og:title", content: "سجل تحركات النظام | نظام المخزون الذكي" },
-      { property: "og:description", content: "توثيق العمليات والتعديلات والحركات المهمة مع المستخدم والوقت والتفاصيل." },
+      {
+        property: "og:description",
+        content: "توثيق العمليات والتعديلات والحركات المهمة مع المستخدم والوقت والتفاصيل.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

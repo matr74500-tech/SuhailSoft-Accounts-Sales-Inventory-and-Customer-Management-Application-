@@ -69,9 +69,13 @@ export const Route = createFileRoute("/sales")({
         content:
           "نظام المبيعات الفوري مع شرائح الأسعار، الباركود، خصم المخزون والطباعة الحرارية وتحديث حسابات العملاء.",
       },
-    
+
       { property: "og:title", content: "وحدة المبيعات ونقطة البيع | نظام المخزون الذكي" },
-      { property: "og:description", content: "نظام المبيعات الفوري مع شرائح الأسعار، الباركود، خصم المخزون والطباعة الحرارية وتحديث حسابات العملاء." },
+      {
+        property: "og:description",
+        content:
+          "نظام المبيعات الفوري مع شرائح الأسعار، الباركود، خصم المخزون والطباعة الحرارية وتحديث حسابات العملاء.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -1004,7 +1008,11 @@ function SalesPage() {
           {
             id: pending.customerId,
             code: null,
-            email: "", tax_number: "", commercial_register: "", notes: "", sales_rep_id: null,
+            email: "",
+            tax_number: "",
+            commercial_register: "",
+            notes: "",
+            sales_rep_id: null,
             operation_id: pending.operationId,
             name: newCustomer.name.trim(),
             phone: newCustomer.phone.trim(),
@@ -1067,7 +1075,11 @@ function SalesPage() {
         {
           id: savedCustomerId,
           code: null,
-          email: "", tax_number: "", commercial_register: "", notes: "", sales_rep_id: null,
+          email: "",
+          tax_number: "",
+          commercial_register: "",
+          notes: "",
+          sales_rep_id: null,
           operation_id: pending.operationId,
           name: newCustomer.name.trim(),
           phone: newCustomer.phone.trim(),
@@ -1766,8 +1778,13 @@ function SalesPage() {
                           <Select
                             value={item.unitName}
                             onValueChange={(v) => {
-                              const base = Number(getPriceByKey(item.product, item.tier) ?? item.product.price ?? 0);
-                              updateCartItem(idx, { unitName: v, price: base * unitFactor(item.product, v) });
+                              const base = Number(
+                                getPriceByKey(item.product, item.tier) ?? item.product.price ?? 0,
+                              );
+                              updateCartItem(idx, {
+                                unitName: v,
+                                price: base * unitFactor(item.product, v),
+                              });
                             }}
                           >
                             <SelectTrigger className="h-9 min-w-[100px]">
@@ -1779,9 +1796,9 @@ function SalesPage() {
                                   {u.name} ({u.factor})
                                 </SelectItem>
                               ))}
-                              {!unitsForProduct(item.product).some((u) => u.name === item.unitName) && (
-                                <SelectItem value={item.unitName}>{item.unitName}</SelectItem>
-                              )}
+                              {!unitsForProduct(item.product).some(
+                                (u) => u.name === item.unitName,
+                              ) && <SelectItem value={item.unitName}>{item.unitName}</SelectItem>}
                             </SelectContent>
                           </Select>
                         </td>
@@ -1808,8 +1825,13 @@ function SalesPage() {
                               value={item.tier}
                               onValueChange={(v) => {
                                 const tier = v as PriceKey;
-                                const newPrice = Number(getPriceByKey(item.product, tier) ?? item.product.price);
-                                updateCartItem(idx, { tier, price: newPrice * unitFactor(item.product, item.unitName) });
+                                const newPrice = Number(
+                                  getPriceByKey(item.product, tier) ?? item.product.price,
+                                );
+                                updateCartItem(idx, {
+                                  tier,
+                                  price: newPrice * unitFactor(item.product, item.unitName),
+                                });
                               }}
                             >
                               <SelectTrigger className="h-9 min-w-[120px]">

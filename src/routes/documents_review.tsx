@@ -76,9 +76,12 @@ export const Route = createFileRoute("/documents_review")({
     meta: [
       { title: "مراجعة الفواتير والسندات | نظام المخزون الذكي" },
       { name: "description", content: "مراجعة الفواتير والمستندات المالية مع بحث وفلاتر وتصدير" },
-    
+
       { property: "og:title", content: "مراجعة الفواتير والسندات | نظام المخزون الذكي" },
-      { property: "og:description", content: "مراجعة الفواتير والمستندات المالية مع بحث وفلاتر وتصدير" },
+      {
+        property: "og:description",
+        content: "مراجعة الفواتير والمستندات المالية مع بحث وفلاتر وتصدير",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -203,19 +206,19 @@ function DocumentsReviewPage() {
         const from = page * pageSize;
         const to = from + pageSize - 1;
 
-        const baseQuery = tabName === "sales"
-          ? supabase.from("sales_invoices").select("*", { count: "exact" })
-          : tabName === "returns"
-            ? supabase.from("sales_returns").select("*", { count: "exact" })
-            : supabase.from("vouchers").select("*", { count: "exact" })
-                .eq("kind", tabName === "receipts" ? "receipt" : "payment");
-        let query = baseQuery
-          .order(sortBy, { ascending: !sortDesc })
-          .range(from, to);
+        const baseQuery =
+          tabName === "sales"
+            ? supabase.from("sales_invoices").select("*", { count: "exact" })
+            : tabName === "returns"
+              ? supabase.from("sales_returns").select("*", { count: "exact" })
+              : supabase
+                  .from("vouchers")
+                  .select("*", { count: "exact" })
+                  .eq("kind", tabName === "receipts" ? "receipt" : "payment");
+        let query = baseQuery.order(sortBy, { ascending: !sortDesc }).range(from, to);
 
         if (statusFilter !== "all") query = query.eq("status", statusFilter);
-        if (dateFrom)
-          query = query.gte(dateMode === "doc" ? "created_at" : "created_at", dateFrom);
+        if (dateFrom) query = query.gte(dateMode === "doc" ? "created_at" : "created_at", dateFrom);
         if (dateTo) query = query.lte(dateMode === "doc" ? "created_at" : "created_at", dateTo);
         if (search.trim()) {
           const q = search.trim();
@@ -353,7 +356,9 @@ function DocumentsReviewPage() {
       }),
     );
     const header = columns.map((c) => {
-      const col = ALL_COLUMNS[tab === "receipts" || tab === "payments" ? "vouchers" : tab].find((x) => x.key === c);
+      const col = ALL_COLUMNS[tab === "receipts" || tab === "payments" ? "vouchers" : tab].find(
+        (x) => x.key === c,
+      );
       return col?.label || c;
     });
     const csv = [
@@ -905,9 +910,10 @@ function DocumentTable({
 function Cell({ row, colKey }: { row: any; colKey: string }) {
   const val = row[colKey];
   switch (colKey) {
-    case "status":
-      const variant = typeof val === "string" ? STATUS_BADGE[val] ?? "secondary" : "secondary";
+    case "status": {
+      const variant = typeof val === "string" ? (STATUS_BADGE[val] ?? "secondary") : "secondary";
       return <Badge variant={variant}>{val}</Badge>;
+    }
     case "total_yer":
     case "amount":
       return (

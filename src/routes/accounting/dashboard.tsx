@@ -5,7 +5,19 @@ import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const Route = createFileRoute("/accounting/dashboard")({
-  head: () => ({ meta: [{ title: "لوحة المحاسبة | نظام المخزون الذكي" }, { name: "description", content: "لوحة المحاسبة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "لوحة المحاسبة | نظام المخزون الذكي" }, { property: "og:description", content: "لوحة المحاسبة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "لوحة المحاسبة | نظام المخزون الذكي" },
+      { name: "description", content: "لوحة المحاسبة وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "لوحة المحاسبة | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "لوحة المحاسبة وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: AccountingDashboardPage,
 });
 

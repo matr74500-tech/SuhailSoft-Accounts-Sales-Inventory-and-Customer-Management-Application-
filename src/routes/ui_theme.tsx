@@ -24,9 +24,12 @@ export const Route = createFileRoute("/ui_theme")({
         name: "description",
         content: "تخصيص سمة الواجهة، الألوان، الخط، اللغة، والإشعارات للمستخدم الحالي.",
       },
-    
+
       { property: "og:title", content: "التخصيص والشكل | نظام المخزون الذكي" },
-      { property: "og:description", content: "تخصيص سمة الواجهة، الألوان، الخط، اللغة، والإشعارات للمستخدم الحالي." },
+      {
+        property: "og:description",
+        content: "تخصيص سمة الواجهة، الألوان، الخط، اللغة، والإشعارات للمستخدم الحالي.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -214,7 +217,7 @@ function UiThemePage() {
   if (loading || !setting) {
     return (
       <AppShell title="التخصيص والشكل" roles={["storekeeper"]}>
-      <SettingsNav current="/ui_theme" />
+        <SettingsNav current="/ui_theme" />
         <div className="flex items-center justify-center py-10">
           <Loader2 className="size-8 animate-spin text-muted-foreground" />
         </div>

@@ -23,9 +23,12 @@ export const Route = createFileRoute("/scanner_settings")({
         name: "description",
         content: "تكوين سلوك ماسح الباركود لكل صفحة (المنتج، الإضافة للسلة، البحث، فتح صفحة، إلخ).",
       },
-    
+
       { property: "og:title", content: "إعدادات ماسح الباركود | نظام المخزون الذكي" },
-      { property: "og:description", content: "تكوين سلوك ماسح الباركود لكل صفحة (المنتج، الإضافة للسلة، البحث، فتح صفحة، إلخ)." },
+      {
+        property: "og:description",
+        content: "تكوين سلوك ماسح الباركود لكل صفحة (المنتج، الإضافة للسلة، البحث، فتح صفحة، إلخ).",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

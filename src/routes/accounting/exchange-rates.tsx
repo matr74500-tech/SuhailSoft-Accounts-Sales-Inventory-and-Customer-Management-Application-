@@ -14,7 +14,16 @@ import {
 } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/accounting/exchange-rates")({
-  head: () => ({ meta: [{ title: "أسعار الصرف | نظام المخزون الذكي" }, { name: "description", content: "أسعار الصرف وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "أسعار الصرف | نظام المخزون الذكي" }, { property: "og:description", content: "أسعار الصرف وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "أسعار الصرف | نظام المخزون الذكي" },
+      { name: "description", content: "أسعار الصرف وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "أسعار الصرف | نظام المخزون الذكي" },
+      { property: "og:description", content: "أسعار الصرف وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: ExchangeRatesPage,
 });
 
@@ -98,37 +107,39 @@ function ExchangeRatesPage() {
             إضافة
           </Button>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>من</th>
-              <th>إلى</th>
-              <th>السعر</th>
-              <th>التاريخ</th>
-              <th>المصدر</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rates.map((r) => (
-              <tr key={r.id}>
-                <td>{r.from_currency}</td>
-                <td>{r.to_currency}</td>
-                <td>{r.rate}</td>
-                <td>{r.rate_date}</td>
-                <td>{r.source}</td>
-                <td className="flex gap-1">
-                  <Button size="sm" variant="outline" onClick={() => edit(r)}>
-                    تعديل
-                  </Button>
-                  <Button size="sm" variant="destructive" onClick={() => del(r.id)}>
-                    حذف
-                  </Button>
-                </td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>من</th>
+                <th>إلى</th>
+                <th>السعر</th>
+                <th>التاريخ</th>
+                <th>المصدر</th>
+                <th>إجراءات</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {rates.map((r) => (
+                <tr key={r.id}>
+                  <td>{r.from_currency}</td>
+                  <td>{r.to_currency}</td>
+                  <td>{r.rate}</td>
+                  <td>{r.rate_date}</td>
+                  <td>{r.source}</td>
+                  <td className="flex gap-1">
+                    <Button size="sm" variant="outline" onClick={() => edit(r)}>
+                      تعديل
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => del(r.id)}>
+                      حذف
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

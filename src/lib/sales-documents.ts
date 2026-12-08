@@ -7,7 +7,13 @@ import { enqueueRpc } from "@/lib/offline/rpc-queue";
  * sales screen goes through these helpers.
  */
 
-const PRICE_TIERS = ["price", "price_special", "price_half", "price_wholesale", "price_bulk"] as const;
+const PRICE_TIERS = [
+  "price",
+  "price_special",
+  "price_half",
+  "price_wholesale",
+  "price_bulk",
+] as const;
 
 export type SaleLine = {
   productId: string;
@@ -45,7 +51,10 @@ const num = (value: number | null | undefined) => (Number.isFinite(value) ? Numb
 
 /** Line total as the database computes it: quantity x price - line discount + line tax. */
 export function saleLineTotalYer(line: SaleLine): number {
-  return Math.max(0, num(line.quantity) * num(line.unitPriceYer) - num(line.lineDiscountYer) + num(line.lineTaxYer));
+  return Math.max(
+    0,
+    num(line.quantity) * num(line.unitPriceYer) - num(line.lineDiscountYer) + num(line.lineTaxYer),
+  );
 }
 
 /** Invoice total as the database computes it: sum of lines - invoice discount + invoice tax. */
@@ -64,7 +73,9 @@ function normalizeTier(tier: string | null | undefined): string {
   return (PRICE_TIERS as readonly string[]).includes(tier ?? "") ? (tier as string) : "price";
 }
 
-export async function saveSaleDraft(input: SaleDraftInput): Promise<{ id: string; number: string }> {
+export async function saveSaleDraft(
+  input: SaleDraftInput,
+): Promise<{ id: string; number: string }> {
   if (input.lines.length === 0) throw new Error("الفاتورة فارغة");
   const currency = input.currencyCode ?? "YER";
   const { data: rateRow, error: rateError } = await supabase

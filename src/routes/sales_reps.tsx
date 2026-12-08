@@ -36,9 +36,13 @@ export const Route = createFileRoute("/sales_reps")({
         content:
           "إدارة المناديب وحساب العمولات، فئات الأسعار، وتحديد السعر الحر للمدير مع توثيق الفروقات.",
       },
-    
+
       { property: "og:title", content: "المناديب والعمولات | نظام المخزون الذكي" },
-      { property: "og:description", content: "إدارة المناديب وحساب العمولات، فئات الأسعار، وتحديد السعر الحر للمدير مع توثيق الفروقات." },
+      {
+        property: "og:description",
+        content:
+          "إدارة المناديب وحساب العمولات، فئات الأسعار، وتحديد السعر الحر للمدير مع توثيق الفروقات.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -6,7 +6,24 @@ import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/accounting/period-locks")({
-  head: () => ({ meta: [{ title: "إقفال الفترات المالية | نظام المخزون الذكي" }, { name: "description", content: "إقفال الفترات المالية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "إقفال الفترات المالية | نظام المخزون الذكي" }, { property: "og:description", content: "إقفال الفترات المالية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: PeriodLocksPage });
+  head: () => ({
+    meta: [
+      { title: "إقفال الفترات المالية | نظام المخزون الذكي" },
+      {
+        name: "description",
+        content: "إقفال الفترات المالية وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:title", content: "إقفال الفترات المالية | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "إقفال الفترات المالية وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: PeriodLocksPage,
+});
 
 function PeriodLocksPage() {
   const [years, setYears] = useState<any[]>([]);
@@ -39,7 +56,8 @@ function PeriodLocksPage() {
       .update({
         status: newStatus,
         closed_at: newStatus !== "open" ? new Date().toISOString() : null,
-        closed_by: newStatus !== "open" ? ((await supabase.auth.getUser()).data.user?.id ?? null) : null,
+        closed_by:
+          newStatus !== "open" ? ((await supabase.auth.getUser()).data.user?.id ?? null) : null,
       })
       .eq("id", period.id);
     setPeriods(periods.map((p) => (p.id === period.id ? { ...p, status: newStatus } : p)));
@@ -63,36 +81,38 @@ function PeriodLocksPage() {
             ))}
           </select>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>الفترة</th>
-              <th>من</th>
-              <th>إلى</th>
-              <th>الحالة</th>
-              <th>إجراء</th>
-            </tr>
-          </thead>
-          <tbody>
-            {periods.map((p) => (
-              <tr key={p.id}>
-                <td>{p.name}</td>
-                <td>{p.start_date}</td>
-                <td>{p.end_date}</td>
-                <td>
-                  <Badge variant={p.status === "open" ? "default" : "destructive"}>
-                    {p.status}
-                  </Badge>
-                </td>
-                <td>
-                  <Button size="sm" variant="outline" onClick={() => toggle(p)}>
-                    {p.status === "open" ? "قفل" : "فتح"}
-                  </Button>
-                </td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>الفترة</th>
+                <th>من</th>
+                <th>إلى</th>
+                <th>الحالة</th>
+                <th>إجراء</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {periods.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.name}</td>
+                  <td>{p.start_date}</td>
+                  <td>{p.end_date}</td>
+                  <td>
+                    <Badge variant={p.status === "open" ? "default" : "destructive"}>
+                      {p.status}
+                    </Badge>
+                  </td>
+                  <td>
+                    <Button size="sm" variant="outline" onClick={() => toggle(p)}>
+                      {p.status === "open" ? "قفل" : "فتح"}
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </AppShell>
   );

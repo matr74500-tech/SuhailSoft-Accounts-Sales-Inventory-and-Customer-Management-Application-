@@ -13,7 +13,22 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/cleanup")({
-  head: () => ({ meta: [{ title: "حذف وتنظيف البيانات | نظام المخزون الذكي" }, { name: "description", content: "حذف وتنظيف البيانات وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "حذف وتنظيف البيانات | نظام المخزون الذكي" }, { property: "og:description", content: "حذف وتنظيف البيانات وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "حذف وتنظيف البيانات | نظام المخزون الذكي" },
+      {
+        name: "description",
+        content: "حذف وتنظيف البيانات وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:title", content: "حذف وتنظيف البيانات | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "حذف وتنظيف البيانات وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: CleanupPage,
 });
 

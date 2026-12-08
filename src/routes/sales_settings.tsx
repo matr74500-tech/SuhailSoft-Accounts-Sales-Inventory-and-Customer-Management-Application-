@@ -26,9 +26,13 @@ export const Route = createFileRoute("/sales_settings")({
         content:
           "إعدادات المبيعات الافتراضية لنقطة البيع وفاتورة المبيعات، وتخصيص طباعة السندات والفواتير.",
       },
-    
+
       { property: "og:title", content: "إعدادات المبيعات والطباعة | نظام المخزون الذكي" },
-      { property: "og:description", content: "إعدادات المبيعات الافتراضية لنقطة البيع وفاتورة المبيعات، وتخصيص طباعة السندات والفواتير." },
+      {
+        property: "og:description",
+        content:
+          "إعدادات المبيعات الافتراضية لنقطة البيع وفاتورة المبيعات، وتخصيص طباعة السندات والفواتير.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

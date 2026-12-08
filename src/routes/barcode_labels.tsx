@@ -23,9 +23,13 @@ export const Route = createFileRoute("/barcode_labels")({
         content:
           "تخصيص طباعة ملصقات الباركود (الاسم، السعر، الأبعاد، الحقول الظاهرة، نوع الطابعة).",
       },
-    
+
       { property: "og:title", content: "إعدادات ملصقات الباركود | نظام المخزون الذكي" },
-      { property: "og:description", content: "تخصيص طباعة ملصقات الباركود (الاسم، السعر، الأبعاد، الحقول الظاهرة، نوع الطابعة)." },
+      {
+        property: "og:description",
+        content:
+          "تخصيص طباعة ملصقات الباركود (الاسم، السعر، الأبعاد، الحقول الظاهرة، نوع الطابعة).",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

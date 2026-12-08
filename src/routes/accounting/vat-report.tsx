@@ -7,7 +7,24 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/accounting/vat-report")({
-  head: () => ({ meta: [{ title: "تقرير ضريبة القيمة المضافة | نظام المخزون الذكي" }, { name: "description", content: "تقرير ضريبة القيمة المضافة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "تقرير ضريبة القيمة المضافة | نظام المخزون الذكي" }, { property: "og:description", content: "تقرير ضريبة القيمة المضافة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: VatReportPage });
+  head: () => ({
+    meta: [
+      { title: "تقرير ضريبة القيمة المضافة | نظام المخزون الذكي" },
+      {
+        name: "description",
+        content: "تقرير ضريبة القيمة المضافة وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:title", content: "تقرير ضريبة القيمة المضافة | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "تقرير ضريبة القيمة المضافة وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: VatReportPage,
+});
 
 function VatReportPage() {
   const [from, setFrom] = useState("");

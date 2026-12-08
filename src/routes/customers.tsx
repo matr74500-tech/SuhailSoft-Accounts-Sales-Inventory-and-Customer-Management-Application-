@@ -74,9 +74,12 @@ export const Route = createFileRoute("/customers")({
         name: "description",
         content: "إدارة العملاء، الديون، خطط السداد، سندات القبض والصرف، وأتمتة الواتساب.",
       },
-    
+
       { property: "og:title", content: "إدارة العملاء والحسابات المالية | نظام المخزون الذكي" },
-      { property: "og:description", content: "إدارة العملاء، الديون، خطط السداد، سندات القبض والصرف، وأتمتة الواتساب." },
+      {
+        property: "og:description",
+        content: "إدارة العملاء، الديون، خطط السداد، سندات القبض والصرف، وأتمتة الواتساب.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -740,21 +743,22 @@ function CustomersPage() {
           page="customers"
           title="العملاء والحسابات المالية"
           description="دليل العملاء والمديونيات وخطط السداد وسندات القبض والصرف."
-          actions={<>
-            <Button
-              variant="outline"
-              onClick={() => setOpenVoucher(true)}
-              disabled={!canAction("cash.manage")}
-              size="sm"
-            >
-              <Receipt className="size-4 ml-2" /> سند جديد
-            </Button>
-            <Button onClick={openAddCustomer} disabled={!canAction("customers.manage")}>
-              <UserPlus className="size-4 ml-2" /> إضافة عميل
-            </Button>
-          </>}
+          actions={
+            <>
+              <Button
+                variant="outline"
+                onClick={() => setOpenVoucher(true)}
+                disabled={!canAction("cash.manage")}
+                size="sm"
+              >
+                <Receipt className="size-4 ml-2" /> سند جديد
+              </Button>
+              <Button onClick={openAddCustomer} disabled={!canAction("customers.manage")}>
+                <UserPlus className="size-4 ml-2" /> إضافة عميل
+              </Button>
+            </>
+          }
         />
-
 
         <Tabs defaultValue="directory" dir="rtl" className="space-y-4">
           <TabsList className="grid w-full grid-cols-1 sm:grid-cols-4 max-w-md">
@@ -914,9 +918,25 @@ function CustomersPage() {
               <CardContent>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <FinanceStat label="إجمالي العملاء" tone="primary" value={customers.length} />
-                  <FinanceStat label="عملاء عليهم مديونيات" tone="warning" value={customers.filter((c) => c.balance > 0).length} />
-                  <FinanceStat label="متجاوزو سقف المديونية" tone="destructive" value={customers.filter((c) => c.customer_type === "credit" && c.balance > c.credit_limit).length} />
-                  <FinanceStat label="عملاء غير نشطين" tone="primary" value={inactiveCustomers.length} />
+                  <FinanceStat
+                    label="عملاء عليهم مديونيات"
+                    tone="warning"
+                    value={customers.filter((c) => c.balance > 0).length}
+                  />
+                  <FinanceStat
+                    label="متجاوزو سقف المديونية"
+                    tone="destructive"
+                    value={
+                      customers.filter(
+                        (c) => c.customer_type === "credit" && c.balance > c.credit_limit,
+                      ).length
+                    }
+                  />
+                  <FinanceStat
+                    label="عملاء غير نشطين"
+                    tone="primary"
+                    value={inactiveCustomers.length}
+                  />
                 </div>
                 {inactivityDays === null && (
                   <p className="mt-4 text-sm text-muted-foreground">

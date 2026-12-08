@@ -7,11 +7,18 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const EMPTY_OPTION = "__empty_option__";
-const Select = ({ value, defaultValue, onValueChange, ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) => (
+const Select = ({
+  value,
+  defaultValue,
+  onValueChange,
+  ...props
+}: React.ComponentProps<typeof SelectPrimitive.Root>) => (
   <SelectPrimitive.Root
     {...props}
     {...(value === undefined ? {} : { value: value === "" ? EMPTY_OPTION : value })}
-    {...(defaultValue === undefined ? {} : { defaultValue: defaultValue === "" ? EMPTY_OPTION : defaultValue })}
+    {...(defaultValue === undefined
+      ? {}
+      : { defaultValue: defaultValue === "" ? EMPTY_OPTION : defaultValue })}
     onValueChange={(next) => onValueChange?.(next === EMPTY_OPTION ? "" : next)}
   />
 );
@@ -92,8 +99,7 @@ const SelectContent = React.forwardRef<
       <SelectPrimitive.Viewport
         className={cn(
           "p-1",
-          position === "popper" &&
-            "w-full min-w-[var(--radix-select-trigger-width)]",
+          position === "popper" && "w-full min-w-[var(--radix-select-trigger-width)]",
         )}
       >
         {children}

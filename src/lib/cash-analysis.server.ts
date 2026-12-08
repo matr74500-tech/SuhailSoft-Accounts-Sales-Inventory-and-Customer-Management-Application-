@@ -16,8 +16,10 @@ export async function analyzeCashRows(rows: object[], from: string, to: string) 
   } catch (err) {
     if (err instanceof GatewayError) {
       console.error("cash analysis gateway error", err.code, err.ids);
-      if (err.httpStatus === 402) return { ok: false as const, error: "رصيد الذكاء الاصطناعي غير كافٍ. يرجى شحن الرصيد." };
-      if (err.httpStatus === 429) return { ok: false as const, error: "الخدمة مشغولة حاليًا، حاول بعد قليل." };
+      if (err.httpStatus === 402)
+        return { ok: false as const, error: "رصيد الذكاء الاصطناعي غير كافٍ. يرجى شحن الرصيد." };
+      if (err.httpStatus === 429)
+        return { ok: false as const, error: "الخدمة مشغولة حاليًا، حاول بعد قليل." };
       return { ok: false as const, error: "تعذّر إكمال التحليل، حاول مرة أخرى." };
     }
     throw err;

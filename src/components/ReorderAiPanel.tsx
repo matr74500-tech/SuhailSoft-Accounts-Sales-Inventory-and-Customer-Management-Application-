@@ -14,11 +14,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { analyzeReorders } from "@/lib/reorder-analysis.functions";
 import { REORDER_PERIODS, type ReorderSuggestion } from "@/lib/reorder-analysis";
 
-const PRIORITY_VARIANT: Record<ReorderSuggestion["priority"], "destructive" | "default" | "secondary"> = {
+const PRIORITY_VARIANT: Record<
+  ReorderSuggestion["priority"],
+  "destructive" | "default" | "secondary"
+> = {
   عاجل: "destructive",
   متوسط: "default",
   منخفض: "secondary",
@@ -37,7 +47,10 @@ export function ReorderAiPanel() {
   const canSubmit = useSystemData || manualData.trim().length > 0;
 
   return (
-    <section className="mb-6 space-y-4 rounded-xl bg-card p-5 shadow-card" aria-labelledby="reorder-ai-title">
+    <section
+      className="mb-6 space-y-4 rounded-xl bg-card p-5 shadow-card"
+      aria-labelledby="reorder-ai-title"
+    >
       <div>
         <h2 id="reorder-ai-title" className="flex items-center gap-2 text-lg font-bold">
           <Sparkles className="size-5 text-primary" />
@@ -51,13 +64,20 @@ export function ReorderAiPanel() {
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div className="flex items-center gap-2">
-          <Switch id="reorder-ai-system" checked={useSystemData} onCheckedChange={setUseSystemData} />
+          <Switch
+            id="reorder-ai-system"
+            checked={useSystemData}
+            onCheckedChange={setUseSystemData}
+          />
           <Label htmlFor="reorder-ai-system">استخدم بيانات المخزون والمبيعات من النظام</Label>
         </div>
         {useSystemData && (
           <div className="flex items-center gap-2">
             <Label htmlFor="reorder-ai-days">فترة المبيعات</Label>
-            <Select value={String(days)} onValueChange={(v) => setDays(REORDER_PERIODS.find((p) => String(p) === v) ?? 30)}>
+            <Select
+              value={String(days)}
+              onValueChange={(v) => setDays(REORDER_PERIODS.find((p) => String(p) === v) ?? 30)}
+            >
               <SelectTrigger id="reorder-ai-days" className="w-36">
                 <SelectValue />
               </SelectTrigger>
@@ -82,7 +102,9 @@ export function ReorderAiPanel() {
             maxLength={8000}
             value={manualData}
             onChange={(e) => setManualData(e.target.value)}
-            placeholder={"مثال:\nأرز 10 كجم — الرصيد 12 كيس — المباع آخر شهر 60 كيس\nزيت 1.5 لتر — الرصيد 40 — المباع 25"}
+            placeholder={
+              "مثال:\nأرز 10 كجم — الرصيد 12 كيس — المباع آخر شهر 60 كيس\nزيت 1.5 لتر — الرصيد 40 — المباع 25"
+            }
           />
         </div>
         <div className="space-y-1">
@@ -126,11 +148,15 @@ export function ReorderAiPanel() {
         </p>
       )}
       {result?.ok && (
-        <div className="space-y-4 rounded-lg border border-primary/20 bg-secondary p-4" data-testid="reorder-ai-result">
+        <div
+          className="space-y-4 rounded-lg border border-primary/20 bg-secondary p-4"
+          data-testid="reorder-ai-result"
+        >
           {result.itemsAnalyzed > 0 && (
             <div className="text-xs font-bold text-muted-foreground">
               تم تحليل {result.itemsAnalyzed} صنفًا و{result.salesLines} بند بيع من النظام
-              {result.salesLines === 0 && " (لا توجد مبيعات مرحّلة في الفترة أو لا تملك صلاحية قراءتها)"}
+              {result.salesLines === 0 &&
+                " (لا توجد مبيعات مرحّلة في الفترة أو لا تملك صلاحية قراءتها)"}
             </div>
           )}
           <div>
@@ -146,7 +172,9 @@ export function ReorderAiPanel() {
           <div>
             <h3 className="mb-2 font-bold">إجراءات التوريد المقترحة</h3>
             {result.suggestions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">لا توجد اقتراحات توريد بناءً على هذه البيانات.</p>
+              <p className="text-sm text-muted-foreground">
+                لا توجد اقتراحات توريد بناءً على هذه البيانات.
+              </p>
             ) : (
               <div className="overflow-x-auto rounded-lg bg-card">
                 <Table>
@@ -154,7 +182,9 @@ export function ReorderAiPanel() {
                     <TableRow>
                       <TableHead className="whitespace-nowrap text-right">الصنف</TableHead>
                       <TableHead className="whitespace-nowrap text-right">الرصيد</TableHead>
-                      <TableHead className="whitespace-nowrap text-right">الكمية المقترحة</TableHead>
+                      <TableHead className="whitespace-nowrap text-right">
+                        الكمية المقترحة
+                      </TableHead>
                       <TableHead className="whitespace-nowrap text-right">الأولوية</TableHead>
                       <TableHead className="whitespace-nowrap text-right">السبب</TableHead>
                     </TableRow>
@@ -166,9 +196,16 @@ export function ReorderAiPanel() {
                         <TableCell className="font-mono">{s.current_stock ?? "—"}</TableCell>
                         <TableCell className="font-mono font-bold">{s.suggested_qty}</TableCell>
                         <TableCell>
-                          <Badge className="whitespace-nowrap" variant={PRIORITY_VARIANT[s.priority]}>{s.priority}</Badge>
+                          <Badge
+                            className="whitespace-nowrap"
+                            variant={PRIORITY_VARIANT[s.priority]}
+                          >
+                            {s.priority}
+                          </Badge>
                         </TableCell>
-                        <TableCell className="min-w-64 text-sm text-muted-foreground">{s.reason}</TableCell>
+                        <TableCell className="min-w-64 text-sm text-muted-foreground">
+                          {s.reason}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

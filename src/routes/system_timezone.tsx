@@ -23,9 +23,12 @@ export const Route = createFileRoute("/system_timezone")({
         name: "description",
         content: "تحديد التوقيت الزمني والنظام (24/12 ساعة) وتنسيق التاريخ والوقت للنظام.",
       },
-    
+
       { property: "og:title", content: "التوقيت الزمني للنظام | نظام المخزون الذكي" },
-      { property: "og:description", content: "تحديد التوقيت الزمني والنظام (24/12 ساعة) وتنسيق التاريخ والوقت للنظام." },
+      {
+        property: "og:description",
+        content: "تحديد التوقيت الزمني والنظام (24/12 ساعة) وتنسيق التاريخ والوقت للنظام.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -119,7 +122,7 @@ function SystemTimezonePage() {
   if (loading || !setting) {
     return (
       <AppShell title="التوقيت الزمني للنظام" roles={["storekeeper"]}>
-      <SettingsNav current="/system_timezone" />
+        <SettingsNav current="/system_timezone" />
         <div className="flex items-center justify-center py-10">
           <Loader2 className="size-8 animate-spin text-muted-foreground" />
         </div>

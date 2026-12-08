@@ -63,12 +63,7 @@ describe("reorder assistant input rows", () => {
     expect(rows[1]?.sold).toBe(MAX_REORDER_ROWS + 20);
   });
   it("falls back to the code when the name is hidden from the employee", () => {
-    const rows = buildReorderRows(
-      [{ ...product("x", 5), name: null }],
-      [],
-      [],
-      [],
-    );
+    const rows = buildReorderRows([{ ...product("x", 5), name: null }], [], [], []);
     expect(rows[0]?.name).toBe("x");
   });
 });

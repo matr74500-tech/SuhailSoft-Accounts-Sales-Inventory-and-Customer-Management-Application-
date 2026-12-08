@@ -21,10 +21,16 @@ function SessionStatus() {
 describe("Auth session initialization", () => {
   it("does not report signed out before the initial session lookup resolves", async () => {
     let finish: ((value: { data: { session: null } }) => void) | undefined;
-    mocks.getSession.mockReturnValue(new Promise<{ data: { session: null } }>((resolve) => {
-      finish = resolve;
-    }));
-    render(<AuthProvider><SessionStatus /></AuthProvider>);
+    mocks.getSession.mockReturnValue(
+      new Promise<{ data: { session: null } }>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    render(
+      <AuthProvider>
+        <SessionStatus />
+      </AuthProvider>,
+    );
     expect(screen.getByRole("status")).toHaveTextContent("pending");
     const resolveSession = finish;
     if (!resolveSession) throw new Error("Session lookup was not started");

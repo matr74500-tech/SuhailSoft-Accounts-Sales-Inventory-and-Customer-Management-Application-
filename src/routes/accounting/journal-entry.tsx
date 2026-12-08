@@ -8,7 +8,19 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/accounting/journal-entry")({
-  head: () => ({ meta: [{ title: "القيود اليومية | نظام المخزون الذكي" }, { name: "description", content: "القيود اليومية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "القيود اليومية | نظام المخزون الذكي" }, { property: "og:description", content: "القيود اليومية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "القيود اليومية | نظام المخزون الذكي" },
+      { name: "description", content: "القيود اليومية وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "القيود اليومية | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "القيود اليومية وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: JournalEntryPage,
 });
 
@@ -112,62 +124,62 @@ function JournalEntryPage() {
           </div>
         </div>
         <div className="max-w-full overflow-x-auto rounded-lg border border-border">
-        <table className="w-full min-w-[40rem]">
-          <thead>
-            <tr>
-              <th>الحساب</th>
-              <th>مدين</th>
-              <th>دائن</th>
-              <th>بيان</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {lines.map((l, i) => (
-              <tr key={i}>
-                <td>
-                  <select
-                    value={l.account_id}
-                    onChange={(e) => update(i, { account_id: e.target.value })}
-                    className="border rounded p-1 w-full"
-                  >
-                    <option value="">اختر</option>
-                    {accounts.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.code} {a.name_ar}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td>
-                  <Input
-                    type="number"
-                    value={l.debit}
-                    onChange={(e) => update(i, { debit: +e.target.value })}
-                  />
-                </td>
-                <td>
-                  <Input
-                    type="number"
-                    value={l.credit}
-                    onChange={(e) => update(i, { credit: +e.target.value })}
-                  />
-                </td>
-                <td>
-                  <Input
-                    value={l.description}
-                    onChange={(e) => update(i, { description: e.target.value })}
-                  />
-                </td>
-                <td>
-                  <Button variant="destructive" size="sm" onClick={() => removeLine(i)}>
-                    ×
-                  </Button>
-                </td>
+          <table className="w-full min-w-[40rem]">
+            <thead>
+              <tr>
+                <th>الحساب</th>
+                <th>مدين</th>
+                <th>دائن</th>
+                <th>بيان</th>
+                <th></th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {lines.map((l, i) => (
+                <tr key={i}>
+                  <td>
+                    <select
+                      value={l.account_id}
+                      onChange={(e) => update(i, { account_id: e.target.value })}
+                      className="border rounded p-1 w-full"
+                    >
+                      <option value="">اختر</option>
+                      {accounts.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.code} {a.name_ar}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>
+                    <Input
+                      type="number"
+                      value={l.debit}
+                      onChange={(e) => update(i, { debit: +e.target.value })}
+                    />
+                  </td>
+                  <td>
+                    <Input
+                      type="number"
+                      value={l.credit}
+                      onChange={(e) => update(i, { credit: +e.target.value })}
+                    />
+                  </td>
+                  <td>
+                    <Input
+                      value={l.description}
+                      onChange={(e) => update(i, { description: e.target.value })}
+                    />
+                  </td>
+                  <td>
+                    <Button variant="destructive" size="sm" onClick={() => removeLine(i)}>
+                      ×
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
         <Button onClick={addLine}>إضافة سطر</Button>
         <div className="flex flex-wrap gap-4 border-y border-border py-4 font-semibold">

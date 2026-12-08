@@ -16,7 +16,7 @@ export const Route = createFileRoute("/settings_establishment")({
     meta: [
       { title: "بيانات المنشأة والتسويق | نظام المخزون الذكي" },
       { name: "description", content: "إدارة شعار وبيانات المنشأة والعبارات التسويقية." },
-    
+
       { property: "og:title", content: "بيانات المنشأة والتسويق | نظام المخزون الذكي" },
       { property: "og:description", content: "إدارة شعار وبيانات المنشأة والعبارات التسويقية." },
       { property: "og:type", content: "website" },

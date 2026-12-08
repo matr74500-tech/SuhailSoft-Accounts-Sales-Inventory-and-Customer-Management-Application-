@@ -7,7 +7,24 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/accounting/audit-log")({
-  head: () => ({ meta: [{ title: "سجل التدقيق المحاسبي | نظام المخزون الذكي" }, { name: "description", content: "سجل التدقيق المحاسبي وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "سجل التدقيق المحاسبي | نظام المخزون الذكي" }, { property: "og:description", content: "سجل التدقيق المحاسبي وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: AuditLogPage });
+  head: () => ({
+    meta: [
+      { title: "سجل التدقيق المحاسبي | نظام المخزون الذكي" },
+      {
+        name: "description",
+        content: "سجل التدقيق المحاسبي وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:title", content: "سجل التدقيق المحاسبي | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "سجل التدقيق المحاسبي وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AuditLogPage,
+});
 
 function AuditLogPage() {
   const [rows, setRows] = useState<any[]>([]);
@@ -47,40 +64,42 @@ function AuditLogPage() {
             />
           </div>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border text-sm">
-          <thead>
-            <tr>
-              <th>الوقت</th>
-              <th>المستخدم</th>
-              <th>الإجراء</th>
-              <th>الجدول</th>
-              <th>السجل</th>
-              <th>البيانات القديمة</th>
-              <th>البيانات الجديدة</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={i}>
-                <td>{r.created_at}</td>
-                <td>{r.actor_id}</td>
-                <td>{r.action}</td>
-                <td>{r.table_name}</td>
-                <td>{r.record_id}</td>
-                <td>
-                  <pre className="max-w-xs overflow-auto">
-                    {JSON.stringify(r.old_data, null, 2)}
-                  </pre>
-                </td>
-                <td>
-                  <pre className="max-w-xs overflow-auto">
-                    {JSON.stringify(r.new_data, null, 2)}
-                  </pre>
-                </td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border text-sm">
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>المستخدم</th>
+                <th>الإجراء</th>
+                <th>الجدول</th>
+                <th>السجل</th>
+                <th>البيانات القديمة</th>
+                <th>البيانات الجديدة</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i}>
+                  <td>{r.created_at}</td>
+                  <td>{r.actor_id}</td>
+                  <td>{r.action}</td>
+                  <td>{r.table_name}</td>
+                  <td>{r.record_id}</td>
+                  <td>
+                    <pre className="max-w-xs overflow-auto">
+                      {JSON.stringify(r.old_data, null, 2)}
+                    </pre>
+                  </td>
+                  <td>
+                    <pre className="max-w-xs overflow-auto">
+                      {JSON.stringify(r.new_data, null, 2)}
+                    </pre>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </AppShell>
   );

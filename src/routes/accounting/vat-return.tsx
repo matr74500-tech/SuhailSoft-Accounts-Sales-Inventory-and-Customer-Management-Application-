@@ -14,7 +14,24 @@ import {
 } from "@/components/ui/select";
 
 export const Route = createFileRoute("/accounting/vat-return")({
-  head: () => ({ meta: [{ title: "إقرار ضريبة القيمة المضافة | نظام المخزون الذكي" }, { name: "description", content: "إقرار ضريبة القيمة المضافة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "إقرار ضريبة القيمة المضافة | نظام المخزون الذكي" }, { property: "og:description", content: "إقرار ضريبة القيمة المضافة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: VatReturnPage });
+  head: () => ({
+    meta: [
+      { title: "إقرار ضريبة القيمة المضافة | نظام المخزون الذكي" },
+      {
+        name: "description",
+        content: "إقرار ضريبة القيمة المضافة وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:title", content: "إقرار ضريبة القيمة المضافة | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "إقرار ضريبة القيمة المضافة وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: VatReturnPage,
+});
 
 function VatReturnPage() {
   const [years, setYears] = useState<any[]>([]);

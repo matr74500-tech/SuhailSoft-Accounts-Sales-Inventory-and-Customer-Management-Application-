@@ -246,36 +246,93 @@ html[data-show-avatars="false"] img[data-avatar] {
 }
 
 @layer base {
-  :where(button, input, select, textarea) { font-family: inherit; letter-spacing: 0; }
-  :where(h1, h2, h3, h4) { letter-spacing: 0; overflow-wrap: anywhere; }
-  :where(input, textarea, select)[aria-invalid="true"] { border-color: var(--destructive); }
-  :where(table) { font-variant-numeric: tabular-nums; }
+  :where(button, input, select, textarea) {
+    font-family: inherit;
+    letter-spacing: 0;
+  }
+  :where(h1, h2, h3, h4) {
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  :where(input, textarea, select)[aria-invalid="true"] {
+    border-color: var(--destructive);
+  }
+  :where(table) {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @layer components {
-  .app-workspace { min-width: 0; }
-  .app-workspace > * { min-width: 0; max-width: 100%; }
-  .app-workspace :where(.grid) > * { min-width: 0; }
-  .app-workspace :where(table) { background: var(--card); }
-  .app-workspace :where(thead) { background: var(--secondary); color: var(--secondary-foreground); }
-  .app-workspace :where(th) { font-weight: 700; text-align: start; }
-  .app-workspace :where(td, th) { line-height: 1.6; }
-  .app-workspace :where(tbody tr:nth-child(even)) { background: color-mix(in oklab, var(--muted) 40%, var(--card)); }
-  .app-workspace :where(tbody tr:hover) { background: var(--accent); }
-  .app-workspace :where(.overflow-hidden):has(> table) { overflow-x: auto; }
-  .app-workspace :where(table) { min-width: 34rem; }
-  .app-dialog > * { min-width: 0; }
-  .app-dialog :where(table) { min-width: 30rem; }
-  .app-dialog :where(.overflow-hidden):has(> table) { overflow-x: auto; }
-  .app-navigation { scrollbar-width: thin; scrollbar-gutter: stable; }
+  .app-workspace {
+    min-width: 0;
+  }
+  .app-workspace > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .app-workspace :where(.grid) > * {
+    min-width: 0;
+  }
+  .app-workspace :where(table) {
+    background: var(--card);
+  }
+  .app-workspace :where(thead) {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+  .app-workspace :where(th) {
+    font-weight: 700;
+    text-align: start;
+  }
+  .app-workspace :where(td, th) {
+    line-height: 1.6;
+  }
+  .app-workspace :where(tbody tr:nth-child(even)) {
+    background: color-mix(in oklab, var(--muted) 40%, var(--card));
+  }
+  .app-workspace :where(tbody tr:hover) {
+    background: var(--accent);
+  }
+  .app-workspace :where(.overflow-hidden):has(> table) {
+    overflow-x: auto;
+  }
+  .app-workspace :where(table) {
+    min-width: 34rem;
+  }
+  .app-dialog > * {
+    min-width: 0;
+  }
+  .app-dialog :where(table) {
+    min-width: 30rem;
+  }
+  .app-dialog :where(.overflow-hidden):has(> table) {
+    overflow-x: auto;
+  }
+  .app-navigation {
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
 }
 @media (max-width: 640px) {
-  .app-workspace { padding: 1rem; }
-  .app-workspace > .p-4, .app-workspace > .p-6 { padding: 0; }
-  .app-dialog :where(input, textarea, [role="combobox"]) { font-size: 1rem; }
+  .app-workspace {
+    padding: 1rem;
+  }
+  .app-workspace > .p-4,
+  .app-workspace > .p-6 {
+    padding: 0;
+  }
+  .app-dialog :where(input, textarea, [role="combobox"]) {
+    font-size: 1rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @layer components {
@@ -292,6 +349,10 @@ html[data-show-avatars="false"] img[data-avatar] {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  .app-workspace :where(td, th) { padding: 0.75rem 1rem; }
-  .app-workspace :where(.flex) > :where(div, section) { min-width: 0; }
+  .app-workspace :where(td, th) {
+    padding: 0.75rem 1rem;
+  }
+  .app-workspace :where(.flex) > :where(div, section) {
+    min-width: 0;
+  }
 }

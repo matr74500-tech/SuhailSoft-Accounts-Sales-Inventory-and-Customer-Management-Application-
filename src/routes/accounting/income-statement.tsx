@@ -7,7 +7,16 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/accounting/income-statement")({
-  head: () => ({ meta: [{ title: "قائمة الدخل | نظام المخزون الذكي" }, { name: "description", content: "قائمة الدخل وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "قائمة الدخل | نظام المخزون الذكي" }, { property: "og:description", content: "قائمة الدخل وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "قائمة الدخل | نظام المخزون الذكي" },
+      { name: "description", content: "قائمة الدخل وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "قائمة الدخل | نظام المخزون الذكي" },
+      { property: "og:description", content: "قائمة الدخل وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: IncomeStatementPage,
 });
 

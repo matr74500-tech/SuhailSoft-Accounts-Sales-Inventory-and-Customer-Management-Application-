@@ -15,7 +15,21 @@ export type BalanceSheetItem = {
 };
 
 export const Route = createFileRoute("/accounting/balance-sheet")({
-  head: () => ({ meta: [{ title: "الميزانية العمومية | نظام المخزون الذكي" }, { name: "description", content: "الميزانية العمومية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "الميزانية العمومية | نظام المخزون الذكي" }, { property: "og:description", content: "الميزانية العمومية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: BalanceSheetPage });
+  head: () => ({
+    meta: [
+      { title: "الميزانية العمومية | نظام المخزون الذكي" },
+      { name: "description", content: "الميزانية العمومية وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "الميزانية العمومية | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "الميزانية العمومية وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: BalanceSheetPage,
+});
 
 function BalanceSheetPage() {
   const [from, setFrom] = useState<Date | undefined>(undefined);
@@ -40,8 +54,7 @@ function BalanceSheetPage() {
       });
   }, [to]);
 
-  const sum = (arr: BalanceSheetItem[]) =>
-    arr.reduce((s, r) => s + r.balance, 0);
+  const sum = (arr: BalanceSheetItem[]) => arr.reduce((s, r) => s + r.balance, 0);
 
   return (
     <AppShell title="قائمة المركز المالي">
@@ -123,7 +136,7 @@ function BalanceSheetPage() {
           {sum(items.filter((i) => i.account_type === "asset")) -
             (sum(items.filter((i) => i.account_type === "liability")) +
               sum(items.filter((i) => i.account_type === "equity"))) ===
-0
+          0
             ? "✓ متوازن"
             : "✗ غير متوازن"}
         </div>

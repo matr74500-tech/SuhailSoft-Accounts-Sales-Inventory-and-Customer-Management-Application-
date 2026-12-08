@@ -37,9 +37,13 @@ export const Route = createFileRoute("/returns")({
         content:
           "إدارة مرتجعات المبيعات وتصنيف حالتها ومصيرها، وتحديث المخزون وحسابات العملاء وإنشاء مردودات الموردين.",
       },
-    
+
       { property: "og:title", content: "المرتجعات والمردودات | نظام المخزون الذكي" },
-      { property: "og:description", content: "إدارة مرتجعات المبيعات وتصنيف حالتها ومصيرها، وتحديث المخزون وحسابات العملاء وإنشاء مردودات الموردين." },
+      {
+        property: "og:description",
+        content:
+          "إدارة مرتجعات المبيعات وتصنيف حالتها ومصيرها، وتحديث المخزون وحسابات العملاء وإنشاء مردودات الموردين.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

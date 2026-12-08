@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { clearRpcConflict, enqueueRpc, getAllowedRpcNames, getRpcQueue, removeRpc } from "@/lib/offline/rpc-queue";
+import {
+  clearRpcConflict,
+  enqueueRpc,
+  getAllowedRpcNames,
+  getRpcQueue,
+  removeRpc,
+} from "@/lib/offline/rpc-queue";
 import { syncQueuedRpc } from "@/lib/offline/rpc-sync";
 import { wipeInventoryCache } from "@/lib/offline/inventory-cache";
 
@@ -105,7 +111,9 @@ describe("offline sync integration", () => {
     allowedRpcNames.clear();
     try {
       expect((await getAllowedRpcNames()).size).toBe(0);
-      await expect(enqueueRpc({ id: "denied-sale", name: "post_sale_offline", args: {} })).rejects.toThrow();
+      await expect(
+        enqueueRpc({ id: "denied-sale", name: "post_sale_offline", args: {} }),
+      ).rejects.toThrow();
       const result = await syncQueuedRpc();
       expect(result.synced).toBe(0);
       expect(rpcCalls).toHaveLength(0);

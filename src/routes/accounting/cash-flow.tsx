@@ -7,7 +7,21 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/accounting/cash-flow")({
-  head: () => ({ meta: [{ title: "التدفقات النقدية | نظام المخزون الذكي" }, { name: "description", content: "التدفقات النقدية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "التدفقات النقدية | نظام المخزون الذكي" }, { property: "og:description", content: "التدفقات النقدية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: CashFlowPage });
+  head: () => ({
+    meta: [
+      { title: "التدفقات النقدية | نظام المخزون الذكي" },
+      { name: "description", content: "التدفقات النقدية وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "التدفقات النقدية | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "التدفقات النقدية وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: CashFlowPage,
+});
 
 function CashFlowPage() {
   const [from, setFrom] = useState("");
@@ -59,34 +73,36 @@ function CashFlowPage() {
             <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>النوع</th>
-              <th>تدفقات داخلة</th>
-              <th>تدفقات خارجة</th>
-              <th>صافي</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={i}>
-                <td>{r.type}</td>
-                <td>{r.inflows}</td>
-                <td>{r.outflows}</td>
-                <td>{r.net}</td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>النوع</th>
+                <th>تدفقات داخلة</th>
+                <th>تدفقات خارجة</th>
+                <th>صافي</th>
               </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td className="font-bold">الإجمالي</td>
-              <td className="font-bold">{rows.reduce((s, r) => s + r.inflows, 0)}</td>
-              <td className="font-bold">{rows.reduce((s, r) => s + r.outflows, 0)}</td>
-              <td className="font-bold">{rows.reduce((s, r) => s + r.net, 0)}</td>
-            </tr>
-          </tfoot>
-        </table></div>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i}>
+                  <td>{r.type}</td>
+                  <td>{r.inflows}</td>
+                  <td>{r.outflows}</td>
+                  <td>{r.net}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td className="font-bold">الإجمالي</td>
+                <td className="font-bold">{rows.reduce((s, r) => s + r.inflows, 0)}</td>
+                <td className="font-bold">{rows.reduce((s, r) => s + r.outflows, 0)}</td>
+                <td className="font-bold">{rows.reduce((s, r) => s + r.net, 0)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
       </div>
     </AppShell>
   );

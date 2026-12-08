@@ -16,13 +16,22 @@ import { enqueueRpc } from "@/lib/offline/rpc-queue";
 
 import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/cash")({
-  head: () => ({ meta: [{ title: "الصندوق والإقفال اليومي | نظام المخزون الذكي" },
-      { name: "description", content: "الصندوق والإقفال اليومي وإدارة بياناتها في نظام المخزون الذكي." },
+  head: () => ({
+    meta: [
+      { title: "الصندوق والإقفال اليومي | نظام المخزون الذكي" },
+      {
+        name: "description",
+        content: "الصندوق والإقفال اليومي وإدارة بياناتها في نظام المخزون الذكي.",
+      },
       { property: "og:title", content: "الصندوق والإقفال اليومي | نظام المخزون الذكي" },
-      { property: "og:description", content: "الصندوق والإقفال اليومي وإدارة بياناتها في نظام المخزون الذكي." },
+      {
+        property: "og:description",
+        content: "الصندوق والإقفال اليومي وإدارة بياناتها في نظام المخزون الذكي.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-    ] }),
+    ],
+  }),
   component: CashPage,
 });
 
@@ -405,7 +414,11 @@ function CashPage() {
   return (
     <AppShell title="الصندوق والإقفال اليومي">
       <div className="space-y-5">
-        <FinancePageHeader page="cash" title="الصندوق والإقفال اليومي" description="فتح وإغلاق الورديات ومتابعة الحركة النقدية لليوم." />
+        <FinancePageHeader
+          page="cash"
+          title="الصندوق والإقفال اليومي"
+          description="فتح وإغلاق الورديات ومتابعة الحركة النقدية لليوم."
+        />
         {/* Shifts (ورديات الكاشير والمستلم) */}
         <section className="rounded-xl bg-card p-5 shadow-card space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -700,17 +713,31 @@ function CashPage() {
         <section className="rounded-xl bg-card shadow-card" aria-labelledby="cash-history-title">
           <div className="space-y-4 border-b p-4">
             <div>
-              <h2 id="cash-history-title" className="text-lg font-bold">سجل حركة الصندوق</h2>
-              <p className="text-sm text-muted-foreground">المبالغ تشمل المبيعات والمرتجعات والسندات المرحّلة فقط.</p>
+              <h2 id="cash-history-title" className="text-lg font-bold">
+                سجل حركة الصندوق
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                المبالغ تشمل المبيعات والمرتجعات والسندات المرحّلة فقط.
+              </p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
               <div className="space-y-1">
                 <Label htmlFor="cash-history-date">التاريخ</Label>
-                <Input id="cash-history-date" type="date" value={businessDate} onChange={(event) => setBusinessDate(event.target.value)} />
+                <Input
+                  id="cash-history-date"
+                  type="date"
+                  value={businessDate}
+                  onChange={(event) => setBusinessDate(event.target.value)}
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="cash-history-type">نوع الحركة</Label>
-                <select id="cash-history-type" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} className="h-11 w-full rounded-md border bg-card px-3 text-sm font-medium">
+                <select
+                  id="cash-history-type"
+                  value={typeFilter}
+                  onChange={(event) => setTypeFilter(event.target.value)}
+                  className="h-11 w-full rounded-md border bg-card px-3 text-sm font-medium"
+                >
                   <option value="all">كل الحركات</option>
                   <option value="sale">فواتير البيع</option>
                   <option value="return">مرتجعات البيع</option>
@@ -723,16 +750,52 @@ function CashPage() {
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {activeCurrencies.map((currency) => {
                 const rows = transactions.filter((t) => t.currency_code === currency.code);
-                const incoming = rows.filter((t) => Number(t.amount) > 0).reduce((sum, t) => sum + Number(t.amount), 0);
-                const outgoing = rows.filter((t) => Number(t.amount) < 0).reduce((sum, t) => sum + Number(t.amount), 0);
+                const incoming = rows
+                  .filter((t) => Number(t.amount) > 0)
+                  .reduce((sum, t) => sum + Number(t.amount), 0);
+                const outgoing = rows
+                  .filter((t) => Number(t.amount) < 0)
+                  .reduce((sum, t) => sum + Number(t.amount), 0);
                 return (
-                  <div key={currency.code} className="rounded-lg border p-4" data-testid={`cash-balance-${currency.code}`}>
-                    <div className="mb-3 font-bold">{currency.name} ({currency.code})</div>
+                  <div
+                    key={currency.code}
+                    className="rounded-lg border p-4"
+                    data-testid={`cash-balance-${currency.code}`}
+                  >
+                    <div className="mb-3 font-bold">
+                      {currency.name} ({currency.code})
+                    </div>
                     <dl className="grid grid-cols-2 gap-3 text-sm">
-                      <div><dt className="text-muted-foreground">رصيد الافتتاح</dt><dd dir="ltr" className="text-start text-lg font-bold tabular-nums">{getOpening(currency.code).toFixed(2)}</dd></div>
-                      <div><dt className="text-muted-foreground">رصيد الإقفال</dt><dd dir="ltr" className="text-start text-lg font-bold tabular-nums text-primary">{getExpected(currency.code).toFixed(2)}</dd></div>
-                      <div><dt className="text-muted-foreground">المقبوضات</dt><dd dir="ltr" className="text-start font-bold tabular-nums text-success">+{incoming.toFixed(2)}</dd></div>
-                      <div><dt className="text-muted-foreground">المدفوعات</dt><dd dir="ltr" className="text-start font-bold tabular-nums text-destructive">{outgoing.toFixed(2)}</dd></div>
+                      <div>
+                        <dt className="text-muted-foreground">رصيد الافتتاح</dt>
+                        <dd dir="ltr" className="text-start text-lg font-bold tabular-nums">
+                          {getOpening(currency.code).toFixed(2)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">رصيد الإقفال</dt>
+                        <dd
+                          dir="ltr"
+                          className="text-start text-lg font-bold tabular-nums text-primary"
+                        >
+                          {getExpected(currency.code).toFixed(2)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">المقبوضات</dt>
+                        <dd dir="ltr" className="text-start font-bold tabular-nums text-success">
+                          +{incoming.toFixed(2)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">المدفوعات</dt>
+                        <dd
+                          dir="ltr"
+                          className="text-start font-bold tabular-nums text-destructive"
+                        >
+                          {outgoing.toFixed(2)}
+                        </dd>
+                      </div>
                     </dl>
                   </div>
                 );
@@ -742,7 +805,9 @@ function CashPage() {
           {loading ? (
             <p className="p-8 text-center text-muted-foreground">جارٍ تحميل الحركة…</p>
           ) : filteredTransactions.length === 0 ? (
-            <p className="p-8 text-center text-muted-foreground">لا توجد حركات مطابقة لهذا التاريخ والنوع.</p>
+            <p className="p-8 text-center text-muted-foreground">
+              لا توجد حركات مطابقة لهذا التاريخ والنوع.
+            </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[42rem] text-sm">
@@ -758,15 +823,34 @@ function CashPage() {
                 <tbody className="divide-y">
                   {filteredTransactions.map((transaction) => (
                     <tr key={transaction.id}>
-                      <td className="p-3 tabular-nums">{new Date(transaction.created_at).toLocaleTimeString("ar", { hour: "2-digit", minute: "2-digit" })}</td>
+                      <td className="p-3 tabular-nums">
+                        {new Date(transaction.created_at).toLocaleTimeString("ar", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </td>
                       <td className="p-3">
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${Number(transaction.amount) > 0 ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}>
-                          {transaction.source_type === "sale" ? "فاتورة بيع" : transaction.source_type === "return" ? "مرتجع بيع" : "سند نقدي"}
+                        <span
+                          className={`rounded-full px-2.5 py-1 text-xs font-bold ${Number(transaction.amount) > 0 ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"}`}
+                        >
+                          {transaction.source_type === "sale"
+                            ? "فاتورة بيع"
+                            : transaction.source_type === "return"
+                              ? "مرتجع بيع"
+                              : "سند نقدي"}
                         </span>
                       </td>
                       <td className="p-3">{transaction.payment_method}</td>
-                      <td className="max-w-40 truncate p-3 font-mono text-xs text-muted-foreground" title={transaction.source_id}>{transaction.source_id}</td>
-                      <td dir="ltr" className={`p-3 text-start font-bold tabular-nums ${Number(transaction.amount) > 0 ? "text-success" : "text-destructive"}`}>
+                      <td
+                        className="max-w-40 truncate p-3 font-mono text-xs text-muted-foreground"
+                        title={transaction.source_id}
+                      >
+                        {transaction.source_id}
+                      </td>
+                      <td
+                        dir="ltr"
+                        className={`p-3 text-start font-bold tabular-nums ${Number(transaction.amount) > 0 ? "text-success" : "text-destructive"}`}
+                      >
                         {Number(transaction.amount).toFixed(2)} {transaction.currency_code}
                       </td>
                     </tr>

@@ -21,7 +21,18 @@ import {
 } from "@/components/ui/select";
 
 export const Route = createFileRoute("/accounting/budgets")({
-  head: () => ({ meta: [{ title: "الموازنات | نظام المخزون الذكي" }, { name: "description", content: "الموازنات وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "الموازنات | نظام المخزون الذكي" }, { property: "og:description", content: "الموازنات وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: BudgetsPage });
+  head: () => ({
+    meta: [
+      { title: "الموازنات | نظام المخزون الذكي" },
+      { name: "description", content: "الموازنات وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "الموازنات | نظام المخزون الذكي" },
+      { property: "og:description", content: "الموازنات وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: BudgetsPage,
+});
 
 function BudgetsPage() {
   const [budgets, setBudgets] = useState<any[]>([]);
@@ -86,26 +97,28 @@ function BudgetsPage() {
             <Button onClick={() => setOpen(true)}>إضافة موازنة</Button>
           </div>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>الحساب</th>
-              <th>الفترة</th>
-              <th>المبلغ</th>
-            </tr>
-          </thead>
-          <tbody>
-            {budgets.map((b) => (
-              <tr key={b.id}>
-                <td>
-                  {b.accounts?.code} {b.accounts?.name_ar}
-                </td>
-                <td>{b.period_number ?? "سنوي"}</td>
-                <td>{b.amount}</td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>الحساب</th>
+                <th>الفترة</th>
+                <th>المبلغ</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {budgets.map((b) => (
+                <tr key={b.id}>
+                  <td>
+                    {b.accounts?.code} {b.accounts?.name_ar}
+                  </td>
+                  <td>{b.period_number ?? "سنوي"}</td>
+                  <td>{b.amount}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

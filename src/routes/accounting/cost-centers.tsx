@@ -14,7 +14,21 @@ import {
 } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/accounting/cost-centers")({
-  head: () => ({ meta: [{ title: "مراكز التكلفة | نظام المخزون الذكي" }, { name: "description", content: "مراكز التكلفة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "مراكز التكلفة | نظام المخزون الذكي" }, { property: "og:description", content: "مراكز التكلفة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: CostCentersPage });
+  head: () => ({
+    meta: [
+      { title: "مراكز التكلفة | نظام المخزون الذكي" },
+      { name: "description", content: "مراكز التكلفة وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "مراكز التكلفة | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "مراكز التكلفة وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: CostCentersPage,
+});
 
 function CostCentersPage() {
   const [centers, setCenters] = useState<any[]>([]);
@@ -75,37 +89,39 @@ function CostCentersPage() {
             إضافة
           </Button>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>الكود</th>
-              <th>الاسم (عربي)</th>
-              <th>الاسم (إنجليزي)</th>
-              <th>الأب</th>
-              <th>نشط</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {centers.map((c) => (
-              <tr key={c.id}>
-                <td>{c.code}</td>
-                <td>{c.name_ar}</td>
-                <td>{c.name_en}</td>
-                <td>{centers.find((p) => p.id === c.parent_id)?.name_ar || "—"}</td>
-                <td>{c.is_active ? "نعم" : "لا"}</td>
-                <td className="flex gap-1">
-                  <Button size="sm" variant="outline" onClick={() => edit(c)}>
-                    تعديل
-                  </Button>
-                  <Button size="sm" variant="destructive" onClick={() => del(c.id)}>
-                    حذف
-                  </Button>
-                </td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>الكود</th>
+                <th>الاسم (عربي)</th>
+                <th>الاسم (إنجليزي)</th>
+                <th>الأب</th>
+                <th>نشط</th>
+                <th>إجراءات</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {centers.map((c) => (
+                <tr key={c.id}>
+                  <td>{c.code}</td>
+                  <td>{c.name_ar}</td>
+                  <td>{c.name_en}</td>
+                  <td>{centers.find((p) => p.id === c.parent_id)?.name_ar || "—"}</td>
+                  <td>{c.is_active ? "نعم" : "لا"}</td>
+                  <td className="flex gap-1">
+                    <Button size="sm" variant="outline" onClick={() => edit(c)}>
+                      تعديل
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => del(c.id)}>
+                      حذف
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

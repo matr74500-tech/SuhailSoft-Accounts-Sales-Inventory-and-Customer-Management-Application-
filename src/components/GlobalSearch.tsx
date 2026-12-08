@@ -37,7 +37,9 @@ export function GlobalSearch({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent dir="rtl" className="max-w-xl">
-        <DialogHeader><DialogTitle>بحث سريع عن صنف</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>بحث سريع عن صنف</DialogTitle>
+        </DialogHeader>
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />

@@ -22,7 +22,19 @@ import {
 } from "@/components/ui/select";
 
 export const Route = createFileRoute("/accounting/accounts")({
-  head: () => ({ meta: [{ title: "دليل الحسابات | نظام المخزون الذكي" }, { name: "description", content: "دليل الحسابات وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "دليل الحسابات | نظام المخزون الذكي" }, { property: "og:description", content: "دليل الحسابات وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "دليل الحسابات | نظام المخزون الذكي" },
+      { name: "description", content: "دليل الحسابات وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "دليل الحسابات | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "دليل الحسابات وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: AccountsPage,
 });
 

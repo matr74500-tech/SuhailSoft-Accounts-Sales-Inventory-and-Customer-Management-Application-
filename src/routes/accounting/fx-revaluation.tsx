@@ -7,7 +7,22 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/accounting/fx-revaluation")({
-  head: () => ({ meta: [{ title: "إعادة تقييم العملات | نظام المخزون الذكي" }, { name: "description", content: "إعادة تقييم العملات وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "إعادة تقييم العملات | نظام المخزون الذكي" }, { property: "og:description", content: "إعادة تقييم العملات وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "إعادة تقييم العملات | نظام المخزون الذكي" },
+      {
+        name: "description",
+        content: "إعادة تقييم العملات وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:title", content: "إعادة تقييم العملات | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "إعادة تقييم العملات وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: FxRevaluationPage,
 });
 

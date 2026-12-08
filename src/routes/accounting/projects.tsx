@@ -14,7 +14,18 @@ import {
 } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/accounting/projects")({
-  head: () => ({ meta: [{ title: "المشاريع | نظام المخزون الذكي" }, { name: "description", content: "المشاريع وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "المشاريع | نظام المخزون الذكي" }, { property: "og:description", content: "المشاريع وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: ProjectsPage });
+  head: () => ({
+    meta: [
+      { title: "المشاريع | نظام المخزون الذكي" },
+      { name: "description", content: "المشاريع وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "المشاريع | نظام المخزون الذكي" },
+      { property: "og:description", content: "المشاريع وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: ProjectsPage,
+});
 
 function ProjectsPage() {
   const [projects, setProjects] = useState<any[]>([]);
@@ -79,39 +90,41 @@ function ProjectsPage() {
             إضافة
           </Button>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>الكود</th>
-              <th>الاسم (عربي)</th>
-              <th>الاسم (إنجليزي)</th>
-              <th>بداية</th>
-              <th>نهاية</th>
-              <th>نشط</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {projects.map((p) => (
-              <tr key={p.id}>
-                <td>{p.code}</td>
-                <td>{p.name_ar}</td>
-                <td>{p.name_en}</td>
-                <td>{p.start_date}</td>
-                <td>{p.end_date}</td>
-                <td>{p.is_active ? "نعم" : "لا"}</td>
-                <td className="flex gap-1">
-                  <Button size="sm" variant="outline" onClick={() => edit(p)}>
-                    تعديل
-                  </Button>
-                  <Button size="sm" variant="destructive" onClick={() => del(p.id)}>
-                    حذف
-                  </Button>
-                </td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>الكود</th>
+                <th>الاسم (عربي)</th>
+                <th>الاسم (إنجليزي)</th>
+                <th>بداية</th>
+                <th>نهاية</th>
+                <th>نشط</th>
+                <th>إجراءات</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {projects.map((p) => (
+                <tr key={p.id}>
+                  <td>{p.code}</td>
+                  <td>{p.name_ar}</td>
+                  <td>{p.name_en}</td>
+                  <td>{p.start_date}</td>
+                  <td>{p.end_date}</td>
+                  <td>{p.is_active ? "نعم" : "لا"}</td>
+                  <td className="flex gap-1">
+                    <Button size="sm" variant="outline" onClick={() => edit(p)}>
+                      تعديل
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => del(p.id)}>
+                      حذف
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

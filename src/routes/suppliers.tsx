@@ -23,13 +23,19 @@ import { Badge } from "@/components/ui/badge";
 
 import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/suppliers")({
-  head: () => ({ meta: [{ title: "إدارة الموردين | نظام المخزون الذكي" },
+  head: () => ({
+    meta: [
+      { title: "إدارة الموردين | نظام المخزون الذكي" },
       { name: "description", content: "إدارة الموردين وإدارة بياناتها في نظام المخزون الذكي." },
       { property: "og:title", content: "إدارة الموردين | نظام المخزون الذكي" },
-      { property: "og:description", content: "إدارة الموردين وإدارة بياناتها في نظام المخزون الذكي." },
+      {
+        property: "og:description",
+        content: "إدارة الموردين وإدارة بياناتها في نظام المخزون الذكي.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-    ] }),
+    ],
+  }),
   component: SuppliersPage,
 });
 

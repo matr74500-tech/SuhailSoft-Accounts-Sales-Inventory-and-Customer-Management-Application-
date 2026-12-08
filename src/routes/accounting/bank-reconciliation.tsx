@@ -36,7 +36,19 @@ export type ReconciliationResult = {
 };
 
 export const Route = createFileRoute("/accounting/bank-reconciliation")({
-  head: () => ({ meta: [{ title: "التسوية البنكية | نظام المخزون الذكي" }, { name: "description", content: "التسوية البنكية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "التسوية البنكية | نظام المخزون الذكي" }, { property: "og:description", content: "التسوية البنكية وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "التسوية البنكية | نظام المخزون الذكي" },
+      { name: "description", content: "التسوية البنكية وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "التسوية البنكية | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "التسوية البنكية وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: BankReconPage,
 });
 
@@ -142,28 +154,30 @@ function BankReconPage() {
             حفظ المطابقة
           </Button>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>التاريخ</th>
-              <th>المرجع</th>
-              <th>البيان</th>
-              <th>مدين</th>
-              <th>دائن</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r, i) => (
-              <tr key={i}>
-                <td>{r.date}</td>
-                <td>{r.ref}</td>
-                <td>{r.desc}</td>
-                <td>{r.debit}</td>
-                <td>{r.credit}</td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>التاريخ</th>
+                <th>المرجع</th>
+                <th>البيان</th>
+                <th>مدين</th>
+                <th>دائن</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={i}>
+                  <td>{r.date}</td>
+                  <td>{r.ref}</td>
+                  <td>{r.desc}</td>
+                  <td>{r.debit}</td>
+                  <td>{r.credit}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </AppShell>
   );

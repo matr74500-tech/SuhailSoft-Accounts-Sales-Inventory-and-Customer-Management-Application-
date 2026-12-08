@@ -366,7 +366,7 @@ function ProductForm({
         name,
         phone: newSupplierPhone.trim(),
         address: "",
-        notes        : null,
+        notes: null,
         code: null,
         active: true,
         po_method: "manual",

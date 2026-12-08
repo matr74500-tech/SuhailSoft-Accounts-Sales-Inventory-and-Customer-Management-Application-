@@ -25,7 +25,7 @@ export const Route = createFileRoute("/settings_sales")({
     meta: [
       { title: "إعدادات البيع الافتراضية | نظام المخزون الذكي" },
       { name: "description", content: "إعدادات العميل والمستودع الافتراضيين وسلوك البيع" },
-    
+
       { property: "og:title", content: "إعدادات البيع الافتراضية | نظام المخزون الذكي" },
       { property: "og:description", content: "إعدادات العميل والمستودع الافتراضيين وسلوك البيع" },
       { property: "og:type", content: "website" },

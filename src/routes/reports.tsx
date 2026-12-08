@@ -13,13 +13,22 @@ import type { Tables } from "@/integrations/supabase/types";
 
 import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/reports")({
-  head: () => ({ meta: [{ title: "تقارير المبيعات والحركة اليومية | نظام المخزون الذكي" },
-      { name: "description", content: "تقارير المبيعات والحركة اليومية وإدارة بياناتها في نظام المخزون الذكي." },
+  head: () => ({
+    meta: [
+      { title: "تقارير المبيعات والحركة اليومية | نظام المخزون الذكي" },
+      {
+        name: "description",
+        content: "تقارير المبيعات والحركة اليومية وإدارة بياناتها في نظام المخزون الذكي.",
+      },
       { property: "og:title", content: "تقارير المبيعات والحركة اليومية | نظام المخزون الذكي" },
-      { property: "og:description", content: "تقارير المبيعات والحركة اليومية وإدارة بياناتها في نظام المخزون الذكي." },
+      {
+        property: "og:description",
+        content: "تقارير المبيعات والحركة اليومية وإدارة بياناتها في نظام المخزون الذكي.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-    ] }),
+    ],
+  }),
   component: ReportsPage,
 });
 

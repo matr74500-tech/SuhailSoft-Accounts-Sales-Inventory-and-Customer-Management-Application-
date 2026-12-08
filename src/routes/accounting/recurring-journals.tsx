@@ -21,7 +21,19 @@ import {
 } from "@/components/ui/select";
 
 export const Route = createFileRoute("/accounting/recurring-journals")({
-  head: () => ({ meta: [{ title: "القيود المتكررة | نظام المخزون الذكي" }, { name: "description", content: "القيود المتكررة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "القيود المتكررة | نظام المخزون الذكي" }, { property: "og:description", content: "القيود المتكررة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "القيود المتكررة | نظام المخزون الذكي" },
+      { name: "description", content: "القيود المتكررة وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "القيود المتكررة | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "القيود المتكررة وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: RecurringJournalsPage,
 });
 
@@ -169,37 +181,39 @@ function RecurringJournalsPage() {
             جديد
           </Button>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>الاسم</th>
-              <th>التكرار</th>
-              <th>التاريخ القادم</th>
-              <th>النوع</th>
-              <th>الحالة</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {journals.map((j) => (
-              <tr key={j.id}>
-                <td>{j.name}</td>
-                <td>{j.frequency}</td>
-                <td>{j.next_run_date}</td>
-                <td>{j.entry_type}</td>
-                <td>{j.status}</td>
-                <td className="flex gap-1">
-                  <Button size="sm" variant="outline" onClick={() => edit(j)}>
-                    تعديل
-                  </Button>
-                  <Button size="sm" variant="destructive" onClick={() => del(j.id)}>
-                    حذف
-                  </Button>
-                </td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>التكرار</th>
+                <th>التاريخ القادم</th>
+                <th>النوع</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {journals.map((j) => (
+                <tr key={j.id}>
+                  <td>{j.name}</td>
+                  <td>{j.frequency}</td>
+                  <td>{j.next_run_date}</td>
+                  <td>{j.entry_type}</td>
+                  <td>{j.status}</td>
+                  <td className="flex gap-1">
+                    <Button size="sm" variant="outline" onClick={() => edit(j)}>
+                      تعديل
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => del(j.id)}>
+                      حذف
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl max-h-[80vh] overflow-auto">

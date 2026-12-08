@@ -4,18 +4,33 @@ import { isPermitted } from "../lib/permissions";
 
 const migration = [
   "drizzle/migrations/0015_import_scoped_reads_for_accounting_and_shared_lookups.sql",
-].map((path) => readFileSync(path, "utf8")).join("\n");
+]
+  .map((path) => readFileSync(path, "utf8"))
+  .join("\n");
 const policies = new Map(
-  [...migration.matchAll(/ALTER POLICY "[^"]+" ON public\.(\w+) TO authenticated USING \(([^;]+)\);/g)]
-    .map((match) => [match[1], match[2]]),
+  [
+    ...migration.matchAll(
+      /ALTER POLICY "[^"]+" ON public\.(\w+) TO authenticated USING \(([^;]+)\);/g,
+    ),
+  ].map((match) => [match[1], match[2]]),
 );
 
 describe("selected Cloud read permission guards", () => {
   const accountingTables = [
-    "projects", "cost_centers", "recurring_journals", "recurring_journal_lines",
-    "general_ledger", "fiscal_periods", "fiscal_years",
-    "journal_entries", "vat_returns", "budgets", "journal_lines", "accounts",
-    "bank_reconciliations", "fixed_assets",
+    "projects",
+    "cost_centers",
+    "recurring_journals",
+    "recurring_journal_lines",
+    "general_ledger",
+    "fiscal_periods",
+    "fiscal_years",
+    "journal_entries",
+    "vat_returns",
+    "budgets",
+    "journal_lines",
+    "accounts",
+    "bank_reconciliations",
+    "fixed_assets",
   ];
   it.each(accountingTables)("%s requires the accounting page permission", (table) => {
     const guard = policies.get(table);
@@ -24,7 +39,9 @@ describe("selected Cloud read permission guards", () => {
     expect(guard).not.toMatch(/\btrue\b|\bor\b/i);
   });
   it("profiles allow only self or administrator", () => {
-    expect(policies.get("profiles")).toMatch(/id = \(select auth.uid\(\)\) OR \(select public.has_role\(\(select auth.uid\(\)\), 'admin'\)\)/);
+    expect(policies.get("profiles")).toMatch(
+      /id = \(select auth.uid\(\)\) OR \(select public.has_role\(\(select auth.uid\(\)\), 'admin'\)\)/,
+    );
   });
   it("backup inclusion lists require an administrator", () => {
     const guard = policies.get("backup_allowed_tables");
@@ -36,12 +53,31 @@ describe("selected Cloud read permission guards", () => {
     expect(isPermitted(["storekeeper"], null, "pages", "accounting")).toBe(false);
   });
   it("explicit accounting permission permits accounting", () => {
-    expect(isPermitted(["cashier"], { pages: ["accounting"], actions: [], fields: [] }, "pages", "accounting")).toBe(true);
+    expect(
+      isPermitted(
+        ["cashier"],
+        { pages: ["accounting"], actions: [], fields: [] },
+        "pages",
+        "accounting",
+      ),
+    ).toBe(true);
   });
   it("administrators retain accounting access", () => {
-    expect(isPermitted(["admin"], { pages: [], actions: [], fields: [] }, "pages", "accounting")).toBe(true);
+    expect(
+      isPermitted(["admin"], { pages: [], actions: [], fields: [] }, "pages", "accounting"),
+    ).toBe(true);
   });
-  it.each(["products", "categories", "custom_fields", "warehouses", "currencies", "exchange_rates", "app_settings", "tax_codes", "customer_payment_plans"])("%s uses account page permissions, not unrestricted reads", (table) => {
+  it.each([
+    "products",
+    "categories",
+    "custom_fields",
+    "warehouses",
+    "currencies",
+    "exchange_rates",
+    "app_settings",
+    "tax_codes",
+    "customer_payment_plans",
+  ])("%s uses account page permissions, not unrestricted reads", (table) => {
     expect(policies.get(table)).toContain("employee_can");
     expect(policies.get(table)).not.toMatch(/^true$|IS NOT NULL/i);
   });
@@ -51,10 +87,14 @@ describe("selected Cloud read permission guards", () => {
     expect(policies.get("tax_codes")).not.toContain("'pages','dashboard'");
   });
   it("payment plans require customer-page permission", () => {
-    expect(policies.get("customer_payment_plans")).toBe("(select public.employee_can((select auth.uid()),'pages','customers'))");
+    expect(policies.get("customer_payment_plans")).toBe(
+      "(select public.employee_can((select auth.uid()),'pages','customers'))",
+    );
   });
   it("sales operations require both sales page and action permissions", () => {
-    expect(policies.get("offline_rpc_allowlist")).toContain("WHEN 'post_sale_offline' THEN public.employee_can((select auth.uid()),'pages','sales') AND public.employee_can((select auth.uid()),'actions','sales.post')");
+    expect(policies.get("offline_rpc_allowlist")).toContain(
+      "WHEN 'post_sale_offline' THEN public.employee_can((select auth.uid()),'pages','sales') AND public.employee_can((select auth.uid()),'actions','sales.post')",
+    );
     expect(policies.get("offline_rpc_allowlist")).toContain("ELSE false END");
   });
   it("product lookups preserve supplier, return and representative page access", () => {

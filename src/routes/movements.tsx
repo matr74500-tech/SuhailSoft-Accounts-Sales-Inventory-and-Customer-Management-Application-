@@ -34,9 +34,12 @@ export const Route = createFileRoute("/movements")({
         name: "description",
         content: "سجل تفصيلي لجميع الحركات المخزنية مع تفاصيل المستخدم والوقت والسبب.",
       },
-    
+
       { property: "og:title", content: "سجل حركات الأصناف التدقيقي | نظام المخزون الذكي" },
-      { property: "og:description", content: "سجل تفصيلي لجميع الحركات المخزنية مع تفاصيل المستخدم والوقت والسبب." },
+      {
+        property: "og:description",
+        content: "سجل تفصيلي لجميع الحركات المخزنية مع تفاصيل المستخدم والوقت والسبب.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -197,9 +200,7 @@ function MovementsPage() {
             </CardHeader>
             <CardContent className="pb-0">
               <div className="text-sm font-semibold">
-                {filtered[0]
-                  ? new Date(filtered[0].created_at).toLocaleDateString("ar")
-                  : "—"}
+                {filtered[0] ? new Date(filtered[0].created_at).toLocaleDateString("ar") : "—"}
               </div>
             </CardContent>
           </Card>

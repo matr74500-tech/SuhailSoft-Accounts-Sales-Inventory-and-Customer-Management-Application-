@@ -7,8 +7,18 @@ import { saleLineTotalYer, salePaidAmount, saleTotalYer } from "./sales-document
 
 describe("sales document totals", () => {
   it("line total is quantity x price minus line discount plus line tax", () => {
-    expect(saleLineTotalYer({ productId: "p", quantity: 1, unitPriceYer: 150, lineDiscountYer: 0, lineTaxYer: 22.5 })).toBe(172.5);
-    expect(saleLineTotalYer({ productId: "p", quantity: 3, unitPriceYer: 100, lineDiscountYer: 50 })).toBe(250);
+    expect(
+      saleLineTotalYer({
+        productId: "p",
+        quantity: 1,
+        unitPriceYer: 150,
+        lineDiscountYer: 0,
+        lineTaxYer: 22.5,
+      }),
+    ).toBe(172.5);
+    expect(
+      saleLineTotalYer({ productId: "p", quantity: 3, unitPriceYer: 100, lineDiscountYer: 50 }),
+    ).toBe(250);
   });
 
   it("invoice total is the sum of lines minus invoice discount plus invoice tax", () => {

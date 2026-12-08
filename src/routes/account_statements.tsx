@@ -51,7 +51,13 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { enqueueRpc, isTransientNetworkError } from "@/lib/offline/rpc-queue";
 import { writeSheet } from "@/lib/inventory-utils";
-import { buildWhatsAppUrl, shareTextOrFile, generateStatementPDF, downloadBlob, shareStatementAsFile } from "@/lib/share";
+import {
+  buildWhatsAppUrl,
+  shareTextOrFile,
+  generateStatementPDF,
+  downloadBlob,
+  shareStatementAsFile,
+} from "@/lib/share";
 export const Route = createFileRoute("/account_statements")({
   head: () => ({
     meta: [
@@ -60,9 +66,15 @@ export const Route = createFileRoute("/account_statements")({
         name: "description",
         content: "إدارة حسابات العملاء والموردين وكشوفات الحساب مع الطباعة والتصدير والمشاركة.",
       },
-    
-      { property: "og:title", content: "حسابات العملاء والموردين وكشوفات الحساب | نظام المخزون الذكي" },
-      { property: "og:description", content: "إدارة حسابات العملاء والموردين وكشوفات الحساب مع الطباعة والتصدير والمشاركة." },
+
+      {
+        property: "og:title",
+        content: "حسابات العملاء والموردين وكشوفات الحساب | نظام المخزون الذكي",
+      },
+      {
+        property: "og:description",
+        content: "إدارة حسابات العملاء والموردين وكشوفات الحساب مع الطباعة والتصدير والمشاركة.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -782,7 +794,10 @@ function AccountStatementsPage() {
         "ر.ي",
         settings?.shop_name ?? "متجري",
       );
-      downloadBlob(blob, `كشف-حساب-${selectedCustomer.name}-${new Date().toISOString().slice(0, 10)}.pdf`);
+      downloadBlob(
+        blob,
+        `كشف-حساب-${selectedCustomer.name}-${new Date().toISOString().slice(0, 10)}.pdf`,
+      );
       toast.success("تم تحميل PDF");
     }
     if (tab === "suppliers" && selectedSupplier) {
@@ -803,7 +818,10 @@ function AccountStatementsPage() {
         "ر.ي",
         settings?.shop_name ?? "متجري",
       );
-      downloadBlob(blob, `كشف-حساب-مورد-${selectedSupplier.name}-${new Date().toISOString().slice(0, 10)}.pdf`);
+      downloadBlob(
+        blob,
+        `كشف-حساب-مورد-${selectedSupplier.name}-${new Date().toISOString().slice(0, 10)}.pdf`,
+      );
       toast.success("تم تحميل PDF");
     }
   };
@@ -828,7 +846,10 @@ function AccountStatementsPage() {
         "ر.ي",
         settings?.shop_name ?? "متجري",
       );
-      downloadBlob(blob, `كشف-حساب-${selectedCustomer.name}-${new Date().toISOString().slice(0, 10)}.pdf`);
+      downloadBlob(
+        blob,
+        `كشف-حساب-${selectedCustomer.name}-${new Date().toISOString().slice(0, 10)}.pdf`,
+      );
       toast.success("تم تحميل PDF");
     }
     if (tab === "suppliers" && selectedSupplier) {
@@ -848,7 +869,10 @@ function AccountStatementsPage() {
         "ر.ي",
         settings?.shop_name ?? "متجري",
       );
-      downloadBlob(blob, `كشف-حساب-مورد-${selectedSupplier.name}-${new Date().toISOString().slice(0, 10)}.pdf`);
+      downloadBlob(
+        blob,
+        `كشف-حساب-مورد-${selectedSupplier.name}-${new Date().toISOString().slice(0, 10)}.pdf`,
+      );
       toast.success("تم تحميل PDF");
     }
   };
@@ -1016,7 +1040,11 @@ function AccountStatementsPage() {
   return (
     <AppShell title="حسابات العملاء والموردين">
       <div className="space-y-4 print:hidden">
-        <FinancePageHeader page="statements" title="كشوف حسابات العملاء والموردين" description="الأرصدة والمستحقات والحركات التفصيلية لكل حساب." />
+        <FinancePageHeader
+          page="statements"
+          title="كشوف حسابات العملاء والموردين"
+          description="الأرصدة والمستحقات والحركات التفصيلية لكل حساب."
+        />
         <Tabs value={tab} onValueChange={(v) => setTab(v as "customers" | "suppliers")}>
           <TabsList className="grid w-full max-w-md grid-cols-2">
             <TabsTrigger value="customers" className="gap-2">
@@ -1291,11 +1319,21 @@ function AccountStatementsPage() {
                       >
                         <Printer className="size-4" />
                       </Button>
-                      <Button variant="outline" size="icon" title="مشاركة PDF" onClick={shareStatementAsPDF}>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        title="مشاركة PDF"
+                        onClick={shareStatementAsPDF}
+                      >
                         <Share2 className="size-4" />
                       </Button>
-                      <Button variant="outline" size="icon" title="مشاركة صورة" onClick={shareStatementAsImage}>
-                        <Share2 className="size-4" style={{ transform: 'rotate(45deg)' }} />
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        title="مشاركة صورة"
+                        onClick={shareStatementAsImage}
+                      >
+                        <Share2 className="size-4" style={{ transform: "rotate(45deg)" }} />
                       </Button>
                       <Button variant="outline" size="icon" title="واتساب" onClick={shareWhatsApp}>
                         <Share2 className="size-4" />
@@ -1584,11 +1622,21 @@ function AccountStatementsPage() {
                       >
                         <Printer className="size-4" />
                       </Button>
-                      <Button variant="outline" size="icon" title="مشاركة PDF" onClick={shareStatementAsPDF}>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        title="مشاركة PDF"
+                        onClick={shareStatementAsPDF}
+                      >
                         <Share2 className="size-4" />
                       </Button>
-                      <Button variant="outline" size="icon" title="مشاركة صورة" onClick={shareStatementAsImage}>
-                        <Share2 className="size-4" style={{ transform: 'rotate(45deg)' }} />
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        title="مشاركة صورة"
+                        onClick={shareStatementAsImage}
+                      >
+                        <Share2 className="size-4" style={{ transform: "rotate(45deg)" }} />
                       </Button>
                       <Button variant="outline" size="icon" title="واتساب" onClick={shareWhatsApp}>
                         <Share2 className="size-4" />

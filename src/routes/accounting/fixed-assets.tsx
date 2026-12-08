@@ -22,7 +22,21 @@ import {
 } from "@/components/ui/select";
 
 export const Route = createFileRoute("/accounting/fixed-assets")({
-  head: () => ({ meta: [{ title: "الأصول الثابتة | نظام المخزون الذكي" }, { name: "description", content: "الأصول الثابتة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "الأصول الثابتة | نظام المخزون الذكي" }, { property: "og:description", content: "الأصول الثابتة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: FixedAssetsPage });
+  head: () => ({
+    meta: [
+      { title: "الأصول الثابتة | نظام المخزون الذكي" },
+      { name: "description", content: "الأصول الثابتة وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "الأصول الثابتة | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "الأصول الثابتة وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: FixedAssetsPage,
+});
 
 function FixedAssetsPage() {
   const [assets, setAssets] = useState<any[]>([]);
@@ -66,30 +80,32 @@ function FixedAssetsPage() {
           <h1 className="text-xl font-bold">الأصول الثابتة</h1>
           <Button onClick={() => setOpen(true)}>إضافة أصل</Button>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>الكود</th>
-              <th>الاسم</th>
-              <th>التكلفة</th>
-              <th>الإهلاك المتراكم</th>
-              <th>العمر (شهر)</th>
-              <th>تاريخ الشراء</th>
-            </tr>
-          </thead>
-          <tbody>
-            {assets.map((a) => (
-              <tr key={a.id}>
-                <td>{a.code}</td>
-                <td>{a.name}</td>
-                <td>{a.cost}</td>
-                <td>{a.accumulated_depreciation}</td>
-                <td>{a.useful_life_months}</td>
-                <td>{a.purchased_at}</td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>الكود</th>
+                <th>الاسم</th>
+                <th>التكلفة</th>
+                <th>الإهلاك المتراكم</th>
+                <th>العمر (شهر)</th>
+                <th>تاريخ الشراء</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {assets.map((a) => (
+                <tr key={a.id}>
+                  <td>{a.code}</td>
+                  <td>{a.name}</td>
+                  <td>{a.cost}</td>
+                  <td>{a.accumulated_depreciation}</td>
+                  <td>{a.useful_life_months}</td>
+                  <td>{a.purchased_at}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

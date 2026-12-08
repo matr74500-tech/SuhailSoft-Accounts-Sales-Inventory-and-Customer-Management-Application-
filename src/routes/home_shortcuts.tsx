@@ -22,9 +22,12 @@ export const Route = createFileRoute("/home_shortcuts")({
         name: "description",
         content: "إدارة اختصارات الصفحات المفضلة في الشاشة الرئيسية للمستخدم الحالي.",
       },
-    
+
       { property: "og:title", content: "اختصارات الصفحة الرئيسية | نظام المخزون الذكي" },
-      { property: "og:description", content: "إدارة اختصارات الصفحات المفضلة في الشاشة الرئيسية للمستخدم الحالي." },
+      {
+        property: "og:description",
+        content: "إدارة اختصارات الصفحات المفضلة في الشاشة الرئيسية للمستخدم الحالي.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

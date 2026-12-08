@@ -172,7 +172,14 @@ export async function generateStatementPDF(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
   x = startX;
-  const totalCells = ["", "", "الإجماليات", formatNumber(totals.debit), formatNumber(totals.credit), formatNumber(totals.final)];
+  const totalCells = [
+    "",
+    "",
+    "الإجماليات",
+    formatNumber(totals.debit),
+    formatNumber(totals.credit),
+    formatNumber(totals.final),
+  ];
   totalCells.forEach((cell, j) => {
     const width = colWidths[j] ?? 0;
     const align = j >= 3 ? "right" : j === 0 ? "center" : "left";
@@ -196,9 +203,13 @@ export async function generateStatementImage(
     backgroundColor: "#ffffff",
   });
   return new Promise((resolve) => {
-    canvas.toBlob((blob) => {
-      resolve(blob!);
-    }, "image/png", 1.0);
+    canvas.toBlob(
+      (blob) => {
+        resolve(blob!);
+      },
+      "image/png",
+      1.0,
+    );
   });
 }
 
@@ -244,7 +255,15 @@ export async function shareStatementAsFile(
       file = new File([blob], `${title}-${accountName}.png`, { type: "image/png" });
       filename = `${title}-${accountName}.png`;
     } else {
-      const blob = await generateStatementPDF(title, accountName, phone, rows, totals, currency, shopName);
+      const blob = await generateStatementPDF(
+        title,
+        accountName,
+        phone,
+        rows,
+        totals,
+        currency,
+        shopName,
+      );
       file = new File([blob], `${title}-${accountName}.pdf`, { type: "application/pdf" });
       filename = `${title}-${accountName}.pdf`;
     }

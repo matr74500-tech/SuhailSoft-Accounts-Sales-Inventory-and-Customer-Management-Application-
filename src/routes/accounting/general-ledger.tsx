@@ -23,7 +23,19 @@ type GeneralLedgerSearch = {
 };
 
 export const Route = createFileRoute("/accounting/general-ledger")({
-  head: () => ({ meta: [{ title: "دفتر الأستاذ العام | نظام المخزون الذكي" }, { name: "description", content: "دفتر الأستاذ العام وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "دفتر الأستاذ العام | نظام المخزون الذكي" }, { property: "og:description", content: "دفتر الأستاذ العام وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({
+    meta: [
+      { title: "دفتر الأستاذ العام | نظام المخزون الذكي" },
+      { name: "description", content: "دفتر الأستاذ العام وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "دفتر الأستاذ العام | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "دفتر الأستاذ العام وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   validateSearch: (search: Record<string, unknown>): GeneralLedgerSearch => ({
     page: Math.max(1, Number(search["page"]) || 1),
     from: typeof search["from"] === "string" ? search["from"] : "",
@@ -134,8 +146,12 @@ export function GeneralLedgerPage() {
                   <TableCell>{formatDate(entry.source_date)}</TableCell>
                   <TableCell>{entry.description}</TableCell>
                   <TableCell>{entry.account_code}</TableCell>
-                  <TableCell className="text-right">{Number(entry.debit).toLocaleString()}</TableCell>
-                  <TableCell className="text-right">{Number(entry.credit).toLocaleString()}</TableCell>
+                  <TableCell className="text-right">
+                    {Number(entry.debit).toLocaleString()}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    {Number(entry.credit).toLocaleString()}
+                  </TableCell>
                   <TableCell>{entry.currency_code}</TableCell>
                   <TableCell>{entry.source_table}</TableCell>
                   <TableCell>

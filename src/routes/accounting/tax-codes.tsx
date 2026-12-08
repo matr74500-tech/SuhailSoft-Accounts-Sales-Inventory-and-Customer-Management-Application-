@@ -21,7 +21,21 @@ import {
 } from "@/components/ui/select";
 
 export const Route = createFileRoute("/accounting/tax-codes")({
-  head: () => ({ meta: [{ title: "رموز الضرائب | نظام المخزون الذكي" }, { name: "description", content: "رموز الضرائب وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "رموز الضرائب | نظام المخزون الذكي" }, { property: "og:description", content: "رموز الضرائب وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: TaxCodesPage });
+  head: () => ({
+    meta: [
+      { title: "رموز الضرائب | نظام المخزون الذكي" },
+      { name: "description", content: "رموز الضرائب وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "رموز الضرائب | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "رموز الضرائب وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: TaxCodesPage,
+});
 
 function TaxCodesPage() {
   const [codes, setCodes] = useState<any[]>([]);
@@ -105,39 +119,41 @@ function TaxCodesPage() {
             إضافة
           </Button>
         </div>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>الكود</th>
-              <th>الاسم (عربي)</th>
-              <th>النوع</th>
-              <th>النسبة %</th>
-              <th>الحساب</th>
-              <th>نشط</th>
-              <th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {codes.map((t) => (
-              <tr key={t.id}>
-                <td>{t.code}</td>
-                <td>{t.name_ar}</td>
-                <td>{t.type}</td>
-                <td>{t.rate}</td>
-                <td>{accounts.find((a) => a.id === t.account_id)?.code || "—"}</td>
-                <td>{t.is_active ? "نعم" : "لا"}</td>
-                <td className="flex gap-1">
-                  <Button size="sm" variant="outline" onClick={() => edit(t)}>
-                    تعديل
-                  </Button>
-                  <Button size="sm" variant="destructive" onClick={() => del(t.id)}>
-                    حذف
-                  </Button>
-                </td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>الكود</th>
+                <th>الاسم (عربي)</th>
+                <th>النوع</th>
+                <th>النسبة %</th>
+                <th>الحساب</th>
+                <th>نشط</th>
+                <th>إجراءات</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {codes.map((t) => (
+                <tr key={t.id}>
+                  <td>{t.code}</td>
+                  <td>{t.name_ar}</td>
+                  <td>{t.type}</td>
+                  <td>{t.rate}</td>
+                  <td>{accounts.find((a) => a.id === t.account_id)?.code || "—"}</td>
+                  <td>{t.is_active ? "نعم" : "لا"}</td>
+                  <td className="flex gap-1">
+                    <Button size="sm" variant="outline" onClick={() => edit(t)}>
+                      تعديل
+                    </Button>
+                    <Button size="sm" variant="destructive" onClick={() => del(t.id)}>
+                      حذف
+                    </Button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

@@ -1,11 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  REORDER_PERIODS,
-  buildReorderRows,
-  type ReorderAnalysisResult,
-} from "./reorder-analysis";
+import { REORDER_PERIODS, buildReorderRows, type ReorderAnalysisResult } from "./reorder-analysis";
 import { analyzeReorderData } from "./reorder-analysis.server";
 
 const PAGE = 1000;
@@ -87,8 +83,7 @@ export const analyzeReorders = createServerFn({ method: "POST" })
             .range(from, to),
         ),
       ]);
-      if (products.error || !stock)
-        return { ok: false, error: "تعذّر قراءة بيانات المخزون." };
+      if (products.error || !stock) return { ok: false, error: "تعذّر قراءة بيانات المخزون." };
       const list = (Array.isArray(products.data) ? products.data : []).flatMap((p) => {
         if (!p || typeof p !== "object" || Array.isArray(p)) return [];
         const id = str(p["id"]);

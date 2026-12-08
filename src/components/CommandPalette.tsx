@@ -354,40 +354,42 @@ export function CommandPalette() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-2xl">
-        <DialogHeader><DialogTitle>التنقل السريع</DialogTitle></DialogHeader>
-      <Command className="w-full max-w-2xl">
-        <CommandInput ref={inputRef} placeholder="ابحث عن صفحة أو إجراء…" className="text-lg" />
-        <CommandList>
-          <CommandEmpty>لا توجد نتائج</CommandEmpty>
-          <CommandGroup heading="التنقل السريع">
-            {filteredCommands.map((cmd) => (
-              <CommandItem
-                key={cmd.to}
-                onSelect={() => {
-                  navigate({ to: cmd.to as never, search: (cmd.search || {}) as never });
-                  setOpen(false);
-                }}
-                className="py-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center">
-                    {cmd.icon}
+        <DialogHeader>
+          <DialogTitle>التنقل السريع</DialogTitle>
+        </DialogHeader>
+        <Command className="w-full max-w-2xl">
+          <CommandInput ref={inputRef} placeholder="ابحث عن صفحة أو إجراء…" className="text-lg" />
+          <CommandList>
+            <CommandEmpty>لا توجد نتائج</CommandEmpty>
+            <CommandGroup heading="التنقل السريع">
+              {filteredCommands.map((cmd) => (
+                <CommandItem
+                  key={cmd.to}
+                  onSelect={() => {
+                    navigate({ to: cmd.to as never, search: (cmd.search || {}) as never });
+                    setOpen(false);
+                  }}
+                  className="py-3"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center">
+                      {cmd.icon}
+                    </div>
+                    <div className="flex-1 text-right">
+                      <div className="font-medium">{cmd.label}</div>
+                      <div className="text-xs text-muted-foreground">{cmd.description}</div>
+                    </div>
+                    {cmd.shortcut && (
+                      <kbd className="px-2 py-1 text-xs bg-muted rounded font-mono">
+                        {cmd.shortcut}
+                      </kbd>
+                    )}
                   </div>
-                  <div className="flex-1 text-right">
-                    <div className="font-medium">{cmd.label}</div>
-                    <div className="text-xs text-muted-foreground">{cmd.description}</div>
-                  </div>
-                  {cmd.shortcut && (
-                    <kbd className="px-2 py-1 text-xs bg-muted rounded font-mono">
-                      {cmd.shortcut}
-                    </kbd>
-                  )}
-                </div>
-              </CommandItem>
-            ))}
-          </CommandGroup>
-        </CommandList>
-      </Command>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
       </DialogContent>
     </Dialog>
   );

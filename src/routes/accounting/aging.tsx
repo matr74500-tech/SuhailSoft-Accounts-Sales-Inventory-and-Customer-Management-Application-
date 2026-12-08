@@ -11,7 +11,21 @@ export type InvoiceRow = {
 };
 
 export const Route = createFileRoute("/accounting/aging")({
-  head: () => ({ meta: [{ title: "أعمار الديون | نظام المخزون الذكي" }, { name: "description", content: "أعمار الديون وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "أعمار الديون | نظام المخزون الذكي" }, { property: "og:description", content: "أعمار الديون وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: AgingPage });
+  head: () => ({
+    meta: [
+      { title: "أعمار الديون | نظام المخزون الذكي" },
+      { name: "description", content: "أعمار الديون وإدارة بياناتها في نظام المخزون الذكي." },
+      { property: "og:title", content: "أعمار الديون | نظام المخزون الذكي" },
+      {
+        property: "og:description",
+        content: "أعمار الديون وإدارة بياناتها في نظام المخزون الذكي.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AgingPage,
+});
 
 function AgingPage() {
   const [aging, setAging] = useState<
@@ -47,28 +61,30 @@ function AgingPage() {
     <AppShell title="أعمار الديون">
       <div className="p-4">
         <h1 className="text-xl font-bold mb-4">أعمار الديون</h1>
-        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
-          <thead>
-            <tr>
-              <th>العميل</th>
-              <th>غير مستحق</th>
-              <th>1-30</th>
-              <th>31-60</th>
-              <th>90+</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Array.from(aging.entries()).map(([customer_id, data]) => (
-              <tr key={customer_id}>
-                <td>{data.name}</td>
-                <td>{data.b0}</td>
-                <td>{data.b1}</td>
-                <td>{data.b2}</td>
-                <td>{data.b3}</td>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border">
+          <table className="w-full border">
+            <thead>
+              <tr>
+                <th>العميل</th>
+                <th>غير مستحق</th>
+                <th>1-30</th>
+                <th>31-60</th>
+                <th>90+</th>
               </tr>
-            ))}
-          </tbody>
-        </table></div>
+            </thead>
+            <tbody>
+              {Array.from(aging.entries()).map(([customer_id, data]) => (
+                <tr key={customer_id}>
+                  <td>{data.name}</td>
+                  <td>{data.b0}</td>
+                  <td>{data.b1}</td>
+                  <td>{data.b2}</td>
+                  <td>{data.b3}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </AppShell>
   );

@@ -23,9 +23,12 @@ export const Route = createFileRoute("/share_settings")({
         name: "description",
         content: "تخصيص مشاركة المستندات (الفواتير، الإيصالات، التقارير) تلقائياً أو يدوياً.",
       },
-    
+
       { property: "og:title", content: "إعدادات المشاركة | نظام المخزون الذكي" },
-      { property: "og:description", content: "تخصيص مشاركة المستندات (الفواتير، الإيصالات، التقارير) تلقائياً أو يدوياً." },
+      {
+        property: "og:description",
+        content: "تخصيص مشاركة المستندات (الفواتير، الإيصالات، التقارير) تلقائياً أو يدوياً.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

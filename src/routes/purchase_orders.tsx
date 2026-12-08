@@ -21,13 +21,22 @@ import { enqueueRpc } from "@/lib/offline/rpc-queue";
 
 import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/purchase_orders")({
-  head: () => ({ meta: [{ title: "أوامر الشراء والنواقص | نظام المخزون الذكي" },
-      { name: "description", content: "أوامر الشراء والنواقص وإدارة بياناتها في نظام المخزون الذكي." },
+  head: () => ({
+    meta: [
+      { title: "أوامر الشراء والنواقص | نظام المخزون الذكي" },
+      {
+        name: "description",
+        content: "أوامر الشراء والنواقص وإدارة بياناتها في نظام المخزون الذكي.",
+      },
       { property: "og:title", content: "أوامر الشراء والنواقص | نظام المخزون الذكي" },
-      { property: "og:description", content: "أوامر الشراء والنواقص وإدارة بياناتها في نظام المخزون الذكي." },
+      {
+        property: "og:description",
+        content: "أوامر الشراء والنواقص وإدارة بياناتها في نظام المخزون الذكي.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-    ] }),
+    ],
+  }),
   component: PurchaseOrdersPage,
 });
 
