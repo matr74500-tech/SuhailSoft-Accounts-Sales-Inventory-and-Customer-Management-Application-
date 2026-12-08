@@ -67,6 +67,64 @@ export type Database = {
         }
         Relationships: []
       }
+      barcode_label_settings: {
+        Row: {
+          created_at: string
+          custom_price: number | null
+          id: string
+          label_height_mm: number
+          label_width_mm: number
+          labels_per_page: number
+          price_category: string | null
+          price_source: string
+          printer_type: string | null
+          product_name_field: string
+          shop_name: string
+          show_barcode_image: boolean
+          show_logo: boolean
+          show_qr_code: boolean
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          custom_price?: number | null
+          id?: string
+          label_height_mm?: number
+          label_width_mm?: number
+          labels_per_page?: number
+          price_category?: string | null
+          price_source?: string
+          printer_type?: string | null
+          product_name_field?: string
+          shop_name?: string
+          show_barcode_image?: boolean
+          show_logo?: boolean
+          show_qr_code?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          custom_price?: number | null
+          id?: string
+          label_height_mm?: number
+          label_width_mm?: number
+          labels_per_page?: number
+          price_category?: string | null
+          price_source?: string
+          printer_type?: string | null
+          product_name_field?: string
+          shop_name?: string
+          show_barcode_image?: boolean
+          show_logo?: boolean
+          show_qr_code?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       cash_shifts: {
         Row: {
           closed_at: string | null
@@ -518,6 +576,189 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      price_categories: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          multiplier: number
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          multiplier?: number
+          name: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          multiplier?: number
+          name?: string
+        }
+        Relationships: []
+      }
+      print_settings: {
+        Row: {
+          accent_color: string
+          copies: number
+          created_at: string
+          document_type: string
+          font_family: string
+          font_size: number
+          footer_text: string | null
+          id: string
+          margin_bottom: number
+          margin_left: number
+          margin_right: number
+          margin_top: number
+          orientation: string
+          paper_size: string
+          primary_color: string
+          printer_type: string | null
+          secondary_color: string
+          show_barcode: boolean
+          show_customer_info: boolean
+          show_date_time: boolean
+          show_discount: boolean
+          show_footer: boolean
+          show_items_table: boolean
+          show_logo: boolean
+          show_payment_method: boolean
+          show_qr_code: boolean
+          show_shop_address: boolean
+          show_shop_name: boolean
+          show_shop_phone: boolean
+          show_tax: boolean
+          show_totals: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accent_color?: string
+          copies?: number
+          created_at?: string
+          document_type?: string
+          font_family?: string
+          font_size?: number
+          footer_text?: string | null
+          id?: string
+          margin_bottom?: number
+          margin_left?: number
+          margin_right?: number
+          margin_top?: number
+          orientation?: string
+          paper_size?: string
+          primary_color?: string
+          printer_type?: string | null
+          secondary_color?: string
+          show_barcode?: boolean
+          show_customer_info?: boolean
+          show_date_time?: boolean
+          show_discount?: boolean
+          show_footer?: boolean
+          show_items_table?: boolean
+          show_logo?: boolean
+          show_payment_method?: boolean
+          show_qr_code?: boolean
+          show_shop_address?: boolean
+          show_shop_name?: boolean
+          show_shop_phone?: boolean
+          show_tax?: boolean
+          show_totals?: boolean
+          updated_at?: string
+        }
+        Update: {
+          accent_color?: string
+          copies?: number
+          created_at?: string
+          document_type?: string
+          font_family?: string
+          font_size?: number
+          footer_text?: string | null
+          id?: string
+          margin_bottom?: number
+          margin_left?: number
+          margin_right?: number
+          margin_top?: number
+          orientation?: string
+          paper_size?: string
+          primary_color?: string
+          printer_type?: string | null
+          secondary_color?: string
+          show_barcode?: boolean
+          show_customer_info?: boolean
+          show_date_time?: boolean
+          show_discount?: boolean
+          show_footer?: boolean
+          show_items_table?: boolean
+          show_logo?: boolean
+          show_payment_method?: boolean
+          show_qr_code?: boolean
+          show_shop_address?: boolean
+          show_shop_name?: boolean
+          show_shop_phone?: boolean
+          show_tax?: boolean
+          show_totals?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_free_prices: {
+        Row: {
+          default_price: number
+          free_price: number
+          price_category_id: string
+          price_difference: number
+          product_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          default_price: number
+          free_price: number
+          price_category_id: string
+          price_difference?: number
+          product_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          default_price?: number
+          free_price?: number
+          price_category_id?: string
+          price_difference?: number
+          product_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_free_prices_price_category_id_fkey"
+            columns: ["price_category_id"]
+            isOneToOne: false
+            referencedRelation: "price_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_free_prices_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       product_suppliers: {
         Row: {
@@ -1017,6 +1258,57 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "sales_invoices"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_defaults: {
+        Row: {
+          auto_print_receipt: boolean
+          created_at: string
+          default_currency_code: string
+          default_discount: number
+          default_payment_method: string
+          default_tax: number
+          default_tier: string
+          id: string
+          page_type: string
+          print_printer_type: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          auto_print_receipt?: boolean
+          created_at?: string
+          default_currency_code?: string
+          default_discount?: number
+          default_payment_method?: string
+          default_tax?: number
+          default_tier?: string
+          id?: string
+          page_type?: string
+          print_printer_type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          auto_print_receipt?: boolean
+          created_at?: string
+          default_currency_code?: string
+          default_discount?: number
+          default_payment_method?: string
+          default_tax?: number
+          default_tier?: string
+          id?: string
+          page_type?: string
+          print_printer_type?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_defaults_default_currency_code_fkey"
+            columns: ["default_currency_code"]
+            isOneToOne: false
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
           },
         ]
       }
@@ -1937,6 +2229,24 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      save_barcode_label_settings: {
+        Args: {
+          _custom_price: number
+          _label_height_mm: number
+          _label_width_mm: number
+          _labels_per_page: number
+          _price_category: string
+          _price_source: string
+          _printer_type: string
+          _product_name_field: string
+          _shop_name: string
+          _show_barcode_image: boolean
+          _show_logo: boolean
+          _show_qr_code: boolean
+          _title: string
+        }
+        Returns: undefined
+      }
       save_catalog_setting_offline: {
         Args: {
           _id: string
@@ -1984,6 +2294,40 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      save_print_settings: {
+        Args: {
+          _accent_color: string
+          _copies: number
+          _document_type: string
+          _font_family: string
+          _font_size: number
+          _footer_text: string
+          _margin_bottom: number
+          _margin_left: number
+          _margin_right: number
+          _margin_top: number
+          _orientation: string
+          _paper_size: string
+          _primary_color: string
+          _printer_type: string
+          _secondary_color: string
+          _show_barcode: boolean
+          _show_customer_info: boolean
+          _show_date_time: boolean
+          _show_discount: boolean
+          _show_footer: boolean
+          _show_items_table: boolean
+          _show_logo: boolean
+          _show_payment_method: boolean
+          _show_qr_code: boolean
+          _show_shop_address: boolean
+          _show_shop_name: boolean
+          _show_shop_phone: boolean
+          _show_tax: boolean
+          _show_totals: boolean
+        }
+        Returns: undefined
       }
       save_product_attributes: {
         Args: { _attributes: Json; _product: string }
@@ -2090,6 +2434,19 @@ export type Database = {
         }
         Returns: string
       }
+      save_sales_defaults: {
+        Args: {
+          _auto_print_receipt: boolean
+          _default_currency_code: string
+          _default_discount: number
+          _default_payment_method: string
+          _default_tax: number
+          _default_tier: string
+          _page_type: string
+          _print_printer_type: string
+        }
+        Returns: undefined
+      }
       save_sales_representative: {
         Args: {
           _active: boolean
@@ -2139,6 +2496,14 @@ export type Database = {
       }
       set_initial_stocks: {
         Args: { _balances: Json; _product: string }
+        Returns: undefined
+      }
+      set_product_free_price: {
+        Args: {
+          _free_price: number
+          _price_category_id: string
+          _product_id: string
+        }
         Returns: undefined
       }
       set_stock: {

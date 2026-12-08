@@ -64,6 +64,13 @@
       "when": 1796751830721,
       "tag": "0008_import_auto_orders_activity_expenses_and_reps",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796751961552,
+      "tag": "0009_import_price_categories_audit_and_print_settings",
+      "breakpoints": true
     }
   ]
 }
