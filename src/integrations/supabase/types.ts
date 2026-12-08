@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       app_settings: {
         Row: {
+          backup_max_bytes: number
           id: number
           inactive_customer_days: number | null
           payment_methods: NonNullable<Json>
@@ -25,6 +26,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          backup_max_bytes?: number
           id?: number
           inactive_customer_days?: number | null
           payment_methods?: NonNullable<Json>
@@ -33,6 +35,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          backup_max_bytes?: number
           id?: number
           inactive_customer_days?: number | null
           payment_methods?: NonNullable<Json>
@@ -42,8 +45,28 @@ export type Database = {
         }
         Relationships: []
       }
+      backup_allowed_tables: {
+        Row: {
+          allowed: boolean
+          created_at: string
+          table_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowed?: boolean
+          created_at?: string
+          table_name: string
+        }
+        Update: {
+          allowed?: boolean
+          created_at?: string
+          table_name?: string
+        }
+        Relationships: []
+      }
       backups: {
         Row: {
+          allowed_tables: string[]
           created_at: string
           data: NonNullable<Json>
           id: string
@@ -52,6 +75,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          allowed_tables?: string[]
           created_at?: string
           data: NonNullable<Json>
           id?: string
@@ -59,6 +83,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          allowed_tables?: string[]
           created_at?: string
           data?: NonNullable<Json>
           id?: string
@@ -344,6 +369,7 @@ export type Database = {
           active: boolean
           address: string
           balance_yer: number
+          code: string | null
           created_at: string
           credit_limit_yer: number
           customer_type: string
@@ -360,6 +386,7 @@ export type Database = {
           active?: boolean
           address?: string
           balance_yer?: number
+          code?: string | null
           created_at?: string
           credit_limit_yer?: number
           customer_type?: string
@@ -375,6 +402,7 @@ export type Database = {
           active?: boolean
           address?: string
           balance_yer?: number
+          code?: string | null
           created_at?: string
           credit_limit_yer?: number
           customer_type?: string
@@ -432,6 +460,86 @@ export type Database = {
             referencedColumns: ["code"]
           },
         ]
+      }
+      document_number_sequences: {
+        Row: {
+          document_type: string
+          id: string
+          last_value: number
+          scope_key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          document_type: string
+          id?: string
+          last_value?: number
+          scope_key?: string
+          updated_at?: string
+        }
+        Update: {
+          document_type?: string
+          id?: string
+          last_value?: number
+          scope_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      document_numbering_settings: {
+        Row: {
+          allow_manual_edit: boolean
+          branch_label: string
+          created_at: string
+          document_type: string
+          id: string
+          include_branch: boolean
+          include_month: boolean
+          include_user: boolean
+          include_year: boolean
+          pad_length: number
+          prefix: string
+          reset_policy: string
+          start_number: number
+          suffix: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          allow_manual_edit?: boolean
+          branch_label?: string
+          created_at?: string
+          document_type: string
+          id?: string
+          include_branch?: boolean
+          include_month?: boolean
+          include_user?: boolean
+          include_year?: boolean
+          pad_length?: number
+          prefix?: string
+          reset_policy?: string
+          start_number?: number
+          suffix?: string
+          updated_at?: string
+        }
+        Update: {
+          allow_manual_edit?: boolean
+          branch_label?: string
+          created_at?: string
+          document_type?: string
+          id?: string
+          include_branch?: boolean
+          include_month?: boolean
+          include_user?: boolean
+          include_year?: boolean
+          pad_length?: number
+          prefix?: string
+          reset_policy?: string
+          start_number?: number
+          suffix?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       employee_permissions: {
         Row: {
@@ -616,6 +724,52 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      offline_rpc_allowlist: {
+        Row: {
+          allowed: boolean
+          created_at: string
+          rpc_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowed?: boolean
+          created_at?: string
+          rpc_name: string
+        }
+        Update: {
+          allowed?: boolean
+          created_at?: string
+          rpc_name?: string
+        }
+        Relationships: []
+      }
+      offline_rpc_failures: {
+        Row: {
+          attempts: number
+          last_attempted_at: string
+          operation_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          last_attempted_at?: string
+          operation_id: string
+        }
+        Update: {
+          attempts?: number
+          last_attempted_at?: string
+          operation_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offline_rpc_failures_operation_id_fkey"
+            columns: ["operation_id"]
+            isOneToOne: true
+            referencedRelation: "offline_operation_receipts"
+            referencedColumns: ["operation_id"]
+          },
+        ]
       }
       price_categories: {
         Row: {
@@ -1303,6 +1457,7 @@ export type Database = {
       }
       sales_defaults: {
         Row: {
+          auto_add_on_scan: boolean
           auto_print_receipt: boolean
           created_at: string
           default_currency_code: string
@@ -1317,6 +1472,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          auto_add_on_scan?: boolean
           auto_print_receipt?: boolean
           created_at?: string
           default_currency_code?: string
@@ -1330,6 +1486,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          auto_add_on_scan?: boolean
           auto_print_receipt?: boolean
           created_at?: string
           default_currency_code?: string
@@ -1355,14 +1512,18 @@ export type Database = {
       sales_invoices: {
         Row: {
           affects_drawer: boolean
+          backdate_reason: string | null
           created_at: string
           created_by: string | null
           currency_code: string
           customer_id: string | null
           customer_name: string | null
           discount_yer: number
+          display_number: string | null
+          document_date: string
           exchange_rate_to_yer: number
           id: string
+          is_backdated: boolean
           notes: string | null
           number: number
           operation_id: string | null
@@ -1378,14 +1539,18 @@ export type Database = {
         ComputedFields: never
         Insert: {
           affects_drawer?: boolean
+          backdate_reason?: string | null
           created_at?: string
           created_by?: string | null
           currency_code: string
           customer_id?: string | null
           customer_name?: string | null
           discount_yer?: number
+          display_number?: string | null
+          document_date?: string
           exchange_rate_to_yer: number
           id?: string
+          is_backdated?: boolean
           notes?: string | null
           number?: number
           operation_id?: string | null
@@ -1400,14 +1565,18 @@ export type Database = {
         }
         Update: {
           affects_drawer?: boolean
+          backdate_reason?: string | null
           created_at?: string
           created_by?: string | null
           currency_code?: string
           customer_id?: string | null
           customer_name?: string | null
           discount_yer?: number
+          display_number?: string | null
+          document_date?: string
           exchange_rate_to_yer?: number
           id?: string
+          is_backdated?: boolean
           notes?: string | null
           number?: number
           operation_id?: string | null
@@ -1446,32 +1615,50 @@ export type Database = {
       }
       sales_items: {
         Row: {
+          bonus_qty: number
           id: string
           invoice_id: string
+          line_discount_yer: number
+          line_tax_yer: number
+          note: string | null
           price_tier: string
           product_id: string
           quantity: number
           total_yer: number
+          unit_name: string | null
           unit_price_yer: number
+          warehouse_id: string | null
         }
         ComputedFields: never
         Insert: {
+          bonus_qty?: number
           id?: string
           invoice_id: string
+          line_discount_yer?: number
+          line_tax_yer?: number
+          note?: string | null
           price_tier?: string
           product_id: string
           quantity: number
           total_yer: number
+          unit_name?: string | null
           unit_price_yer: number
+          warehouse_id?: string | null
         }
         Update: {
+          bonus_qty?: number
           id?: string
           invoice_id?: string
+          line_discount_yer?: number
+          line_tax_yer?: number
+          note?: string | null
           price_tier?: string
           product_id?: string
           quantity?: number
           total_yer?: number
+          unit_name?: string | null
           unit_price_yer?: number
+          warehouse_id?: string | null
         }
         Relationships: [
           {
@@ -1486,6 +1673,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_items_warehouse_id_fkey"
+            columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
             referencedColumns: ["id"]
           },
         ]
@@ -1579,14 +1773,18 @@ export type Database = {
       sales_returns: {
         Row: {
           affects_drawer: boolean
+          backdate_reason: string | null
           created_at: string
           created_by: string | null
           currency_code: string
           customer_id: string | null
           customer_name: string | null
+          display_number: string | null
+          document_date: string
           exchange_rate_to_yer: number
           id: string
           invoice_id: string | null
+          is_backdated: boolean
           notes: string | null
           number: number
           operation_id: string
@@ -1601,14 +1799,18 @@ export type Database = {
         ComputedFields: never
         Insert: {
           affects_drawer?: boolean
+          backdate_reason?: string | null
           created_at?: string
           created_by?: string | null
           currency_code: string
           customer_id?: string | null
           customer_name?: string | null
+          display_number?: string | null
+          document_date?: string
           exchange_rate_to_yer: number
           id?: string
           invoice_id?: string | null
+          is_backdated?: boolean
           notes?: string | null
           number?: number
           operation_id: string
@@ -1622,14 +1824,18 @@ export type Database = {
         }
         Update: {
           affects_drawer?: boolean
+          backdate_reason?: string | null
           created_at?: string
           created_by?: string | null
           currency_code?: string
           customer_id?: string | null
           customer_name?: string | null
+          display_number?: string | null
+          document_date?: string
           exchange_rate_to_yer?: number
           id?: string
           invoice_id?: string | null
+          is_backdated?: boolean
           notes?: string | null
           number?: number
           operation_id?: string
@@ -1666,6 +1872,80 @@ export type Database = {
           {
             foreignKeyName: "sales_returns_warehouse_id_fkey"
             columns: ["warehouse_id"]
+            isOneToOne: false
+            referencedRelation: "warehouses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sales_settings: {
+        Row: {
+          apply_to_new_invoice: boolean
+          apply_to_quick_sales: boolean
+          auto_add_on_scan: boolean
+          created_at: string
+          default_currency_code: string | null
+          default_customer_id: string | null
+          default_payment_method: string | null
+          default_warehouse_id: string | null
+          id: string
+          is_currency_required: boolean
+          is_customer_required: boolean
+          is_payment_method_required: boolean
+          is_warehouse_required: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          apply_to_new_invoice?: boolean
+          apply_to_quick_sales?: boolean
+          auto_add_on_scan?: boolean
+          created_at?: string
+          default_currency_code?: string | null
+          default_customer_id?: string | null
+          default_payment_method?: string | null
+          default_warehouse_id?: string | null
+          id?: string
+          is_currency_required?: boolean
+          is_customer_required?: boolean
+          is_payment_method_required?: boolean
+          is_warehouse_required?: boolean
+          updated_at?: string
+        }
+        Update: {
+          apply_to_new_invoice?: boolean
+          apply_to_quick_sales?: boolean
+          auto_add_on_scan?: boolean
+          created_at?: string
+          default_currency_code?: string | null
+          default_customer_id?: string | null
+          default_payment_method?: string | null
+          default_warehouse_id?: string | null
+          id?: string
+          is_currency_required?: boolean
+          is_customer_required?: boolean
+          is_payment_method_required?: boolean
+          is_warehouse_required?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_settings_default_currency_code_fkey"
+            columns: ["default_currency_code"]
+            isOneToOne: false
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "sales_settings_default_customer_id_fkey"
+            columns: ["default_customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_settings_default_warehouse_id_fkey"
+            columns: ["default_warehouse_id"]
             isOneToOne: false
             referencedRelation: "warehouses"
             referencedColumns: ["id"]
@@ -2012,6 +2292,7 @@ export type Database = {
         Row: {
           active: boolean
           address: string
+          code: string | null
           created_at: string
           id: string
           name: string
@@ -2024,6 +2305,7 @@ export type Database = {
         Insert: {
           active?: boolean
           address?: string
+          code?: string | null
           created_at?: string
           id?: string
           name: string
@@ -2035,6 +2317,7 @@ export type Database = {
         Update: {
           active?: boolean
           address?: string
+          code?: string | null
           created_at?: string
           id?: string
           name?: string
@@ -2225,13 +2508,17 @@ export type Database = {
         Row: {
           affects_drawer: boolean
           amount: number
+          backdate_reason: string | null
           category: string
           created_at: string
           created_by: string | null
           currency_code: string
           customer_id: string | null
+          display_number: string | null
+          document_date: string
           exchange_rate_to_yer: number
           id: string
+          is_backdated: boolean
           kind: string
           notes: string | null
           number: number
@@ -2244,13 +2531,17 @@ export type Database = {
         Insert: {
           affects_drawer?: boolean
           amount: number
+          backdate_reason?: string | null
           category?: string
           created_at?: string
           created_by?: string | null
           currency_code: string
           customer_id?: string | null
+          display_number?: string | null
+          document_date?: string
           exchange_rate_to_yer: number
           id?: string
+          is_backdated?: boolean
           kind: string
           notes?: string | null
           number?: number
@@ -2262,13 +2553,17 @@ export type Database = {
         Update: {
           affects_drawer?: boolean
           amount?: number
+          backdate_reason?: string | null
           category?: string
           created_at?: string
           created_by?: string | null
           currency_code?: string
           customer_id?: string | null
+          display_number?: string | null
+          document_date?: string
           exchange_rate_to_yer?: number
           id?: string
+          is_backdated?: boolean
           kind?: string
           notes?: string | null
           number?: number
@@ -2334,6 +2629,29 @@ export type Database = {
       }
       archive_customer: { Args: { _id: string }; Returns: undefined }
       archive_supplier: { Args: { _id: string }; Returns: undefined }
+      backup_allowed_tables: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          allowed: boolean
+          created_at: string
+          table_name: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "backup_allowed_tables"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      backup_create_if_allowed: {
+        Args: {
+          _allowed_tables: string[]
+          _data: Json
+          _size_bytes: number
+          _user_id: string
+        }
+        Returns: string
+      }
       calculate_rep_commission: {
         Args: { _rep_id: string; _sale_invoice_id: string }
         Returns: string
@@ -2363,6 +2681,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_offline_rpc_allowed: { Args: { _rpc_name: string }; Returns: boolean }
+      lock_stock_for_update: {
+        Args: { _product: string; _warehouse: string }
+        Returns: undefined
+      }
       log_system_activity: {
         Args: {
           _action: string
@@ -2372,6 +2695,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      next_customer_code: { Args: Record<PropertyKey, never>; Returns: string }
+      next_document_number: {
+        Args: {
+          _document_type: string
+          _manual_number?: string
+          _period_date?: string
+        }
+        Returns: string
+      }
+      next_supplier_code: { Args: Record<PropertyKey, never>; Returns: string }
       open_cash_shift: { Args: { _opening?: Json }; Returns: string }
       pay_rep_commission: {
         Args: { _commission_id: string; _payment_method: string }
@@ -2485,19 +2818,34 @@ export type Database = {
         }
         Returns: string
       }
-      save_customer: {
-        Args: {
-          _address: string
-          _credit_limit_yer: number
-          _customer_type: string
-          _id: string
-          _inactive_alert_enabled: boolean
-          _name: string
-          _phone: string
-          _secondary_phone: string
-        }
-        Returns: string
-      }
+      save_customer:
+        | {
+            Args: {
+              _address: string
+              _credit_limit_yer: number
+              _customer_type: string
+              _id: string
+              _inactive_alert_enabled: boolean
+              _name: string
+              _phone: string
+              _secondary_phone: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _address: string
+              _code?: string
+              _credit_limit_yer: number
+              _customer_type: string
+              _id: string
+              _inactive_alert_enabled: boolean
+              _name: string
+              _phone: string
+              _secondary_phone: string
+            }
+            Returns: string
+          }
       save_payment_plan: {
         Args: {
           _customer_id: string
@@ -2663,19 +3011,34 @@ export type Database = {
         }
         Returns: string
       }
-      save_sales_defaults: {
-        Args: {
-          _auto_print_receipt: boolean
-          _default_currency_code: string
-          _default_discount: number
-          _default_payment_method: string
-          _default_tax: number
-          _default_tier: string
-          _page_type: string
-          _print_printer_type: string
-        }
-        Returns: undefined
-      }
+      save_sales_defaults:
+        | {
+            Args: {
+              _auto_print_receipt: boolean
+              _default_currency_code: string
+              _default_discount: number
+              _default_payment_method: string
+              _default_tax: number
+              _default_tier: string
+              _page_type: string
+              _print_printer_type: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _auto_add_on_scan?: boolean
+              _auto_print_receipt: boolean
+              _default_currency_code: string
+              _default_discount: number
+              _default_payment_method: string
+              _default_tax: number
+              _default_tier: string
+              _page_type: string
+              _print_printer_type: string
+            }
+            Returns: undefined
+          }
       save_sales_representative: {
         Args: {
           _active: boolean
@@ -2707,27 +3070,52 @@ export type Database = {
         }
         Returns: undefined
       }
-      save_supplier: {
-        Args: {
-          _address: string
-          _id: string
-          _name: string
-          _notes: string
-          _phone: string
-        }
-        Returns: string
-      }
-      save_supplier_offline: {
-        Args: {
-          _address: string
-          _id: string
-          _name: string
-          _notes: string
-          _operation_id: string
-          _phone: string
-        }
-        Returns: string
-      }
+      save_supplier:
+        | {
+            Args: {
+              _address: string
+              _id: string
+              _name: string
+              _notes: string
+              _phone: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _address: string
+              _code?: string
+              _id: string
+              _name: string
+              _notes: string
+              _phone: string
+            }
+            Returns: string
+          }
+      save_supplier_offline:
+        | {
+            Args: {
+              _address: string
+              _id: string
+              _name: string
+              _notes: string
+              _operation_id: string
+              _phone: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _address: string
+              _code?: string
+              _id: string
+              _name: string
+              _notes: string
+              _operation_id: string
+              _phone: string
+            }
+            Returns: string
+          }
       save_system_timezone: {
         Args: {
           _auto_detect: boolean
