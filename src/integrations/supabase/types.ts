@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           id: number
           inactive_customer_days: number | null
+          payment_methods: NonNullable<Json>
           phone: string | null
           shop_name: string
           updated_at: string
@@ -26,6 +27,7 @@ export type Database = {
         Insert: {
           id?: number
           inactive_customer_days?: number | null
+          payment_methods?: NonNullable<Json>
           phone?: string | null
           shop_name?: string
           updated_at?: string
@@ -33,6 +35,7 @@ export type Database = {
         Update: {
           id?: number
           inactive_customer_days?: number | null
+          payment_methods?: NonNullable<Json>
           phone?: string | null
           shop_name?: string
           updated_at?: string
@@ -387,10 +390,33 @@ export type Database = {
           },
         ]
       }
+      offline_operation_receipts: {
+        Row: {
+          created_at: string
+          operation_id: string
+          operation_kind: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          operation_id: string
+          operation_kind: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          operation_id?: string
+          operation_kind?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       product_suppliers: {
         Row: {
           is_primary: boolean
           last_cost: number
+          priority: number
           product_id: string
           supplier_id: string
           supplier_sku: string | null
@@ -400,6 +426,7 @@ export type Database = {
         Insert: {
           is_primary?: boolean
           last_cost?: number
+          priority?: number
           product_id: string
           supplier_id: string
           supplier_sku?: string | null
@@ -408,6 +435,7 @@ export type Database = {
         Update: {
           is_primary?: boolean
           last_cost?: number
+          priority?: number
           product_id?: string
           supplier_id?: string
           supplier_sku?: string | null
@@ -426,6 +454,42 @@ export type Database = {
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_units: {
+        Row: {
+          created_at: string
+          factor: number
+          is_base: boolean
+          product_id: string
+          sort_order: number
+          unit_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          factor?: number
+          is_base?: boolean
+          product_id: string
+          sort_order?: number
+          unit_name: string
+        }
+        Update: {
+          created_at?: string
+          factor?: number
+          is_base?: boolean
+          product_id?: string
+          sort_order?: number
+          unit_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_units_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
             referencedColumns: ["id"]
           },
         ]
@@ -563,6 +627,7 @@ export type Database = {
           created_at: string
           id: string
           number: number
+          operation_id: string | null
           supplier: string | null
           total: number
           user_id: string | null
@@ -573,6 +638,7 @@ export type Database = {
           created_at?: string
           id?: string
           number?: number
+          operation_id?: string | null
           supplier?: string | null
           total?: number
           user_id?: string | null
@@ -582,6 +648,7 @@ export type Database = {
           created_at?: string
           id?: string
           number?: number
+          operation_id?: string | null
           supplier?: string | null
           total?: number
           user_id?: string | null
@@ -1282,6 +1349,15 @@ export type Database = {
         Args: { _items: Json; _supplier: string; _warehouse: string }
         Returns: string
       }
+      post_purchase_offline: {
+        Args: {
+          _items: Json
+          _operation_id: string
+          _supplier: string
+          _warehouse: string
+        }
+        Returns: string
+      }
       post_sale: { Args: { _id: string }; Returns: undefined }
       post_voucher: { Args: { _id: string }; Returns: undefined }
       receive_purchase_order: { Args: { _id: string }; Returns: string }
@@ -1289,6 +1365,15 @@ export type Database = {
       refresh_payment_plan_statuses: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      save_catalog_setting_offline: {
+        Args: {
+          _id: string
+          _operation_id: string
+          _record: Json
+          _table: string
+        }
+        Returns: string
       }
       save_customer: {
         Args: {
@@ -1333,6 +1418,24 @@ export type Database = {
         Args: { _attributes: Json; _product: string }
         Returns: undefined
       }
+      save_product_offline: {
+        Args: {
+          _attributes: Json
+          _balances: Json
+          _id: string
+          _operation_id: string
+          _product: Json
+        }
+        Returns: string
+      }
+      save_product_opening_balances: {
+        Args: { _balances: Json; _product: string }
+        Returns: undefined
+      }
+      save_product_opening_balances_offline: {
+        Args: { _balances: Json; _operation_id: string; _product: string }
+        Returns: undefined
+      }
       save_product_supplier: {
         Args: {
           _is_primary: boolean
@@ -1341,6 +1444,33 @@ export type Database = {
           _supplier_id: string
           _supplier_sku: string
         }
+        Returns: undefined
+      }
+      save_product_supplier_offline: {
+        Args: {
+          _is_primary: boolean
+          _last_cost: number
+          _operation_id: string
+          _product_id: string
+          _supplier_id: string
+          _supplier_sku: string
+        }
+        Returns: undefined
+      }
+      save_product_suppliers: {
+        Args: { _items: Json; _product: string }
+        Returns: undefined
+      }
+      save_product_suppliers_offline: {
+        Args: { _items: Json; _operation_id: string; _product: string }
+        Returns: undefined
+      }
+      save_product_units: {
+        Args: { _product: string; _units: Json }
+        Returns: undefined
+      }
+      save_product_units_offline: {
+        Args: { _operation_id: string; _product: string; _units: Json }
         Returns: undefined
       }
       save_purchase_order_draft: {
@@ -1395,6 +1525,17 @@ export type Database = {
           _id: string
           _name: string
           _notes: string
+          _phone: string
+        }
+        Returns: string
+      }
+      save_supplier_offline: {
+        Args: {
+          _address: string
+          _id: string
+          _name: string
+          _notes: string
+          _operation_id: string
           _phone: string
         }
         Returns: string
@@ -1463,6 +1604,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      upload_product_image_offline: {
+        Args: {
+          _image_data_url: string
+          _operation_id: string
+          _product_id: string
+        }
+        Returns: undefined
       }
       visible_products: { Args: Record<PropertyKey, never>; Returns: Json[] }
     }
