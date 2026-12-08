@@ -1,0 +1,103 @@
+{
+ "source": "https://github.com/matr74500-tech/smart-inventory-erp-2646930d.git",
+ "capabilities": [
+  {
+   "capability": "Application code: inventory, sales, purchasing, accounting, reports and settings screens",
+   "source": "src/",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "None. All 72 screens opened signed in with no page errors; /admin/inventory shows a 403 on its product list, inherited from the source."
+  },
+  {
+   "capability": "Arabic UI, themes, barcode printing/scanning, exports and offline PWA",
+   "source": "src/components, src/lib/offline, vite.config.ts",
+   "outcome": "migrate",
+   "status": "migrated",
+   "next_action": "Barcode scanning, exports and offline install not exercised; offline install works only after publish."
+  },
+  {
+   "capability": "Database schema (tables, functions, policies)",
+   "source": "drizzle/migrations 0000-0075",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "None. Generated types match the source exactly."
+  },
+  {
+   "capability": "Existing application records",
+   "source": "No record export in repository",
+   "outcome": "pending",
+   "status": "blocked",
+   "next_action": "Request CSV or JSON table exports after preview."
+  },
+  {
+   "capability": "Email/password and username sign-in",
+   "source": "src/routes/login.tsx, src/lib/auth",
+   "outcome": "migrate",
+   "status": "migrated",
+   "next_action": "Owner creates the first account with a real email (first account becomes admin). Username-only self sign-up needs the owner's decision on email confirmation."
+  },
+  {
+   "capability": "Existing users, original IDs, profiles, roles",
+   "source": "No user export in repository",
+   "outcome": "pending",
+   "status": "blocked",
+   "next_action": "Request user emails and original IDs."
+  },
+  {
+   "capability": "Role-based and per-employee permissions",
+   "source": "user_roles, employee_permissions, RLS policies",
+   "outcome": "migrate",
+   "status": "migrated",
+   "next_action": "Policies applied; verify with two real users of different roles."
+  },
+  {
+   "capability": "Product image bytes",
+   "source": "database-backed image data; no export",
+   "outcome": "pending",
+   "status": "blocked",
+   "next_action": "Arrives with record export if used."
+  },
+  {
+   "capability": "Offline operation queue and sync",
+   "source": "src/lib/offline, offline RPC migrations",
+   "outcome": "migrate",
+   "status": "migrated",
+   "next_action": "Online customer save through the offline-safe operation verified; offline replay not exercised."
+  },
+  {
+   "capability": "Cash-history AI analysis",
+   "source": "src/lib/cash-analysis.*",
+   "outcome": "migrate",
+   "status": "migrated",
+   "next_action": "Not exercised; needs cash history data."
+  },
+  {
+   "capability": "Public HTTP endpoints, callbacks and schedules",
+   "source": "none detected",
+   "outcome": "not_present",
+   "status": "verified",
+   "next_action": "None."
+  },
+  {
+   "capability": "Android/Capacitor shell",
+   "source": "android/, capacitor.config.ts, app.json",
+   "outcome": "migrate",
+   "status": "migrated",
+   "next_action": "Configuration copied; APK build not verifiable here."
+  },
+  {
+   "capability": "Secrets and environment",
+   "source": "Cloud-generated environment only",
+   "outcome": "migrate",
+   "status": "verified",
+   "next_action": "None. Uses this project's generated environment."
+  },
+  {
+   "capability": "Verification",
+   "source": "repository tests and preview",
+   "outcome": "verify",
+   "status": "verified",
+   "next_action": "114 tests pass; route sweep and customer create/reload done with a temporary test account, leftovers removed."
+  }
+ ]
+}

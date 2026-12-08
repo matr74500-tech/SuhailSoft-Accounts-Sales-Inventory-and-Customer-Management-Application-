@@ -1,0 +1,709 @@
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  Search,
+  ShoppingCart,
+  Plus,
+  Minus,
+  Trash2,
+  Printer,
+  CheckCircle2,
+  AlertTriangle,
+  UserPlus,
+  Contact,
+  CreditCard,
+  Wallet,
+  RotateCcw,
+  Save,
+  FileText,
+  Mail,
+  Copy,
+  Eye,
+  Download,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  Calendar,
+  Truck,
+  User,
+  DollarSign,
+  Tag,
+  Package,
+} from "lucide-react";
+import { toast } from "sonner";
+import { SalesDocumentHeader, SalesTotals } from "@/components/SalesWorkspace";
+import { AppShell } from "@/components/AppShell";
+import { ProductSearch } from "@/components/ProductSearch";
+import { useInventory, type Product } from "@/hooks/use-inventory";
+import { useAuth } from "@/lib/auth";
+import { findByCode, PRICE_TIERS, type PriceKey } from "@/lib/inventory-utils";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import { postSaleDocument, saveSaleDraft } from "@/lib/sales-documents";
+import { enqueueRpc } from "@/lib/offline/rpc-queue";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableFooter,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/sales/invoice")({
+  head: () => ({
+    meta: [
+      { title: "فاتورة مبيعات مفصلة | نظام المخزون الذكي" },
+      { name: "description", content: "إنشاء فاتورة مبيعات احترافية مع تفاصيل كاملة" },
+    
+      { property: "og:title", content: "فاتورة مبيعات مفصلة | نظام المخزون الذكي" },
+      { property: "og:description", content: "إنشاء فاتورة مبيعات احترافية مع تفاصيل كاملة" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: SalesInvoicePage,
+});
+
+type CartItem = {
+  id: string;
+  product: Product;
+  qty: number;
+  price: number;
+  tier: PriceKey;
+  warehouseId: string;
+  unitName: string;
+  bonusQty: number;
+  lineDiscountPct: number;
+  lineDiscountYER: number;
+  note: string;
+};
+
+type Customer = Tables<"customers">;
+type SalesRep = Tables<"sales_representatives">;
+type Warehouse = Tables<"warehouses">;
+
+const PRICE_TIER_LABELS: Record<PriceKey, string> = {
+  price: "تجزئة",
+  price_wholesale: "جملة",
+  price_half: "نصف جملة",
+  price_bulk: "كمية",
+  price_special: "خاص",
+};
+
+function SalesInvoicePage() {
+  const { canAction, session } = useAuth();
+  const user = session?.user;
+  const { products: inventoryProducts, qty } = useInventory();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [reps, setReps] = useState<SalesRep[]>([]);
+  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const [selectedRep, setSelectedRep] = useState<string>("");
+  const [selectedWarehouse, setSelectedWarehouse] = useState<string>("");
+  const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().slice(0, 10));
+  const [dueDate, setDueDate] = useState("");
+  const [paymentTerms, setPaymentTerms] = useState("cash");
+  const [currency, setCurrency] = useState("YER");
+  const [exchangeRate, setExchangeRate] = useState(1);
+  const [notes, setNotes] = useState("");
+  const [referenceNo, setReferenceNo] = useState("");
+  const [editingLine, setEditingLine] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isPosting, setIsPosting] = useState(false);
+  const [status, setStatus] = useState<"draft" | "posted">("draft");
+  const [invoiceId, setInvoiceId] = useState<string | null>(null);
+  const [invoiceNumber, setInvoiceNumber] = useState<string>("");
+
+  useEffect(() => {
+    setProducts(inventoryProducts);
+  }, [inventoryProducts]);
+
+  useEffect(() => {
+    Promise.all([
+      supabase.from("customers").select("*").eq("active", true).order("name"),
+      supabase.from("sales_representatives").select("*").eq("active", true).order("name"),
+      supabase.from("warehouses").select("*").order("name"),
+    ]).then(([c, r, w]) => {
+      setCustomers(c.data ?? []);
+      setReps(r.data ?? []);
+      setWarehouses(w.data ?? []);
+      if (w.data?.[0]) setSelectedWarehouse(w.data[0].id);
+    });
+  }, []);
+
+  const totals = useMemo(() => {
+    const subtotal = cart.reduce((s, i) => s + i.qty * i.price, 0);
+    const discount = cart.reduce((s, i) => s + i.lineDiscountYER, 0);
+    const taxable = subtotal - discount;
+    const tax = Math.round(taxable * 0.15 * 100) / 100;
+    const total = taxable + tax;
+    return { subtotal, discount, taxable, tax, total };
+  }, [cart]);
+
+  async function addToCart(product: Product) {
+    const stock =
+      qty(product.id, selectedWarehouse);
+    if (stock <= 0) {
+      toast.error("غير متوفر في المخزن المحدد");
+      return;
+    }
+    const existing = cart.find((i) => i.product.id === product.id && i.price === product.price);
+    if (existing) {
+      if (existing.qty >= stock) {
+        toast.error("الكمية تتجاوز المخزون");
+        return;
+      }
+      setCart((c) =>
+        c.map((i) =>
+          i.id === existing.id
+            ? {
+                ...i,
+                qty: i.qty + 1,
+              }
+            : i,
+        ),
+      );
+    } else {
+      setCart((c) => [
+        ...c,
+        {
+          id: crypto.randomUUID(),
+          product,
+          qty: 1,
+          price: product.price,
+          tier: "price",
+          warehouseId: selectedWarehouse,
+          unitName: product.unit,
+          bonusQty: 0,
+          lineDiscountPct: 0,
+          lineDiscountYER: 0,
+          note: "",
+        },
+      ]);
+    }
+    toast.success(`أضيف ${product.name}`);
+  }
+
+  function updateLine(id: string, patch: Partial<CartItem>) {
+    setCart((c) => c.map((i) => (i.id === id ? { ...i, ...patch } : i)));
+  }
+
+  function recalcLine(line: CartItem) {
+    const lineTotal = line.price * line.qty;
+    const discountYER = Math.round(((lineTotal * line.lineDiscountPct) / 100) * 100) / 100;
+    updateLine(line.id, { lineDiscountYER: discountYER });
+  }
+
+  function removeLine(id: string) {
+    setCart((c) => c.filter((i) => i.id !== id));
+  }
+
+  async function persistDraft() {
+    const saved = await saveSaleDraft({
+      id: invoiceId,
+      customerId: selectedCustomer?.id ?? null,
+      customerName: selectedCustomer?.name ?? "نقدي",
+      warehouseId: selectedWarehouse,
+      currencyCode: currency,
+      paymentMethod: paymentTerms,
+      onCredit: paymentTerms !== "cash",
+      headerTaxYer: totals.tax,
+      notes: [notes, referenceNo ? `مرجع: ${referenceNo}` : "", dueDate ? `الاستحقاق: ${dueDate}` : ""].filter(Boolean).join(" · "),
+      documentDate: invoiceDate || null,
+      lines: cart.map((item) => ({
+        productId: item.product.id,
+        quantity: item.qty,
+        unitPriceYer: item.price,
+        tier: item.tier,
+        warehouseId: item.warehouseId,
+        unitName: item.unitName,
+        bonusQty: item.bonusQty,
+        lineDiscountYer: item.lineDiscountYER,
+        note: item.note,
+      })),
+    });
+    setInvoiceId(saved.id);
+    setInvoiceNumber(saved.number);
+    return saved;
+  }
+
+  async function saveDraft() {
+    if (cart.length === 0) {
+      toast.error("أضف أصنافاً أولاً");
+      return;
+    }
+    setIsSaving(true);
+    try {
+      await persistDraft();
+      toast.success("حُفظ كمسودة");
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function postAndPrint() {
+    if (cart.length === 0) {
+      toast.error("السلة فارغة");
+      return;
+    }
+    if (!selectedWarehouse) {
+      toast.error("اختر مستودع");
+      return;
+    }
+    if (!selectedCustomer && paymentTerms !== "cash") {
+      if (!confirm("لا يوجد عميل. المتابعة كبيع نقدي؟")) return;
+    }
+    setIsPosting(true);
+    try {
+      const saved = await persistDraft();
+      const invId = saved.id;
+      const invNum = saved.number;
+      const posted = await postSaleDocument(invId);
+      if (posted === "queued") toast.info("لا يوجد اتصال؛ سيُرحَّل البيع عند عودة الاتصال");
+      toast.success(`تم الترحيل - فاتورة #${invNum}`);
+      printInvoice(invId!, invNum!);
+      resetForm();
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setIsPosting(false);
+    }
+  }
+
+  function buildPayload(st: "draft" | "posted") {
+    return {
+      customer_id: selectedCustomer?.id ?? null,
+      customer_name: selectedCustomer?.name ?? "نقدي",
+      warehouse_id: selectedWarehouse,
+      currency_code: currency,
+      exchange_rate_to_yer: exchangeRate,
+      subtotal_yer: totals.subtotal,
+      discount_yer: totals.discount,
+      tax_yer: totals.tax,
+      total_yer: totals.total,
+      paid_amount: paymentTerms === "cash" ? totals.total : 0,
+      payment_method: paymentTerms,
+      affects_drawer: paymentTerms === "cash",
+      status: st,
+      notes,
+      reference_no: referenceNo,
+      sales_rep_id: selectedRep || null,
+      invoice_date: invoiceDate,
+      due_date: dueDate || null,
+    };
+  }
+
+  function printInvoice(invId: string, num: string) {
+    const win = window.open("", "_blank", "width=800,height=1000");
+    if (!win) return;
+    win.document.write(`
+      <html dir="rtl"><head><meta charset="UTF-8"><style>
+        body{font-family:Arial,sans-serif;font-size:12px;padding:20px;margin:0}
+        .header{display:flex;justify-content:space-between;margin-bottom:20px}
+        .title{font-size:24px;font-weight:bold;color:#1a1a2e}
+        .info{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:20px;font-size:11px}
+        table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:11px}
+        th,td{border:1px solid #ddd;padding:6px;text-align:right}
+        th{background:#f3f4f6}
+        .totals{width:300px;margin-left:auto;font-size:12px}
+        .totals tr td{padding:4px 8px}
+        .totals .total-row{font-weight:bold;font-size:14px;background:#f3f4f6}
+        @media print{body{padding:0}button{display:none}}
+      </style></head><body>
+        <div class="header">
+          <div><div class="title">فاتورة مبيعات</div><div>#${num}</div></div>
+          <div style="text-align:left">${new Date().toLocaleString("ar-SA")}</div>
+        </div>
+        <div class="info">
+          <div><b>العميل:</b> ${selectedCustomer?.name || "نقدي"}</div>
+          <div><b>المندوب:</b> ${reps.find((r) => r.id === selectedRep)?.name || "-"}</div>
+          <div><b>المستودع:</b> ${warehouses.find((w) => w.id === selectedWarehouse)?.name || "-"}</div>
+          <div><b>التاريخ:</b> ${invoiceDate}</div>
+          <div><b>الاستحقاق:</b> ${dueDate || "-"}</div>
+          <div><b>الشروط:</b> ${paymentTerms === "cash" ? "نقدي" : paymentTerms === "credit" ? "آجل" : "شبكة"}</div>
+          <div><b>العملة:</b> ${currency} (${exchangeRate})</div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>خصم%</th><th>خصم</th><th>الإجمالي</th></tr></thead>
+          <tbody>
+            ${cart
+              .map(
+                (item, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${item.product.name}${item.note ? "<br><small>" + item.note + "</small>" : ""}</td>
+                <td>${item.unitName}</td>
+                <td>${item.qty}</td>
+                <td>${item.price.toFixed(2)}</td>
+                <td>${item.lineDiscountPct}%</td>
+                <td>${item.lineDiscountYER.toFixed(2)}</td>
+                <td>${(item.price * item.qty - item.lineDiscountYER).toFixed(2)}</td>
+              </tr>
+            `,
+              )
+              .join("")}
+          </tbody>
+        </table>
+        <table class="totals">
+          <tr><td>المجموع</td><td>${totals.subtotal.toFixed(2)}</td></tr>
+          <tr><td>الخصم</td><td>-${totals.discount.toFixed(2)}</td></tr>
+          <tr><td>الضريبة (15%)</td><td>${totals.tax.toFixed(2)}</td></tr>
+          <tr class="total-row"><td>الإجمالي</td><td>${totals.total.toFixed(2)}</td></tr>
+        </table>
+        ${notes ? `<div><b>ملاحظات:</b> ${notes}</div>` : ""}
+        <script>window.onload=()=>{window.print()}</script>
+      </body></html>
+    `);
+    win.document.close();
+  }
+
+  function resetForm() {
+    setCart([]);
+    setSelectedCustomer(null);
+    setSelectedRep("");
+    setInvoiceDate(new Date().toISOString().slice(0, 10));
+    setDueDate("");
+    setPaymentTerms("cash");
+    setCurrency("YER");
+    setExchangeRate(1);
+    setNotes("");
+    setReferenceNo("");
+    setInvoiceId(null);
+    setInvoiceNumber("");
+    setStatus("draft");
+  }
+
+  function duplicateInvoice() {
+    if (!invoiceId) {
+      toast.error("لا توجد فاتورة للنسخ");
+      return;
+    }
+    // Keep cart, customer, etc. but reset invoiceId/number to create new
+    setInvoiceId(null);
+    setInvoiceNumber("");
+    setStatus("draft");
+    toast.success("جاهز لحفظ نسخة جديدة");
+  }
+
+  return (
+    <AppShell title="فاتورة مبيعات مفصّلة">
+      <div className="space-y-6" dir="rtl">
+        <SalesDocumentHeader mode="invoice" status={<Badge variant="secondary" className="bg-warning-soft text-warning-foreground">{invoiceNumber ? `مسودة #${invoiceNumber}` : "مسودة جديدة"}</Badge>} actions={
+          <>
+            <div className="flex flex-wrap gap-4 text-sm text-muted-foreground"><span>التاريخ: <b className="text-foreground">{invoiceDate}</b></span><span>الأصناف: <b className="text-foreground">{cart.length}</b></span></div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={saveDraft} disabled={isSaving || !cart.length}><Save />{isSaving ? "جارٍ الحفظ…" : "حفظ مسودة"}</Button>
+              <Button variant="outline" size="icon" title="نسخ الفاتورة" aria-label="نسخ الفاتورة" onClick={duplicateInvoice} disabled={!invoiceId}><Copy /></Button>
+              <Button variant="outline" size="icon" title="طباعة الفاتورة" aria-label="طباعة الفاتورة" onClick={() => { if (invoiceId) printInvoice(invoiceId, invoiceNumber); }} disabled={!invoiceId}><Printer /></Button>
+            </div>
+          </>
+        } />
+        <main className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="min-w-0 space-y-6">
+            <section className="space-y-5 border-b pb-6" aria-label="بيانات الفاتورة">
+              <h2 className="flex items-center gap-2 text-lg font-bold"><FileText className="size-5 text-primary" />بيانات الفاتورة</h2>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-x-4 gap-y-5">
+                    <div>
+                      <Label htmlFor="invoice-field-1">العميل</Label>
+                      <div className="flex gap-2">
+                        <Select
+                          value={selectedCustomer?.id || ""}
+                          onValueChange={(v) =>
+                            setSelectedCustomer(customers.find((c) => c.id === v) || null)
+                          }
+                        >
+                          <SelectTrigger id="invoice-field-1" className="w-full">
+                            <SelectValue placeholder="عميل نقدي" />
+                          </SelectTrigger>
+                          <SelectContent side="bottom">
+                            <SelectItem value="">نقدي (بدون عميل)</SelectItem>
+                            {customers.map((c) => (
+                              <SelectItem key={c.id} value={c.id}>
+                                {c.name} — رصيد: {c.balance_yer?.toFixed(2) || "0"} ر.ي
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="invoice-field-2">المندوب</Label>
+                      <Select value={selectedRep} onValueChange={setSelectedRep}>
+                        <SelectTrigger id="invoice-field-2">
+                          <SelectValue placeholder="اختر" />
+                        </SelectTrigger>
+                        <SelectContent side="bottom">
+                          <SelectItem value="">—</SelectItem>
+                          {reps.map((r) => (
+                            <SelectItem key={r.id} value={r.id}>
+                              {r.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="invoice-field-3">المستودع</Label>
+                      <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
+                        <SelectTrigger id="invoice-field-3">
+                          <SelectValue placeholder="اختر" />
+                        </SelectTrigger>
+                        <SelectContent side="bottom">
+                          {warehouses.map((w) => (
+                            <SelectItem key={w.id} value={w.id}>
+                              {w.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="invoice-field-4">تاريخ الفاتورة</Label>
+                      <Input id="invoice-field-4"
+                        type="date"
+                        value={invoiceDate}
+                        onChange={(e) => setInvoiceDate(e.target.value)}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Label htmlFor="invoice-field-5">تاريخ الاستحقاق</Label>
+                      <Input id="invoice-field-5"
+                        type="date"
+                        value={dueDate}
+                        onChange={(e) => setDueDate(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="invoice-field-6">شروط الدفع</Label>
+                      <Select value={paymentTerms} onValueChange={setPaymentTerms}>
+                        <SelectTrigger id="invoice-field-6">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent side="bottom">
+                          <SelectItem value="cash">نقدي</SelectItem>
+                          <SelectItem value="credit">آجل</SelectItem>
+                          <SelectItem value="card">بطاقة</SelectItem>
+                          <SelectItem value="wallet">محفظة</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="invoice-field-7">العملة</Label>
+                      <Select value={currency} onValueChange={setCurrency}>
+                        <SelectTrigger id="invoice-field-7">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent side="bottom">
+                          <SelectItem value="YER">ريال يمني · YER</SelectItem>
+                          <SelectItem value="USD">دولار أمريكي · USD</SelectItem>
+                          <SelectItem value="SAR">ريال سعودي · SAR</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label htmlFor="invoice-field-8">سعر الصرف</Label>
+                      <Input id="invoice-field-8"
+                        type="number"
+                        step="0.0001"
+                        value={exchangeRate}
+                        onChange={(e) => setExchangeRate(Number(e.target.value) || 1)}
+                      />
+                    </div>
+                    <div className="sm:col-span-2">
+                      <Label htmlFor="invoice-field-9">رقم المرجع</Label>
+                      <Input id="invoice-field-9"
+                        value={referenceNo}
+                        onChange={(e) => setReferenceNo(e.target.value)}
+                        placeholder="PO رقم، عقد..."
+                      />
+                    </div>
+                    <div className="sm:col-span-2 2xl:col-span-4">
+                      <Label htmlFor="invoice-field-10">ملاحظات</Label>
+                      <textarea id="invoice-field-10"
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        rows={2}
+                        className="w-full border rounded p-2"
+                        placeholder="ملاحظات داخلية..."
+                      />
+                    </div>
+                  </div>
+
+            </section>
+            <section className="min-w-0 space-y-4" aria-label="بنود الفاتورة">
+              <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-lg font-bold"><Package className="size-5 text-primary" />أصناف الفاتورة <Badge variant="secondary">{cart.length}</Badge></h2><span className="text-sm text-muted-foreground">المبالغ بالريال اليمني</span></div>
+              <ProductSearch products={products.map(product => ({ ...product, attributes: { stock: qty(product.id, selectedWarehouse) } }))} onSelect={product => { const selected = products.find(item => item.id === product.id); if (selected) void addToCart(selected); }} minStock={1} placeholder="ابحث باسم الصنف أو الكود أو الباركود" maxResults={20} />
+                                <div className="overflow-x-auto">
+                    <Table className="w-full min-w-[840px]">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-10">#</TableHead>
+                          <TableHead className="min-w-48">الصنف</TableHead>
+                          <TableHead className="w-24">الوحدة</TableHead>
+                          <TableHead className="w-20">الكمية</TableHead>
+                          <TableHead className="w-24">السعر</TableHead>
+                          <TableHead className="w-20">الخصم%</TableHead>
+                          <TableHead className="w-24">الخصم</TableHead>
+                          <TableHead className="w-28">الصافي</TableHead>
+                          <TableHead className="w-12"></TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {cart.length === 0 ? (
+                          <TableRow>
+                            <TableCell
+                              colSpan={9}
+                              className="text-center py-8 text-muted-foreground"
+                            >
+                              لا توجد أصناف في الفاتورة
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          cart.map((item, idx) => (
+                            <TableRow key={item.id}>
+                              <TableCell className="font-medium">{idx + 1}</TableCell>
+                              <TableCell>
+                                <div className="font-bold">{item.product.name}</div>
+                                <div className="text-xs text-muted-foreground">{item.product.code}</div>
+                                {item.note && (
+                                  <div className="text-xs text-muted-foreground">{item.note}</div>
+                                )}
+                              </TableCell>
+                              <TableCell>{item.unitName}</TableCell>
+                              <TableCell>
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  step="1"
+                                  aria-label={`الكمية ${item.product.name}`} value={item.qty}
+                                  onChange={(e) => {
+                                    const n = Number(e.target.value) || 1;
+                                    updateLine(item.id, { qty: n });
+                                    recalcLine({ ...item, qty: n });
+                                  }}
+                                  className="w-full min-w-20 text-center font-bold tabular-nums"
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <Input
+                                  type="number"
+                                  step="0.01"
+                                  aria-label={`سعر الوحدة ${item.product.name}`} value={item.price}
+                                  onChange={(e) => {
+                                    const n = Number(e.target.value) || 0;
+                                    updateLine(item.id, { price: n });
+                                    recalcLine({ ...item, price: n });
+                                  }}
+                                  className="w-full min-w-20 text-center font-bold tabular-nums"
+                                />
+                              </TableCell>
+                              <TableCell>
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step="0.1"
+                                  aria-label={`نسبة الخصم ${item.product.name}`} value={item.lineDiscountPct}
+                                  onChange={(e) => {
+                                    const n = Number(e.target.value) || 0;
+                                    updateLine(item.id, { lineDiscountPct: n });
+                                    recalcLine({ ...item, lineDiscountPct: n });
+                                  }}
+                                  className="w-full min-w-20 text-center font-bold tabular-nums"
+                                />
+                              </TableCell>
+                              <TableCell className="font-medium">
+                                {item.lineDiscountYER.toFixed(2)}
+                              </TableCell>
+                              <TableCell className="font-bold text-primary">
+                                {(
+                                  item.price * item.qty -
+                                  item.lineDiscountYER
+                                ).toFixed(2)}
+                              </TableCell>
+                              <TableCell>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeLine(item.id)}
+                                  className="text-destructive" aria-label={`حذف ${item.product.name}`} title="حذف الصنف"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                      <TableFooter>
+                        <TableRow>
+                          <TableCell colSpan={4} className="font-bold text-right">
+                            إجمالي الأصناف قبل الضريبة
+                          </TableCell>
+                          <TableCell className="font-bold">{totals.subtotal.toFixed(2)}</TableCell>
+                          <TableCell></TableCell>
+                          <TableCell className="font-bold text-success">
+                            -{totals.discount.toFixed(2)}
+                          </TableCell>
+                          <TableCell className="font-bold text-xl text-primary">
+                            {totals.taxable.toFixed(2)}
+                          </TableCell>
+                          <TableCell></TableCell>
+                        </TableRow>
+                      </TableFooter>
+                    </Table>
+                  </div>
+
+            </section>
+          </div>
+          <aside className="min-w-0 space-y-5 border-t pt-5 xl:border-t-0 xl:border-s xl:ps-6 xl:pt-0">
+            <SalesTotals subtotal={totals.subtotal} discount={totals.discount} tax={totals.tax} total={totals.total} count={cart.length} />
+            <section className="space-y-3 border-b pb-5" aria-label="تفاصيل السداد">
+              <h2 className="flex items-center gap-2 font-bold"><Wallet className="size-5 text-success" />تفاصيل السداد</h2>
+              <div className="flex justify-between gap-3 text-sm"><span className="text-muted-foreground">طريقة الدفع</span><span className="font-bold">{paymentTerms === "cash" ? "نقدي" : paymentTerms === "credit" ? "آجل" : paymentTerms === "card" ? "بطاقة" : "محفظة"}</span></div>
+              <div className="flex justify-between gap-3 text-sm"><span className="text-muted-foreground">المدفوع</span><span dir="ltr" className="font-bold tabular-nums">{(paymentTerms === "cash" ? totals.total : 0).toFixed(2)}</span></div>
+              <div className="flex justify-between gap-3 rounded-md bg-secondary px-3 py-3 font-bold"><span>المتبقي</span><span dir="ltr" className="tabular-nums text-primary">{(paymentTerms === "cash" ? 0 : totals.total).toFixed(2)}</span></div>
+            </section>
+            <div className="space-y-3">
+              <Button className="w-full min-h-14 bg-success text-success-foreground hover:bg-success/90" onClick={postAndPrint} disabled={isPosting || !cart.length}><CheckCircle2 />{isPosting ? "جارٍ الترحيل…" : "ترحيل الفاتورة وطباعة"}</Button>
+              <Button variant="outline" className="w-full" onClick={saveDraft} disabled={isSaving || !cart.length}><Save />{isSaving ? "جارٍ الحفظ…" : "حفظ كمسودة"}</Button>
+              <Button variant="ghost" className="w-full text-destructive" disabled={!cart.length} onClick={() => { if (cart.length && confirm("مسح الكل؟")) { setCart([]); setSelectedCustomer(null); } }}><Trash2 />مسح الفاتورة</Button>
+            </div>
+          </aside>
+        </main>
+      </div>
+    </AppShell>
+  );
+}

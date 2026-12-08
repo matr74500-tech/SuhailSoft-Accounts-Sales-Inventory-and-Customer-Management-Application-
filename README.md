@@ -1,12 +1,12 @@
 # Smart Inventory ERP
 
-Imported website: https://github.com/matr74500-tech/smart-inventory-erp-3b01114b.git
+Imported website: https://github.com/matr74500-tech/smart-inventory-erp-2646930d.git
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b359530a-dade-49a9-ba76-5845813782cd).
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/82b4ec5a-e678-472b-bcf3-e26a7555ef75).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
 - **Stay in sync**: every change made in Lovable is committed straight to this repository.

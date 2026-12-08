@@ -1,0 +1,147 @@
+import { useState, useEffect } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+export const Route = createFileRoute("/accounting/fixed-assets")({
+  head: () => ({ meta: [{ title: "الأصول الثابتة | نظام المخزون الذكي" }, { name: "description", content: "الأصول الثابتة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:title", content: "الأصول الثابتة | نظام المخزون الذكي" }, { property: "og:description", content: "الأصول الثابتة وإدارة بياناتها في نظام المخزون الذكي." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }), component: FixedAssetsPage });
+
+function FixedAssetsPage() {
+  const [assets, setAssets] = useState<any[]>([]);
+  const [open, setOpen] = useState(false);
+  const [form, setForm] = useState({
+    code: "",
+    name: "",
+    account_id: "",
+    cost: 0,
+    useful_life_months: 60,
+    purchased_at: new Date().toISOString().slice(0, 10),
+  });
+  const [accounts, setAccounts] = useState<any[]>([]);
+
+  useEffect(() => {
+    supabase
+      .from("fixed_assets")
+      .select("*")
+      .order("code")
+      .then(({ data }) => setAssets(data ?? []));
+    supabase
+      .from("accounts")
+      .select("id,code,name_ar")
+      .eq("account_type", "asset")
+      .ilike("sub_type", "%fixed%")
+      .then(({ data }) => setAccounts(data ?? []));
+  }, []);
+
+  async function save() {
+    const { error } = await supabase.from("fixed_assets").insert(form);
+    if (!error) {
+      toast.success("Saved");
+      setOpen(false);
+    }
+  }
+
+  return (
+    <AppShell>
+      <div className="p-4 space-y-4">
+        <div className="flex justify-between">
+          <h1 className="text-xl font-bold">الأصول الثابتة</h1>
+          <Button onClick={() => setOpen(true)}>إضافة أصل</Button>
+        </div>
+        <div className="max-w-full overflow-x-auto rounded-lg border border-border"><table className="w-full border">
+          <thead>
+            <tr>
+              <th>الكود</th>
+              <th>الاسم</th>
+              <th>التكلفة</th>
+              <th>الإهلاك المتراكم</th>
+              <th>العمر (شهر)</th>
+              <th>تاريخ الشراء</th>
+            </tr>
+          </thead>
+          <tbody>
+            {assets.map((a) => (
+              <tr key={a.id}>
+                <td>{a.code}</td>
+                <td>{a.name}</td>
+                <td>{a.cost}</td>
+                <td>{a.accumulated_depreciation}</td>
+                <td>{a.useful_life_months}</td>
+                <td>{a.purchased_at}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div>
+      </div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>أصل ثابت جديد</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label>الكود</Label>
+            <Input value={form.code} onChange={(e) => setForm({ ...form, code: e.target.value })} />
+            <Label>الاسم</Label>
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Label>الحساب</Label>
+            <Select
+              value={form.account_id}
+              onValueChange={(v) => setForm({ ...form, account_id: v })}
+            >
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {accounts.map((a) => (
+                  <SelectItem key={a.id} value={a.id}>
+                    {a.code} {a.name_ar}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Label>التكلفة</Label>
+            <Input
+              type="number"
+              step="0.01"
+              value={form.cost}
+              onChange={(e) => setForm({ ...form, cost: +e.target.value })}
+            />
+            <Label>العمر المفيد (شهر)</Label>
+            <Input
+              type="number"
+              value={form.useful_life_months}
+              onChange={(e) => setForm({ ...form, useful_life_months: +e.target.value })}
+            />
+            <Label>تاريخ الشراء</Label>
+            <Input
+              type="date"
+              value={form.purchased_at}
+              onChange={(e) => setForm({ ...form, purchased_at: e.target.value })}
+            />
+          </div>
+          <DialogFooter>
+            <Button onClick={save}>حفظ</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </AppShell>
+  );
+}

@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796750925689,
+      "tag": "0000_import_profiles_roles_and_inventory_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796750976713,
+      "tag": "0001_import_stock_operations_catalog_and_purchases",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796751070483,
+      "tag": "0002_import_minimums_backups_permissions_and_shelves",
+      "breakpoints": true
+    }
+  ]
+}
