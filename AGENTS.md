@@ -47,3 +47,5 @@ use the editor.
 - Never keep two database functions with the same name and different argument lists; give the inner one a distinct name (`*_base`), because same-name overloads are ambiguous to both SQL callers and the API.
 - Draft-saving database operations must create the record when the screen sends a new id and edit it only when it exists; screens generate ids up front so offline replays do not duplicate.
 - Run the reorder assistant in a server function that reads stock and sales with the caller's session and requires the reorders page; this keeps prompts server-side and field/page permissions in force for what the model sees.
+- Accounting entries for posted sales, sales returns, vouchers, purchases and general expenses are written by database triggers through `auto_journal` (idempotent per source); screens never insert these journal rows themselves, so reports stay in step with operations.
+- Customer history imported from the old ledger app lives in `customer_legacy_entries` (read-only) and is merged into the customer statement as "legacy" rows; balances already include it.
