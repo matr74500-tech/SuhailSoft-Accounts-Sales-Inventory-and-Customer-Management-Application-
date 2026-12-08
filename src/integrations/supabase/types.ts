@@ -555,9 +555,47 @@ export type Database = {
           },
         ]
       }
+      home_shortcuts: {
+        Row: {
+          created_at: string
+          icon: string
+          id: string
+          is_visible: boolean
+          label: string
+          page_path: string
+          sort_order: number
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          icon?: string
+          id?: string
+          is_visible?: boolean
+          label?: string
+          page_path: string
+          sort_order?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          icon?: string
+          id?: string
+          is_visible?: boolean
+          label?: string
+          page_path?: string
+          sort_order?: number
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       offline_operation_receipts: {
         Row: {
           created_at: string
+          note: string | null
           operation_id: string
           operation_kind: string
           user_id: string
@@ -565,12 +603,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          note?: string | null
           operation_id: string
           operation_kind: string
           user_id: string
         }
         Update: {
           created_at?: string
+          note?: string | null
           operation_id?: string
           operation_kind?: string
           user_id?: string
@@ -1325,6 +1365,7 @@ export type Database = {
           id: string
           notes: string | null
           number: number
+          operation_id: string | null
           paid_amount: number
           payment_method: string
           posted_at: string | null
@@ -1347,6 +1388,7 @@ export type Database = {
           id?: string
           notes?: string | null
           number?: number
+          operation_id?: string | null
           paid_amount?: number
           payment_method?: string
           posted_at?: string | null
@@ -1368,6 +1410,7 @@ export type Database = {
           id?: string
           notes?: string | null
           number?: number
+          operation_id?: string | null
           paid_amount?: number
           payment_method?: string
           posted_at?: string | null
@@ -1629,6 +1672,77 @@ export type Database = {
           },
         ]
       }
+      scanner_settings: {
+        Row: {
+          auto_execute: boolean
+          beep_on_scan: boolean
+          created_at: string
+          id: string
+          page_path: string
+          scanner_action: string
+          target_page: string | null
+          updated_at: string
+          vibrate_on_scan: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          auto_execute?: boolean
+          beep_on_scan?: boolean
+          created_at?: string
+          id?: string
+          page_path: string
+          scanner_action?: string
+          target_page?: string | null
+          updated_at?: string
+          vibrate_on_scan?: boolean
+        }
+        Update: {
+          auto_execute?: boolean
+          beep_on_scan?: boolean
+          created_at?: string
+          id?: string
+          page_path?: string
+          scanner_action?: string
+          target_page?: string | null
+          updated_at?: string
+          vibrate_on_scan?: boolean
+        }
+        Relationships: []
+      }
+      share_settings: {
+        Row: {
+          auto_share: boolean
+          created_at: string
+          default_message: string | null
+          document_type: string
+          id: string
+          require_confirmation: boolean
+          share_methods: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          auto_share?: boolean
+          created_at?: string
+          default_message?: string | null
+          document_type?: string
+          id?: string
+          require_confirmation?: boolean
+          share_methods?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          auto_share?: boolean
+          created_at?: string
+          default_message?: string | null
+          document_type?: string
+          id?: string
+          require_confirmation?: boolean
+          share_methods?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       shelf_stock: {
         Row: {
           product_id: string
@@ -1746,6 +1860,7 @@ export type Database = {
           id: string
           kind: string
           note: string | null
+          operation_id: string | null
           product_id: string
           quantity: number
           user_id: string | null
@@ -1757,6 +1872,7 @@ export type Database = {
           id?: string
           kind: string
           note?: string | null
+          operation_id?: string | null
           product_id: string
           quantity: number
           user_id?: string | null
@@ -1767,6 +1883,7 @@ export type Database = {
           id?: string
           kind?: string
           note?: string | null
+          operation_id?: string | null
           product_id?: string
           quantity?: number
           user_id?: string | null
@@ -1962,6 +2079,107 @@ export type Database = {
         }
         Relationships: []
       }
+      system_timezone: {
+        Row: {
+          auto_detect: boolean
+          created_at: string
+          date_format: string
+          id: number
+          time_format: string
+          timezone: string
+          updated_at: string
+          use_24h_format: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          auto_detect?: boolean
+          created_at?: string
+          date_format?: string
+          id?: number
+          time_format?: string
+          timezone?: string
+          updated_at?: string
+          use_24h_format?: boolean
+        }
+        Update: {
+          auto_detect?: boolean
+          created_at?: string
+          date_format?: string
+          id?: number
+          time_format?: string
+          timezone?: string
+          updated_at?: string
+          use_24h_format?: boolean
+        }
+        Relationships: []
+      }
+      ui_theme_settings: {
+        Row: {
+          accent_color: string
+          compact_mode: boolean
+          created_at: string
+          font_family: string
+          font_size: string
+          id: string
+          language: string
+          notification_enabled: boolean
+          notification_importance: string
+          notification_sound: boolean
+          notification_vibrate: boolean
+          primary_color: string
+          rtl_layout: boolean
+          secondary_color: string
+          show_animations: boolean
+          show_avatars: boolean
+          theme_mode: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accent_color?: string
+          compact_mode?: boolean
+          created_at?: string
+          font_family?: string
+          font_size?: string
+          id?: string
+          language?: string
+          notification_enabled?: boolean
+          notification_importance?: string
+          notification_sound?: boolean
+          notification_vibrate?: boolean
+          primary_color?: string
+          rtl_layout?: boolean
+          secondary_color?: string
+          show_animations?: boolean
+          show_avatars?: boolean
+          theme_mode?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          accent_color?: string
+          compact_mode?: boolean
+          created_at?: string
+          font_family?: string
+          font_size?: string
+          id?: string
+          language?: string
+          notification_enabled?: boolean
+          notification_importance?: string
+          notification_sound?: boolean
+          notification_vibrate?: boolean
+          primary_color?: string
+          rtl_layout?: boolean
+          secondary_color?: string
+          show_animations?: boolean
+          show_avatars?: boolean
+          theme_mode?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       units: {
         Row: {
           created_at: string
@@ -2100,6 +2318,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_home_shortcut: {
+        Args: {
+          _icon: string
+          _is_visible: boolean
+          _label: string
+          _page_path: string
+          _sort_order: number
+        }
+        Returns: string
+      }
       admin_purge: {
         Args: { _scope: string; _warehouse?: string }
         Returns: undefined
@@ -2229,6 +2457,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      remove_home_shortcut: { Args: { _id: string }; Returns: undefined }
       save_barcode_label_settings: {
         Args: {
           _custom_price: number
@@ -2457,6 +2686,27 @@ export type Database = {
         }
         Returns: string
       }
+      save_scanner_settings: {
+        Args: {
+          _auto_execute: boolean
+          _beep_on_scan: boolean
+          _page_path: string
+          _scanner_action: string
+          _target_page: string
+          _vibrate_on_scan: boolean
+        }
+        Returns: undefined
+      }
+      save_share_settings: {
+        Args: {
+          _auto_share: boolean
+          _default_message: string
+          _document_type: string
+          _require_confirmation: boolean
+          _share_methods: Json
+        }
+        Returns: undefined
+      }
       save_supplier: {
         Args: {
           _address: string
@@ -2477,6 +2727,36 @@ export type Database = {
           _phone: string
         }
         Returns: string
+      }
+      save_system_timezone: {
+        Args: {
+          _auto_detect: boolean
+          _date_format: string
+          _time_format: string
+          _timezone: string
+          _use_24h_format: boolean
+        }
+        Returns: undefined
+      }
+      save_ui_theme_settings: {
+        Args: {
+          _accent_color: string
+          _compact_mode: boolean
+          _font_family: string
+          _font_size: string
+          _language: string
+          _notification_enabled: boolean
+          _notification_importance: string
+          _notification_sound: boolean
+          _notification_vibrate: boolean
+          _primary_color: string
+          _rtl_layout: boolean
+          _secondary_color: string
+          _show_animations: boolean
+          _show_avatars: boolean
+          _theme_mode: string
+        }
+        Returns: undefined
       }
       save_voucher_draft: {
         Args: {
@@ -2506,9 +2786,39 @@ export type Database = {
         }
         Returns: undefined
       }
-      set_stock: {
+      set_stock:
+        | {
+            Args: {
+              _kind?: string
+              _product: string
+              _qty: number
+              _warehouse: string
+            }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _kind?: string
+              _operation_id?: string
+              _product: string
+              _qty: number
+              _warehouse: string
+            }
+            Returns: undefined
+          }
+      set_stock_batch_offline: {
+        Args: {
+          _items: Json
+          _kind: string
+          _operation_id: string
+          _warehouse: string
+        }
+        Returns: undefined
+      }
+      set_stock_offline: {
         Args: {
           _kind?: string
+          _operation_id: string
           _product: string
           _qty: number
           _warehouse: string
@@ -2531,8 +2841,30 @@ export type Database = {
         }
         Returns: undefined
       }
+      transfer_shelf_stock_offline: {
+        Args: {
+          _from_shelf?: string
+          _from_wh: string
+          _operation_id: string
+          _product: string
+          _qty: number
+          _to_shelf?: string
+          _to_wh: string
+        }
+        Returns: undefined
+      }
       transfer_stock: {
         Args: { _from: string; _product: string; _qty: number; _to: string }
+        Returns: undefined
+      }
+      update_home_shortcut: {
+        Args: {
+          _icon: string
+          _id: string
+          _is_visible: boolean
+          _label: string
+          _sort_order: number
+        }
         Returns: undefined
       }
       update_payment_plan_status: {
