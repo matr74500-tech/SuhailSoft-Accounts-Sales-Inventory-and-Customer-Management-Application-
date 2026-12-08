@@ -79,7 +79,7 @@ type SupplierReturnRow = Database["public"]["Tables"]["supplier_returns"]["Row"]
 type SupplierReturnItemRow = Database["public"]["Tables"]["supplier_return_items"]["Row"];
 type VoucherRow = Database["public"]["Tables"]["vouchers"]["Row"];
 
-type KindFilter = "all" | "invoice" | "return" | "voucher";
+type KindFilter = "all" | "invoice" | "return" | "voucher" | "legacy";
 type OrderDir = "asc" | "desc";
 
 type CustomerAccount = {
@@ -106,7 +106,7 @@ type SupplierAccount = {
 type MovementRow = {
   id: string;
   at: string;
-  type: "invoice" | "return" | "voucher";
+  type: "invoice" | "return" | "voucher" | "legacy";
   docNo: string;
   description: string;
   debit: number;
@@ -162,6 +162,9 @@ function AccountStatementsPage() {
   const [custInvoices, setCustInvoices] = useState<SalesInvoiceRow[]>([]);
   const [custReturns, setCustReturns] = useState<SalesReturnRow[]>([]);
   const [custVouchers, setCustVouchers] = useState<VoucherRow[]>([]);
+  const [custLegacy, setCustLegacy] = useState<
+    Database["public"]["Tables"]["customer_legacy_entries"]["Row"][]
+  >([]);
 
   const [supInvoices, setSupInvoices] = useState<PurchaseInvoiceRow[]>([]);
   const [supReturns, setSupReturns] = useState<SupplierReturnRow[]>([]);
@@ -242,7 +245,7 @@ function AccountStatementsPage() {
 
   const loadCustomerStatement = useCallback(async (customerId: string) => {
     try {
-      const [invRes, retRes, vouRes] = await Promise.all([
+      const [invRes, retRes, vouRes, legRes] = await Promise.all([
         supabase
           .from("sales_invoices")
           .select("*")
@@ -258,7 +261,14 @@ function AccountStatementsPage() {
           .select("*")
           .eq("customer_id", customerId)
           .order("created_at", { ascending: false }),
+        supabase
+          .from("customer_legacy_entries")
+          .select("*")
+          .eq("customer_id", customerId)
+          .order("entry_date", { ascending: false }),
       ]);
+      if (legRes.error) throw legRes.error;
+      setCustLegacy(legRes.data ?? []);
       if (invRes.error) throw invRes.error;
       if (retRes.error) throw retRes.error;
       if (vouRes.error) throw vouRes.error;
@@ -434,6 +444,19 @@ function AccountStatementsPage() {
         status: v.status,
       });
     }
+    for (const l of custLegacy) {
+      rows.push({
+        id: `lg-${l.id}`,
+        at: l.entry_date,
+        type: "legacy",
+        docNo: l.legacy_id != null ? `OLD-${l.legacy_id}` : l.id.slice(0, 8),
+        description: l.description || "حركة سابقة",
+        debit: Number(l.debit_yer ?? 0),
+        credit: Number(l.credit_yer ?? 0),
+        currency: "YER",
+        status: "posted",
+      });
+    }
     let filtered = rows;
     if (typeFilter !== "all") filtered = filtered.filter((r) => r.type === typeFilter);
     if (currencyFilter !== "ALL") filtered = filtered.filter((r) => r.currency === currencyFilter);
@@ -449,6 +472,7 @@ function AccountStatementsPage() {
     custInvoices,
     custReturns,
     custVouchers,
+    custLegacy,
     typeFilter,
     currencyFilter,
     dateFrom,
@@ -1202,6 +1226,7 @@ function AccountStatementsPage() {
                           <SelectItem value="invoice">فواتير</SelectItem>
                           <SelectItem value="return">مرتجعات</SelectItem>
                           <SelectItem value="voucher">سندات</SelectItem>
+                          <SelectItem value="legacy">حركات سابقة</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
