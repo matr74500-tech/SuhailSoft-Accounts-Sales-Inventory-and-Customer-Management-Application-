@@ -74,7 +74,7 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-const NAV: {
+export const NAV: {
   to: string;
   label: string;
   icon: typeof Boxes;
@@ -455,7 +455,7 @@ const NAV: {
     group: "إدارة النظام",
   },
 ];
-const ADMIN_ONLY = ["/users", "/backup", "/cleanup"];
+export const ADMIN_ONLY = ["/users", "/backup", "/cleanup"];
 
 export function AppShellFn(props: AppShellProps) {
   const { title, requiredRoles, children } = props;

@@ -1956,7 +1956,7 @@ function SalesPage() {
                   {cart.length === 0 && (
                     <tr>
                       <td
-                        colSpan={showTierColumn ? 11 : 10}
+                        colSpan={showTierColumn ? 12 : 11}
                         className="p-12 text-center text-muted-foreground"
                       >
                         لم يتم إضافة أصناف الفاتورة بعد
