@@ -218,6 +218,13 @@
       "when": 1796757842985,
       "tag": "0030_auto_journal_and_legacy_customer_entries",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796758251695,
+      "tag": "0031_journal_unit_cost_fiscal_auto_supplier_returns",
+      "breakpoints": true
     }
   ]
 }

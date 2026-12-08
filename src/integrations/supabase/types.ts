@@ -4486,6 +4486,7 @@ export type Database = {
         Args: { _key: string; _kind: string; _user_id: string }
         Returns: boolean
       }
+      ensure_fiscal_period: { Args: { _date: string }; Returns: undefined }
       generate_purchase_orders: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -4508,6 +4509,10 @@ export type Database = {
         Returns: boolean
       }
       is_offline_rpc_allowed: { Args: { _rpc_name: string }; Returns: boolean }
+      journal_unit_cost: {
+        Args: { _product: string; _unit: string }
+        Returns: number
+      }
       lock_stock_for_update: {
         Args: { _product: string; _warehouse: string }
         Returns: undefined
