@@ -127,6 +127,13 @@
       "when": 1796752671993,
       "tag": "0017_drop_superseded_function_overloads",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796752719838,
+      "tag": "0018_restore_base_sale_draft_and_print_settings",
+      "breakpoints": true
     }
   ]
 }
