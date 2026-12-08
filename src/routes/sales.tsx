@@ -19,6 +19,7 @@ import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { useInventory, type Product } from "@/hooks/use-inventory";
 import { useAuth } from "@/lib/auth";
 import { useUiTheme } from "@/hooks/use-ui-theme";
+import { unitsForProduct, unitFactor } from "@/lib/product-units";
 import { findByCode, PRICE_TIERS, type PriceKey, getPriceByKey } from "@/lib/inventory-utils";
 import { isContactPickerSupported, pickPhoneContact } from "@/lib/contacts";
 import { supabase } from "@/integrations/supabase/client";
@@ -459,7 +460,7 @@ function SalesPage() {
     (p: Product, delta = 1, tier: PriceKey = defaultTier, whId?: string) => {
       const itemPrice = Number(getPriceByKey(p, tier) ?? p.price ?? 0);
       const lineWh = whId ?? warehouse ?? p.warehouse_id ?? warehouses[0]?.id ?? "";
-      const baseUnit = p.unit ?? p.major_unit ?? "حبة";
+      const baseUnit = "حبة";
       setCart((items) => {
         const idx = items.findIndex(
           (i) => i.product.id === p.id && i.tier === tier && i.warehouseId === lineWh,
@@ -1739,6 +1740,7 @@ function SalesPage() {
                 <thead className="bg-muted text-muted-foreground">
                   <tr>
                     <th className="p-2 text-right min-w-[140px]">الصنف</th>
+                    <th className="p-2 text-right">الوحدة</th>
                     <th className="p-2 text-right">المستودع</th>
                     {showTierColumn && <th className="p-2 text-right">الشريحة</th>}
                     <th className="p-2 text-right">السعر</th>
@@ -1760,6 +1762,29 @@ function SalesPage() {
                     return (
                       <tr key={idx} className="hover:bg-muted/50">
                         <td className="p-2 font-medium align-top">{item.product.name}</td>
+                        <td className="p-2 align-top">
+                          <Select
+                            value={item.unitName}
+                            onValueChange={(v) => {
+                              const base = Number(getPriceByKey(item.product, item.tier) ?? item.product.price ?? 0);
+                              updateCartItem(idx, { unitName: v, price: base * unitFactor(item.product, v) });
+                            }}
+                          >
+                            <SelectTrigger className="h-9 min-w-[100px]">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {unitsForProduct(item.product).map((u) => (
+                                <SelectItem key={u.name} value={u.name}>
+                                  {u.name} ({u.factor})
+                                </SelectItem>
+                              ))}
+                              {!unitsForProduct(item.product).some((u) => u.name === item.unitName) && (
+                                <SelectItem value={item.unitName}>{item.unitName}</SelectItem>
+                              )}
+                            </SelectContent>
+                          </Select>
+                        </td>
                         <td className="p-2 align-top">
                           <Select
                             value={item.warehouseId || warehouse || ""}
@@ -1784,7 +1809,7 @@ function SalesPage() {
                               onValueChange={(v) => {
                                 const tier = v as PriceKey;
                                 const newPrice = Number(getPriceByKey(item.product, tier) ?? item.product.price);
-                                updateCartItem(idx, { tier, price: newPrice });
+                                updateCartItem(idx, { tier, price: newPrice * unitFactor(item.product, item.unitName) });
                               }}
                             >
                               <SelectTrigger className="h-9 min-w-[120px]">
