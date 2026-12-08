@@ -57,6 +57,13 @@
       "when": 1796751727780,
       "tag": "0007_import_cash_shifts_and_returns",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796751830721,
+      "tag": "0008_import_auto_orders_activity_expenses_and_reps",
+      "breakpoints": true
     }
   ]
 }

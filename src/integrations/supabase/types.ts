@@ -436,6 +436,67 @@ export type Database = {
           },
         ]
       }
+      general_expenses: {
+        Row: {
+          amount: number
+          cash_transaction_id: string | null
+          category: string
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          description: string | null
+          expense_date: string
+          expense_type: string
+          id: string
+          number: number
+          rate_to_yer: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          cash_transaction_id?: string | null
+          category: string
+          created_at?: string
+          created_by?: string | null
+          currency_code: string
+          description?: string | null
+          expense_date?: string
+          expense_type?: string
+          id?: string
+          number?: number
+          rate_to_yer: number
+        }
+        Update: {
+          amount?: number
+          cash_transaction_id?: string | null
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          description?: string | null
+          expense_date?: string
+          expense_type?: string
+          id?: string
+          number?: number
+          rate_to_yer?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "general_expenses_cash_transaction_id_fkey"
+            columns: ["cash_transaction_id"]
+            isOneToOne: false
+            referencedRelation: "cash_transactions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "general_expenses_currency_code_fkey"
+            columns: ["currency_code"]
+            isOneToOne: false
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       offline_operation_receipts: {
         Row: {
           created_at: string
@@ -901,6 +962,64 @@ export type Database = {
           },
         ]
       }
+      rep_commissions: {
+        Row: {
+          commission_amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          notes: string | null
+          paid: boolean
+          paid_at: string | null
+          paid_by: string | null
+          period_month: string
+          rep_id: string
+          sale_invoice_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          commission_amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          paid?: boolean
+          paid_at?: string | null
+          paid_by?: string | null
+          period_month?: string
+          rep_id: string
+          sale_invoice_id?: string | null
+        }
+        Update: {
+          commission_amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          notes?: string | null
+          paid?: boolean
+          paid_at?: string | null
+          paid_by?: string | null
+          period_month?: string
+          rep_id?: string
+          sale_invoice_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rep_commissions_rep_id_fkey"
+            columns: ["rep_id"]
+            isOneToOne: false
+            referencedRelation: "sales_representatives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rep_commissions_sale_invoice_id_fkey"
+            columns: ["sale_invoice_id"]
+            isOneToOne: false
+            referencedRelation: "sales_invoices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_invoices: {
         Row: {
           affects_drawer: boolean
@@ -1035,6 +1154,43 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      sales_representatives: {
+        Row: {
+          active: boolean
+          code: number
+          commission_rate: number
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          phone: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code?: number
+          commission_rate?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: number
+          commission_rate?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       sales_return_items: {
         Row: {
@@ -1452,6 +1608,7 @@ export type Database = {
           name: string
           notes: string | null
           phone: string
+          po_method: string
           updated_at: string
         }
         ComputedFields: never
@@ -1463,6 +1620,7 @@ export type Database = {
           name: string
           notes?: string | null
           phone?: string
+          po_method?: string
           updated_at?: string
         }
         Update: {
@@ -1473,7 +1631,42 @@ export type Database = {
           name?: string
           notes?: string | null
           phone?: string
+          po_method?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      system_activity_log: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          user_id: string | null
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          user_id?: string | null
+          username?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          user_id?: string | null
+          username?: string | null
         }
         Relationships: []
       }
@@ -1621,6 +1814,10 @@ export type Database = {
       }
       archive_customer: { Args: { _id: string }; Returns: undefined }
       archive_supplier: { Args: { _id: string }; Returns: undefined }
+      calculate_rep_commission: {
+        Args: { _rep_id: string; _sale_invoice_id: string }
+        Returns: string
+      }
       can_manage_stock: { Args: { _user_id: string }; Returns: boolean }
       close_cash_shift: {
         Args: { _counts: Json; _id: string; _notes?: string }
@@ -1635,6 +1832,10 @@ export type Database = {
         Args: { _key: string; _kind: string; _user_id: string }
         Returns: boolean
       }
+      generate_purchase_orders: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1642,7 +1843,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      log_system_activity: {
+        Args: {
+          _action: string
+          _details?: Json
+          _entity_id?: string
+          _entity_type?: string
+        }
+        Returns: undefined
+      }
       open_cash_shift: { Args: { _opening?: Json }; Returns: string }
+      pay_rep_commission: {
+        Args: { _commission_id: string; _payment_method: string }
+        Returns: undefined
+      }
       post_purchase: {
         Args: { _items: Json; _supplier: string; _warehouse: string }
         Returns: string
@@ -1672,10 +1886,53 @@ export type Database = {
         }
         Returns: string
       }
+      post_return_offline: {
+        Args: {
+          _currency_code: string
+          _customer_id: string
+          _customer_name: string
+          _invoice_id: string
+          _items: Json
+          _notes: string
+          _operation_id: string
+          _payment_method: string
+          _rate_to_yer: number
+          _refund_kind: string
+          _warehouse: string
+        }
+        Returns: string
+      }
       post_sale: { Args: { _id: string }; Returns: undefined }
       post_voucher: { Args: { _id: string }; Returns: undefined }
       receive_purchase_order: { Args: { _id: string }; Returns: string }
       receive_reorder: { Args: { _id: string }; Returns: undefined }
+      record_general_expense: {
+        Args: {
+          _amount: number
+          _category: string
+          _currency_code: string
+          _description: string
+          _expense_date: string
+          _expense_type: string
+          _payment_method: string
+          _rate_to_yer: number
+        }
+        Returns: string
+      }
+      record_general_expense_offline: {
+        Args: {
+          _amount: number
+          _category: string
+          _currency_code: string
+          _description: string
+          _expense_date: string
+          _expense_type: string
+          _operation_id: string
+          _payment_method: string
+          _rate_to_yer: number
+        }
+        Returns: string
+      }
       refresh_payment_plan_statuses: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -1833,6 +2090,16 @@ export type Database = {
         }
         Returns: string
       }
+      save_sales_representative: {
+        Args: {
+          _active: boolean
+          _commission_rate: number
+          _id: string
+          _name: string
+          _phone: string
+        }
+        Returns: string
+      }
       save_supplier: {
         Args: {
           _address: string
@@ -1881,6 +2148,10 @@ export type Database = {
           _qty: number
           _warehouse: string
         }
+        Returns: undefined
+      }
+      set_supplier_order_method: {
+        Args: { _id: string; _method: string }
         Returns: undefined
       }
       submit_purchase_order: { Args: { _id: string }; Returns: undefined }
