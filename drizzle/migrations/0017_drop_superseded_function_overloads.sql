@@ -1,0 +1,10 @@
+DROP FUNCTION IF EXISTS public.set_stock(uuid, uuid, numeric, text);
+DROP FUNCTION IF EXISTS public.save_customer(uuid, text, text, text, text, text, numeric, boolean);
+DROP FUNCTION IF EXISTS public.save_supplier(uuid, text, text, text, text);
+DROP FUNCTION IF EXISTS public.save_supplier_offline(uuid, uuid, text, text, text, text);
+DROP FUNCTION IF EXISTS public.save_sales_defaults(text, text, text, text, numeric, numeric, boolean, text);
+DROP FUNCTION IF EXISTS public.save_sale_draft(uuid, uuid, text, uuid, text, numeric, text, boolean, numeric, numeric, numeric, text, jsonb);
+DROP FUNCTION IF EXISTS public.save_sale_draft_offline(uuid, uuid, text, uuid, text, numeric, text, boolean, numeric, numeric, numeric, text, jsonb);
+DROP FUNCTION IF EXISTS public.save_print_settings(text, text, text, numeric, numeric, numeric, numeric, text, numeric, text, text, text, boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean, boolean, text, text, numeric);
+DROP FUNCTION IF EXISTS public.save_ui_theme_settings(text, text, text, text, text, text, text, boolean, boolean, boolean, boolean, boolean, text, boolean, boolean);
+NOTIFY pgrst, 'reload schema';
