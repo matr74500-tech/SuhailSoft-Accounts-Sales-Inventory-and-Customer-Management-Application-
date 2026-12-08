@@ -655,6 +655,48 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_legacy_entries: {
+        Row: {
+          created_at: string
+          credit_yer: number
+          customer_id: string
+          debit_yer: number
+          description: string
+          entry_date: string
+          id: string
+          legacy_id: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credit_yer?: number
+          customer_id: string
+          debit_yer?: number
+          description?: string
+          entry_date: string
+          id?: string
+          legacy_id?: number | null
+        }
+        Update: {
+          created_at?: string
+          credit_yer?: number
+          customer_id?: string
+          debit_yer?: number
+          description?: string
+          entry_date?: string
+          id?: string
+          legacy_id?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_legacy_entries_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_payment_plans: {
         Row: {
           created_at: string
@@ -4376,6 +4418,18 @@ export type Database = {
       }
       archive_customer: { Args: { _id: string }; Returns: undefined }
       archive_supplier: { Args: { _id: string }; Returns: undefined }
+      auto_journal: {
+        Args: {
+          _date: string
+          _desc: string
+          _lines: Json
+          _num: string
+          _sid: string
+          _source: string
+          _type: string
+        }
+        Returns: undefined
+      }
       backup_allowed_tables: {
         Args: Record<PropertyKey, never>
         Returns: {
