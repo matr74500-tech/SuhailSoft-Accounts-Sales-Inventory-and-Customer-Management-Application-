@@ -14,6 +14,101 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounts: {
+        Row: {
+          account_type: string
+          allowed_party_type: string | null
+          code: string
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          id: string
+          is_active: boolean
+          is_group: boolean
+          is_system: boolean
+          level: number
+          name_ar: string
+          name_en: string
+          normal_balance: string
+          notes: string | null
+          parent_id: string | null
+          requires_cost_center: boolean
+          requires_party: boolean
+          sort_order: number
+          sub_type: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_type: string
+          allowed_party_type?: string | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          id?: string
+          is_active?: boolean
+          is_group?: boolean
+          is_system?: boolean
+          level?: number
+          name_ar: string
+          name_en: string
+          normal_balance: string
+          notes?: string | null
+          parent_id?: string | null
+          requires_cost_center?: boolean
+          requires_party?: boolean
+          sort_order?: number
+          sub_type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          account_type?: string
+          allowed_party_type?: string | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          id?: string
+          is_active?: boolean
+          is_group?: boolean
+          is_system?: boolean
+          level?: number
+          name_ar?: string
+          name_en?: string
+          normal_balance?: string
+          notes?: string | null
+          parent_id?: string | null
+          requires_cost_center?: boolean
+          requires_party?: boolean
+          sort_order?: number
+          sub_type?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "trial_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounts_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "v_trial_balance"
+            referencedColumns: ["account_id"]
+          },
+        ]
+      }
       app_settings: {
         Row: {
           active_marketing_slogan_index: number
@@ -66,6 +161,49 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          id: string
+          ip_address: unknown
+          new_data: Json | null
+          old_data: Json | null
+          reason: string | null
+          record_id: string | null
+          table_name: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          new_data?: Json | null
+          old_data?: Json | null
+          reason?: string | null
+          record_id?: string | null
+          table_name: string
+          user_agent?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: unknown
+          new_data?: Json | null
+          old_data?: Json | null
+          reason?: string | null
+          record_id?: string | null
+          table_name?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       backup_allowed_tables: {
         Row: {
           allowed: boolean
@@ -112,6 +250,62 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      bank_reconciliations: {
+        Row: {
+          account_id: string
+          book_balance: number
+          created_at: string
+          difference: number | null
+          id: string
+          statement_balance: number
+          statement_date: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          book_balance: number
+          created_at?: string
+          difference?: never
+          id?: string
+          statement_balance: number
+          statement_date: string
+          status?: string
+        }
+        Update: {
+          account_id?: string
+          book_balance?: number
+          created_at?: string
+          difference?: never
+          id?: string
+          statement_balance?: number
+          statement_date?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_reconciliations_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_reconciliations_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trial_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_reconciliations_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "v_trial_balance"
+            referencedColumns: ["account_id"]
+          },
+        ]
       }
       barcode_label_settings: {
         Row: {
@@ -623,6 +817,118 @@ export type Database = {
           },
         ]
       }
+      fiscal_periods: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          end_date: string
+          fiscal_year_id: string
+          id: string
+          name: string
+          notes: string | null
+          period_number: number
+          reopen_reason: string | null
+          reopened_at: string | null
+          reopened_by: string | null
+          start_date: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          end_date: string
+          fiscal_year_id: string
+          id?: string
+          name: string
+          notes?: string | null
+          period_number: number
+          reopen_reason?: string | null
+          reopened_at?: string | null
+          reopened_by?: string | null
+          start_date: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          end_date?: string
+          fiscal_year_id?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          period_number?: number
+          reopen_reason?: string | null
+          reopened_at?: string | null
+          reopened_by?: string | null
+          start_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fiscal_periods_fiscal_year_id_fkey"
+            columns: ["fiscal_year_id"]
+            isOneToOne: false
+            referencedRelation: "fiscal_years"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fiscal_years: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          closing_entry_id: string | null
+          code: string
+          created_at: string
+          end_date: string
+          id: string
+          is_current: boolean
+          name: string
+          notes: string | null
+          start_date: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          closing_entry_id?: string | null
+          code: string
+          created_at?: string
+          end_date: string
+          id?: string
+          is_current?: boolean
+          name: string
+          notes?: string | null
+          start_date: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          closing_entry_id?: string | null
+          code?: string
+          created_at?: string
+          end_date?: string
+          id?: string
+          is_current?: boolean
+          name?: string
+          notes?: string | null
+          start_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       general_expenses: {
         Row: {
           amount: number
@@ -684,6 +990,60 @@ export type Database = {
           },
         ]
       }
+      general_ledger: {
+        Row: {
+          account_code: string
+          created_at: string
+          created_by: string | null
+          credit: number
+          currency_code: string
+          debit: number
+          description: string
+          exchange_rate: number
+          id: string
+          source_date: string
+          source_key: string
+          source_table: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_code: string
+          created_at?: string
+          created_by?: string | null
+          credit?: number
+          currency_code?: string
+          debit?: number
+          description: string
+          exchange_rate?: number
+          id?: string
+          source_date?: string
+          source_key: string
+          source_table: string
+        }
+        Update: {
+          account_code?: string
+          created_at?: string
+          created_by?: string | null
+          credit?: number
+          currency_code?: string
+          debit?: number
+          description?: string
+          exchange_rate?: number
+          id?: string
+          source_date?: string
+          source_key?: string
+          source_table?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "general_ledger_currency_code_fkey"
+            columns: ["currency_code"]
+            isOneToOne: false
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       home_shortcuts: {
         Row: {
           created_at: string
@@ -720,6 +1080,252 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      journal_entries: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          currency_code: string
+          description: string
+          entry_date: string
+          entry_number: string | null
+          entry_type: string
+          exchange_rate: number
+          fiscal_period_id: string
+          fiscal_year_id: string
+          id: string
+          idempotency_key: string | null
+          posted_at: string | null
+          posted_by: string | null
+          reference_no: string | null
+          requires_second_approval: boolean
+          reversal_of_id: string | null
+          reversal_reason: string | null
+          reversed_by_id: string | null
+          source_id: string | null
+          source_number: string | null
+          source_type: string | null
+          status: string
+          total_credit_base: number
+          total_credit_foreign: number
+          total_debit_base: number
+          total_debit_foreign: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency_code: string
+          description: string
+          entry_date: string
+          entry_number?: string | null
+          entry_type: string
+          exchange_rate?: number
+          fiscal_period_id: string
+          fiscal_year_id: string
+          id?: string
+          idempotency_key?: string | null
+          posted_at?: string | null
+          posted_by?: string | null
+          reference_no?: string | null
+          requires_second_approval?: boolean
+          reversal_of_id?: string | null
+          reversal_reason?: string | null
+          reversed_by_id?: string | null
+          source_id?: string | null
+          source_number?: string | null
+          source_type?: string | null
+          status?: string
+          total_credit_base?: number
+          total_credit_foreign?: number
+          total_debit_base?: number
+          total_debit_foreign?: number
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          currency_code?: string
+          description?: string
+          entry_date?: string
+          entry_number?: string | null
+          entry_type?: string
+          exchange_rate?: number
+          fiscal_period_id?: string
+          fiscal_year_id?: string
+          id?: string
+          idempotency_key?: string | null
+          posted_at?: string | null
+          posted_by?: string | null
+          reference_no?: string | null
+          requires_second_approval?: boolean
+          reversal_of_id?: string | null
+          reversal_reason?: string | null
+          reversed_by_id?: string | null
+          source_id?: string | null
+          source_number?: string | null
+          source_type?: string | null
+          status?: string
+          total_credit_base?: number
+          total_credit_foreign?: number
+          total_debit_base?: number
+          total_debit_foreign?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_entries_fiscal_period_id_fkey"
+            columns: ["fiscal_period_id"]
+            isOneToOne: false
+            referencedRelation: "fiscal_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entries_fiscal_year_id_fkey"
+            columns: ["fiscal_year_id"]
+            isOneToOne: false
+            referencedRelation: "fiscal_years"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entries_reversal_of_id_fkey"
+            columns: ["reversal_of_id"]
+            isOneToOne: true
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_entries_reversed_by_id_fkey"
+            columns: ["reversed_by_id"]
+            isOneToOne: true
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_entry_sequences: {
+        Row: {
+          fiscal_year_id: string
+          last_number: number
+          prefix: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          fiscal_year_id: string
+          last_number?: number
+          prefix?: string
+          updated_at?: string
+        }
+        Update: {
+          fiscal_year_id?: string
+          last_number?: number
+          prefix?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_entry_sequences_fiscal_year_id_fkey"
+            columns: ["fiscal_year_id"]
+            isOneToOne: true
+            referencedRelation: "fiscal_years"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      journal_lines: {
+        Row: {
+          account_id: string
+          branch_id: string | null
+          cost_center_id: string | null
+          created_at: string
+          credit_base: number
+          credit_foreign: number
+          currency_code: string | null
+          debit_base: number
+          debit_foreign: number
+          description: string | null
+          exchange_rate: number | null
+          id: string
+          journal_entry_id: string
+          line_no: number
+          party_id: string | null
+          party_type: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          branch_id?: string | null
+          cost_center_id?: string | null
+          created_at?: string
+          credit_base?: number
+          credit_foreign?: number
+          currency_code?: string | null
+          debit_base?: number
+          debit_foreign?: number
+          description?: string | null
+          exchange_rate?: number | null
+          id?: string
+          journal_entry_id: string
+          line_no: number
+          party_id?: string | null
+          party_type?: string | null
+        }
+        Update: {
+          account_id?: string
+          branch_id?: string | null
+          cost_center_id?: string | null
+          created_at?: string
+          credit_base?: number
+          credit_foreign?: number
+          currency_code?: string | null
+          debit_base?: number
+          debit_foreign?: number
+          description?: string | null
+          exchange_rate?: number | null
+          id?: string
+          journal_entry_id?: string
+          line_no?: number
+          party_id?: string | null
+          party_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trial_balances"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "v_trial_balance"
+            referencedColumns: ["account_id"]
+          },
+          {
+            foreignKeyName: "journal_lines_journal_entry_id_fkey"
+            columns: ["journal_entry_id"]
+            isOneToOne: false
+            referencedRelation: "journal_entries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       offline_operation_receipts: {
         Row: {
@@ -2567,6 +3173,7 @@ export type Database = {
           kind: string
           notes: string | null
           number: number
+          operation_id: string | null
           payee: string | null
           payment_method: string
           posted_at: string | null
@@ -2590,6 +3197,7 @@ export type Database = {
           kind: string
           notes?: string | null
           number?: number
+          operation_id?: string | null
           payee?: string | null
           payment_method?: string
           posted_at?: string | null
@@ -2612,6 +3220,7 @@ export type Database = {
           kind?: string
           notes?: string | null
           number?: number
+          operation_id?: string | null
           payee?: string | null
           payment_method?: string
           posted_at?: string | null
@@ -2655,7 +3264,31 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      trial_balances: {
+        Row: {
+          account_type: string | null
+          balance: number | null
+          code: string | null
+          date: string | null
+          id: string | null
+          name_ar: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      v_trial_balance: {
+        Row: {
+          account_id: string | null
+          account_type: string | null
+          code: string | null
+          name_ar: string | null
+          net_balance: number | null
+          total_credit: number | null
+          total_debit: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       add_home_shortcut: {
@@ -2710,6 +3343,15 @@ export type Database = {
         Args: { _business_date: string; _counts: Json; _notes?: string }
         Returns: undefined
       }
+      close_daily_cash_offline: {
+        Args: {
+          _business_date: string
+          _counts: Json
+          _notes?: string
+          _operation_id: string
+        }
+        Returns: undefined
+      }
       copy_user_ui_settings: {
         Args: { _from_user: string; _to_user: string }
         Returns: undefined
@@ -2722,6 +3364,16 @@ export type Database = {
       generate_purchase_orders: {
         Args: Record<PropertyKey, never>
         Returns: Json
+      }
+      get_balances_at_date: {
+        Args: { p_date: string }
+        Returns: {
+          account_type: string
+          balance: number
+          code: string
+          id: string
+          name_ar: string
+        }[]
       }
       has_role: {
         Args: {
@@ -2810,6 +3462,10 @@ export type Database = {
         Returns: undefined
       }
       post_voucher: { Args: { _id: string }; Returns: undefined }
+      post_voucher_offline: {
+        Args: { _id: string; _operation_id?: string }
+        Returns: undefined
+      }
       receive_purchase_order: { Args: { _id: string }; Returns: string }
       receive_reorder: { Args: { _id: string }; Returns: undefined }
       record_general_expense: {
@@ -3319,6 +3975,23 @@ export type Database = {
           _id: string
           _kind: string
           _notes: string
+          _payee: string
+          _payment_method: string
+          _rate_to_yer: number
+        }
+        Returns: string
+      }
+      save_voucher_draft_offline: {
+        Args: {
+          _affects_drawer: boolean
+          _amount: number
+          _category: string
+          _currency_code: string
+          _customer_id: string
+          _id: string
+          _kind: string
+          _notes: string
+          _operation_id: string
           _payee: string
           _payment_method: string
           _rate_to_yer: number
