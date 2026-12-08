@@ -225,6 +225,20 @@
       "when": 1796758251695,
       "tag": "0031_journal_unit_cost_fiscal_auto_supplier_returns",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796759161183,
+      "tag": "0032_auto_product_units_and_unit_stock",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796759178240,
+      "tag": "0033_product_units_defaults_deferred",
+      "breakpoints": true
     }
   ]
 }

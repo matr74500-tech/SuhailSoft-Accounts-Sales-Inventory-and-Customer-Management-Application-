@@ -5108,6 +5108,10 @@ export type Database = {
         Returns: undefined
       }
       submit_purchase_order: { Args: { _id: string }; Returns: undefined }
+      sync_default_product_units: {
+        Args: { _product: string }
+        Returns: undefined
+      }
       transfer_shelf_stock: {
         Args: {
           _from_shelf: string
