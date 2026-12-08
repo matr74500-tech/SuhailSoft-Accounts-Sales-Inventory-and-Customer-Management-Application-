@@ -148,6 +148,13 @@
       "when": 1796752779828,
       "tag": "0020_fix_sale_draft_ambiguous_names",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796752802480,
+      "tag": "0021_fix_post_sale_movement_note",
+      "breakpoints": true
     }
   ]
 }
