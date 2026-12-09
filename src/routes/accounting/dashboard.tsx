@@ -63,7 +63,7 @@ function AccountingDashboardPage() {
         ar1 = 0,
         ar2 = 0,
         ar3 = 0;
-      (inv.data ?? []).forEach((i: any) => {
+      (inv.data ?? []).forEach((i) => {
         const days = Math.floor((now - new Date(i.posted_at).getTime()) / 86400000);
         const amt = i.total_yer || 0;
         if (days <= 0) ar0 += amt;

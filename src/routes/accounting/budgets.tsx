@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   Dialog,
   DialogContent,
@@ -35,9 +36,9 @@ export const Route = createFileRoute("/accounting/budgets")({
 });
 
 function BudgetsPage() {
-  const [budgets, setBudgets] = useState<any[]>([]);
-  const [years, setYears] = useState<any[]>([]);
-  const [accounts, setAccounts] = useState<any[]>([]);
+  const [budgets, setBudgets] = useState<Tables<"budgets">[]>([]);
+  const [years, setYears] = useState<Tables<"fiscal_years">[]>([]);
+  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
   const [selectedYear, setSelectedYear] = useState("");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ account_id: "", amount: 0, period_number: 1 });

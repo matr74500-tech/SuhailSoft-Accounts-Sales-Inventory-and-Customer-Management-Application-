@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import {
   Select,
   SelectContent,
@@ -32,9 +33,9 @@ export const Route = createFileRoute("/accounting/budget-vs-actual")({
 });
 
 function BudgetVsActualPage() {
-  const [years, setYears] = useState<any[]>([]);
+  const [years, setYears] = useState<Tables<"fiscal_years">[]>([]);
   const [yearId, setYearId] = useState("");
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<Database["public"]["Views"]["v_budget_vs_actual"]["Row"][]>([]);
 
   useEffect(() => {
     supabase

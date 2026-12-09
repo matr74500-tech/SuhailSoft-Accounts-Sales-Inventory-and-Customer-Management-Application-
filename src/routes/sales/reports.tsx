@@ -134,7 +134,7 @@ function SalesReportsPage() {
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [customers, setCustomers] = useState<Pick<Customer, "id" | "name">[]>([]);
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<any[]>([]);
+  const [data, setData] = useState<unknown[]>([]);
   const [summary, setSummary] = useState({
     totalInvoices: 0,
     totalQty: 0,
@@ -179,11 +179,11 @@ function SalesReportsPage() {
         .limit(5000);
       if (error) throw error;
 
-      let result: any[] = [];
+      let result: unknown[] = [];
       const totals = { invoices: 0, qty: 0, sales: 0, discount: 0, tax: 0, net: 0 };
 
       if (reportType === "summary" || reportType === "daily") {
-        const dailyMap = new Map<string, any>();
+        const dailyMap = new Map<string, unknown>();
         for (const inv of invoices || []) {
           const date = inv.invoice_date ?? inv.created_at.slice(0, 10);
           if (!dailyMap.has(date))
@@ -225,7 +225,7 @@ function SalesReportsPage() {
           result = Array.from(dailyMap.values()).sort((a, b) => b.date.localeCompare(a.date));
         }
       } else if (reportType === "by_product") {
-        const prodMap = new Map<string, any>();
+        const prodMap = new Map<string, unknown>();
         for (const inv of invoices || []) {
           for (const item of inv.sales_items || []) {
             const key = item.product_id;
@@ -246,7 +246,7 @@ function SalesReportsPage() {
         }
         result = Array.from(prodMap.values()).sort((a, b) => b.sales - a.sales);
       } else if (reportType === "by_customer") {
-        const custMap = new Map<string, any>();
+        const custMap = new Map<string, unknown>();
         for (const inv of invoices || []) {
           const key = inv.customer_id || "cash";
           if (!custMap.has(key))
@@ -266,7 +266,7 @@ function SalesReportsPage() {
         }
         result = Array.from(custMap.values()).sort((a, b) => b.sales - a.sales);
       } else if (reportType === "by_rep") {
-        const repMap = new Map<string, any>();
+        const repMap = new Map<string, unknown>();
         for (const inv of invoices || []) {
           const key = inv.sales_rep_id || "none";
           const rep = reps.find((r) => r.id === key);
@@ -287,7 +287,7 @@ function SalesReportsPage() {
         }
         result = Array.from(repMap.values()).sort((a, b) => b.sales - a.sales);
       } else if (reportType === "by_warehouse") {
-        const whMap = new Map<string, any>();
+        const whMap = new Map<string, unknown>();
         for (const inv of invoices || []) {
           const key = inv.warehouse_id;
           const wh = warehouses.find((w) => w.id === key);
@@ -308,7 +308,7 @@ function SalesReportsPage() {
         }
         result = Array.from(whMap.values()).sort((a, b) => b.sales - a.sales);
       } else if (reportType === "by_category") {
-        const catMap = new Map<string, any>();
+        const catMap = new Map<string, unknown>();
         for (const inv of invoices || []) {
           for (const item of inv.sales_items || []) {
             const cat =
@@ -350,7 +350,7 @@ function SalesReportsPage() {
         topCustomer: result[0]?.name || "",
         topRep: result[0]?.name || "",
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setLoading(false);

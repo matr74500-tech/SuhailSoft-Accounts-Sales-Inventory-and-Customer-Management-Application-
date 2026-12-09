@@ -270,7 +270,7 @@ function SalesInvoicePage() {
     try {
       await persistDraft();
       toast.success("حُفظ كمسودة");
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setIsSaving(false);
@@ -299,7 +299,7 @@ function SalesInvoicePage() {
       toast.success(`تم الترحيل - فاتورة #${invNum}`);
       printInvoice(invId!, invNum!);
       resetForm();
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setIsPosting(false);
@@ -633,7 +633,7 @@ function SalesInvoicePage() {
                 maxResults={20}
               />
               <div className="overflow-x-auto">
-                <Table className="w-full min-w-[840px]">
+                <Table className="w-full min-w-max">
                   <TableHeader>
                     <TableRow>
                       <TableHead className="w-10">#</TableHead>

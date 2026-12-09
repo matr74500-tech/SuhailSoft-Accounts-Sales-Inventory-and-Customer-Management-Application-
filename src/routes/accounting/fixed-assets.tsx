@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/accounting/fixed-assets")({
 });
 
 function FixedAssetsPage() {
-  const [assets, setAssets] = useState<any[]>([]);
+  const [assets, setAssets] = useState<Tables<"fixed_assets">[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     code: "",
@@ -49,7 +50,7 @@ function FixedAssetsPage() {
     useful_life_months: 60,
     purchased_at: new Date().toISOString().slice(0, 10),
   });
-  const [accounts, setAccounts] = useState<any[]>([]);
+  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
 
   useEffect(() => {
     supabase

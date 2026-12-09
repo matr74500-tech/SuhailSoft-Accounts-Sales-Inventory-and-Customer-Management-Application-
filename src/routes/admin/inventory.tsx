@@ -177,7 +177,7 @@ function AdminInventoryPage() {
       if (error) throw error;
       setProducts(data ?? []);
       setTotalCount(count ?? 0);
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setLoading(false);
@@ -202,11 +202,11 @@ function AdminInventoryPage() {
         (p.cost || 0) <= 0,
     ).length;
     const zeroStock = products.filter((p) => {
-      const attrs = p.attributes as any;
+      const attrs = p.attributes as unknown;
       return (attrs?.stock || 0) <= 0;
     }).length;
     const lowStock = products.filter((p) => {
-      const attrs = p.attributes as any;
+      const attrs = p.attributes as unknown;
       return (attrs?.stock || 0) > 0 && (attrs?.stock || 0) <= (p.reorder_level || 10);
     }).length;
     return { total: products.length, missing: withMissing, zeroStock, lowStock };
@@ -293,7 +293,7 @@ function AdminInventoryPage() {
       toast.success("تم تحديث الصنف");
       closeEdit();
       loadData();
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setIsSaving(false);
@@ -306,7 +306,7 @@ function AdminInventoryPage() {
       await supabase.from("products").delete().eq("id", id);
       toast.success("تم الحذف");
       loadData();
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     }
   }
@@ -334,7 +334,7 @@ function AdminInventoryPage() {
       setSelectedIds(new Set());
       setBulkAction("none");
       loadData();
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     }
   }
@@ -364,7 +364,7 @@ function AdminInventoryPage() {
       "stock",
     ];
     const rows = data.map((p) => {
-      const attrs = p.attributes as any;
+      const attrs = p.attributes as unknown;
       return [
         p.id,
         p.name,
@@ -411,7 +411,7 @@ function AdminInventoryPage() {
     for (let i = 1; i < lines.length; i++) {
       try {
         const values = (lines[i] ?? "").split(",").map((v) => v.replace(/"/g, "").trim());
-        const row: any = {};
+        const row: unknown = {};
         headers.forEach((h, idx) => (row[h] = values[idx]));
 
         const payload = {
@@ -505,10 +505,10 @@ function AdminInventoryPage() {
               className="hidden"
               id="csv-import"
               ref={(e) => {
-                if (e) (window as any).csvImportRef = e;
+                if (e) (window as unknown).csvImportRef = e;
               }}
             />
-            <Button variant="outline" onClick={() => (window as any).csvImportRef?.click()}>
+            <Button variant="outline" onClick={() => (window as unknown).csvImportRef?.click()}>
               <Upload className="h-4 w-4 mr-1" /> استيراد CSV
             </Button>
             <Button
@@ -713,7 +713,7 @@ function AdminInventoryPage() {
                       </TableRow>
                     ) : (
                       filteredProducts.map((p, idx) => {
-                        const attrs = p.attributes as any;
+                        const attrs = p.attributes as unknown;
                         const stock = attrs?.stock || 0;
                         const missing = checkMissing(p);
                         const isLow = stock > 0 && stock <= (p.reorder_level || 10);
@@ -949,7 +949,7 @@ function AdminInventoryPage() {
                           ? "0.01"
                           : "1"
                       }
-                      value={(editingProduct as any)?.[field.key] || ""}
+                      value={(editingProduct as unknown)?.[field.key] || ""}
                       onChange={(e) =>
                         setEditingProduct((current) =>
                           current ? { ...current, [field.key]: e.target.value } : current,

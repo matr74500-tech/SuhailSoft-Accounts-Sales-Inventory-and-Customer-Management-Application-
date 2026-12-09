@@ -33,8 +33,8 @@ function VatReportPage() {
   const [inp, setInp] = useState(0);
   async function load() {
     const { data } = await supabase.from("v_trial_balance").select("*");
-    setOut((data ?? []).find((r: any) => r.code === "2400")?.total_credit ?? 0);
-    setInp((data ?? []).find((r: any) => r.code === "1400")?.total_debit ?? 0);
+    setOut((data ?? []).find((r) => r.code === "2400")?.total_credit ?? 0);
+    setInp((data ?? []).find((r) => r.code === "1400")?.total_debit ?? 0);
   }
   return (
     <AppShell>

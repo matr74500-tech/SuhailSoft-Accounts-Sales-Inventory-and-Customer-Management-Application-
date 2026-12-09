@@ -171,7 +171,7 @@ export function ProductSearch({
   const dropdownContent = isOpen && query && (
     <div
       ref={dropdownRef}
-      className="absolute top-full inset-x-0 mt-2 z-(--layer-menu) bg-popover text-popover-foreground border shadow-elevated rounded-lg overflow-y-auto max-h-[min(22rem,50dvh)] w-full"
+      className="absolute top-full inset-x-0 mt-2 z-50 bg-white text-slate-900 border-slate-200 shadow-lg rounded-lg overflow-y-auto max-h-[min(22rem,50dvh)] w-full"
     >
       {results.length === 0 ? (
         <div className="p-4 text-center text-muted-foreground">

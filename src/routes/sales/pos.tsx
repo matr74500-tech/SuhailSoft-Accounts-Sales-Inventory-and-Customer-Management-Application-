@@ -379,7 +379,7 @@ function POSPage() {
       setReceivedAmount(0);
       setShowPayment(false);
       setPaymentMethod("cash");
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message || "فشل الترحيل");
     } finally {
       setIsPosting(false);
@@ -468,10 +468,10 @@ function POSPage() {
     if (mult && !isNaN(Number(mult))) {
       const n = Number(mult);
       const originalAdd = addToCart;
-      (window as any)._pendingMultiplier = n;
+      (window as unknown)._pendingMultiplier = n;
       toast.info(`المضرب: ×${n} - امسح الباركود`);
       setTimeout(() => {
-        delete (window as any)._pendingMultiplier;
+        delete (window as unknown)._pendingMultiplier;
       }, 10000);
     }
   }

@@ -1,3 +1,5 @@
+type CashFlowRow = { type: string; inflows: number; outflows: number; net: number };
+
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -26,7 +28,7 @@ export const Route = createFileRoute("/accounting/cash-flow")({
 function CashFlowPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<CashFlowRow[]>([]);
 
   useEffect(() => {
     if (!from || !to) return;
@@ -41,7 +43,7 @@ function CashFlowPage() {
       .in("accounts.code", ["1000", "1100"])
       .then(({ data }) => {
         const byType: Record<string, { in: number; out: number }> = {};
-        (data ?? []).forEach((l: any) => {
+        (data ?? []).forEach((l) => {
           const amt = (l.debit_base || 0) - (l.credit_base || 0);
           const type = l.journal_entries.entry_type;
           if (!byType[type]) byType[type] = { in: 0, out: 0 };

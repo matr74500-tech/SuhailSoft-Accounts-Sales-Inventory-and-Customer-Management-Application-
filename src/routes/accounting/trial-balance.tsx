@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/accounting/trial-balance")({
   head: () => ({
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/accounting/trial-balance")({
 });
 
 function TrialBalancePage() {
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<Database["public"]["Views"]["v_trial_balance"]["Row"][]>([]);
   useEffect(() => {
     supabase
       .from("v_trial_balance")

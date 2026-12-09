@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/accounting/period-locks")({
@@ -26,8 +27,8 @@ export const Route = createFileRoute("/accounting/period-locks")({
 });
 
 function PeriodLocksPage() {
-  const [years, setYears] = useState<any[]>([]);
-  const [periods, setPeriods] = useState<any[]>([]);
+  const [years, setYears] = useState<Tables<"fiscal_years">[]>([]);
+  const [periods, setPeriods] = useState<Tables<"fiscal_periods">[]>([]);
   const [selectedYear, setSelectedYear] = useState("");
 
   useEffect(() => {
@@ -49,7 +50,7 @@ function PeriodLocksPage() {
     }
   }, [selectedYear]);
 
-  async function toggle(period: any) {
+  async function toggle(period: Tables<"fiscal_periods">) {
     const newStatus = period.status === "open" ? "temporarily_closed" : "open";
     await supabase
       .from("fiscal_periods")

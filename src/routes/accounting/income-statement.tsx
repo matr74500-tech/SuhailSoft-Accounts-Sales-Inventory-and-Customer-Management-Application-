@@ -1,3 +1,5 @@
+type BalanceRow = { id: string; code: string; name_ar: string; account_type: string; amount: number };
+
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -23,18 +25,18 @@ export const Route = createFileRoute("/accounting/income-statement")({
 function IncomeStatementPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [revenue, setRevenue] = useState<any[]>([]);
-  const [expenses, setExpenses] = useState<any[]>([]);
+  const [revenue, setRevenue] = useState<BalanceRow[]>([]);
+  const [expenses, setExpenses] = useState<BalanceRow[]>([]);
 
   useEffect(() => {
     if (!to) return;
     supabase.rpc("get_balances_at_date", { p_date: to }).then(({ data }) => {
-      setRevenue((data ?? []).filter((r: any) => r.account_type === "revenue"));
-      setExpenses((data ?? []).filter((r: any) => r.account_type === "expense"));
+      setRevenue((data ?? []).filter((r) => r.account_type === "revenue"));
+      setExpenses((data ?? []).filter((r) => r.account_type === "expense"));
     });
   }, [to]);
 
-  const sum = (arr: any[]) => arr.reduce((s, r) => s + (r.amount || 0), 0);
+  const sum = (arr: BalanceRow[]) => arr.reduce((s, r) => s + (r.amount || 0), 0);
   const net = sum(revenue) - sum(expenses);
 
   return (

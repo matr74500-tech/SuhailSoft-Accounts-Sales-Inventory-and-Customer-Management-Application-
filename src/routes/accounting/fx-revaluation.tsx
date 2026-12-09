@@ -1,3 +1,5 @@
+type FxRevaluationResult = { account_id: string; code: string | null; currency: string; old_rate: number; new_rate: number; diff: number };
+
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -5,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/accounting/fx-revaluation")({
   head: () => ({
@@ -27,9 +30,9 @@ export const Route = createFileRoute("/accounting/fx-revaluation")({
 });
 
 function FxRevaluationPage() {
-  const [currencies, setCurrencies] = useState<any[]>([]);
+  const [currencies, setCurrencies] = useState<Tables<"currencies">[]>([]);
   const [rates, setRates] = useState<Record<string, string>>({});
-  const [results, setResults] = useState<any[]>([]);
+  const [results, setResults] = useState<FxRevaluationResult[]>([]);
 
   useEffect(() => {
     supabase
@@ -43,7 +46,7 @@ function FxRevaluationPage() {
     const { data: journalBalances } = await supabase
       .from("journal_lines")
       .select("account_id, debit_base, credit_base, debit_foreign, credit_foreign, currency_code");
-    const out: any[] = [];
+    const out: FxRevaluationResult[] = [];
     for (const cur of currencies) {
       if (cur.code === "YER") continue;
       const rate = Number(rates[cur.code] || 1);
@@ -60,7 +63,7 @@ function FxRevaluationPage() {
         if (Math.abs(diff) > 0.01)
           out.push({
             account_id: bal.account_id,
-            code: bal.code,
+            code: bal.code ?? null,
             currency: cur.code,
             old_rate: 1,
             new_rate: rate,

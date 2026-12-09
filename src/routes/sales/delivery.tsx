@@ -430,7 +430,7 @@ function DeliveryNotesPage() {
       await supabase.from("delivery_note_items").insert(items);
       toast.success("حُفظ كمسودة");
       loadDeliveryNotes();
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setIsSaving(false);

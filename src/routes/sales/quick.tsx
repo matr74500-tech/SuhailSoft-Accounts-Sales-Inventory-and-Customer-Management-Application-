@@ -405,7 +405,7 @@ function QuickSalePage() {
       printReceipt(invoice.id, invoiceNumber);
       toast.success(`تم البيع السريع #${invoiceNumber}`);
       clearAll(true);
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setIsPosting(false);

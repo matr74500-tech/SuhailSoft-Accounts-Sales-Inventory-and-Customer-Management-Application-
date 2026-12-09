@@ -1,3 +1,5 @@
+type CustomerStatementRow = { date: string | null; ref: string; debit: number; credit: number; balance: number };
+
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -24,7 +26,7 @@ export const Route = createFileRoute("/accounting/customer-statement")({
 
 function CustomerStatementPage() {
   const [customerId, setCustomerId] = useState("");
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<CustomerStatementRow[]>([]);
   async function load() {
     const { data: invs } = await supabase
       .from("sales_invoices")
@@ -36,13 +38,13 @@ function CustomerStatementPage() {
       .select("posted_at, number, amount, kind")
       .eq("customer_id", customerId);
     const combined = [
-      ...(invs ?? []).map((i: any) => ({
+      ...(invs ?? []).map((i) => ({
         date: i.posted_at,
         ref: "INV-" + i.number,
         debit: i.total_yer,
         credit: 0,
       })),
-      ...(vchs ?? []).map((v: any) => ({
+      ...(vchs ?? []).map((v) => ({
         date: v.posted_at,
         ref: "VCH-" + v.number,
         debit: 0,

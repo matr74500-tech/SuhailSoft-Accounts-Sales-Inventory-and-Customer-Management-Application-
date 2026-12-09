@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   Dialog,
   DialogContent,
@@ -38,10 +39,10 @@ export const Route = createFileRoute("/accounting/tax-codes")({
 });
 
 function TaxCodesPage() {
-  const [codes, setCodes] = useState<any[]>([]);
-  const [accounts, setAccounts] = useState<any[]>([]);
+  const [codes, setCodes] = useState<Tables<"tax_codes">[]>([]);
+  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<any | null>(null);
+  const [editing, setEditing] = useState<Tables<"tax_codes"> | null>(null);
   const [form, setForm] = useState({
     code: "",
     name_ar: "",
@@ -77,7 +78,7 @@ function TaxCodesPage() {
       .then(({ data }) => setCodes(data ?? []));
   }
 
-  function edit(t: any) {
+  function edit(t: Tables<"tax_codes">) {
     setEditing(t);
     setForm({
       code: t.code,

@@ -345,7 +345,7 @@ function SalesQuotationsPage() {
       await supabase.from("quotation_items").insert(items);
       toast.success("حُفظ كمسودة");
       loadQuotations();
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setIsSaving(false);
@@ -390,14 +390,14 @@ function SalesQuotationsPage() {
         headerDiscountYer: Number(quote.discount_yer ?? 0),
         headerTaxYer: Number(quote.tax_yer ?? 0),
         notes: `محول من عرض #${quote.number}`,
-        lines: (quote.quotation_items || []).map((item: any) => ({
+        lines: (quote.quotation_items || []).map((item) => ({
           productId: item.product_id,
           quantity: Number(item.quantity),
           unitPriceYer: Number(item.unit_price_yer),
           tier: item.price_tier,
         })),
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
       return;
     }

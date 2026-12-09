@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   Dialog,
   DialogContent,
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/accounting/cost-centers")({
 });
 
 function CostCentersPage() {
-  const [centers, setCenters] = useState<any[]>([]);
+  const [centers, setCenters] = useState<Tables<"cost_centers">[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     code: "",
@@ -39,7 +40,7 @@ function CostCentersPage() {
     name_en: "",
     parent_id: null as string | null,
   });
-  const [editing, setEditing] = useState<any | null>(null);
+  const [editing, setEditing] = useState<Tables<"cost_centers"> | null>(null);
 
   useEffect(() => {
     supabase
@@ -63,7 +64,7 @@ function CostCentersPage() {
       .then(({ data }) => setCenters(data ?? []));
   }
 
-  function edit(c: any) {
+  function edit(c: Tables<"cost_centers">) {
     setEditing(c);
     setForm({ code: c.code, name_ar: c.name_ar, name_en: c.name_en, parent_id: c.parent_id });
     setOpen(true);

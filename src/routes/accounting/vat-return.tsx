@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   Select,
   SelectContent,
@@ -34,11 +35,11 @@ export const Route = createFileRoute("/accounting/vat-return")({
 });
 
 function VatReturnPage() {
-  const [years, setYears] = useState<any[]>([]);
-  const [periods, setPeriods] = useState<any[]>([]);
+  const [years, setYears] = useState<Tables<"fiscal_years">[]>([]);
+  const [periods, setPeriods] = useState<Tables<"fiscal_periods">[]>([]);
   const [yearId, setYearId] = useState("");
   const [periodId, setPeriodId] = useState("");
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<unknown>(null);
 
   useEffect(() => {
     supabase

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   Dialog,
   DialogContent,
@@ -38,10 +39,10 @@ export const Route = createFileRoute("/accounting/recurring-journals")({
 });
 
 function RecurringJournalsPage() {
-  const [journals, setJournals] = useState<any[]>([]);
-  const [accounts, setAccounts] = useState<any[]>([]);
+  const [journals, setJournals] = useState<Tables<"recurring_journals">[]>([]);
+  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<any | null>(null);
+  const [editing, setEditing] = useState<Tables<"recurring_journals"> | null>(null);
   const [form, setForm] = useState({
     name: "",
     description: "",
@@ -77,7 +78,7 @@ function RecurringJournalsPage() {
   function removeLine(i: number) {
     setForm((f) => ({ ...f, lines: f.lines.filter((_, idx) => idx !== i) }));
   }
-  function updateLine(i: number, patch: any) {
+  function updateLine(i: number, patch: Partial<{ account_id: string; debit: number; credit: number; description: string }>) {
     setForm((f) => ({
       ...f,
       lines: f.lines.map((l, idx) => (idx === i ? { ...l, ...patch } : l)),
@@ -129,7 +130,7 @@ function RecurringJournalsPage() {
       .then(({ data }) => setJournals(data ?? []));
   }
 
-  function edit(j: any) {
+  function edit(j: Tables<"recurring_journals">) {
     setEditing(j);
     supabase
       .from("recurring_journal_lines")

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/accounting/journal-entry")({
@@ -32,7 +33,7 @@ function JournalEntryPage() {
   const [lines, setLines] = useState<Line[]>([
     { account_id: "", debit: 0, credit: 0, description: "" },
   ]);
-  const [accounts, setAccounts] = useState<any[]>([]);
+  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
 
   useState(() => {
     supabase

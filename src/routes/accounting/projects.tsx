@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/accounting/projects")({
 });
 
 function ProjectsPage() {
-  const [projects, setProjects] = useState<any[]>([]);
+  const [projects, setProjects] = useState<Tables<"projects">[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({
     code: "",
@@ -37,7 +38,7 @@ function ProjectsPage() {
     start_date: "",
     end_date: "",
   });
-  const [editing, setEditing] = useState<any | null>(null);
+  const [editing, setEditing] = useState<Tables<"projects"> | null>(null);
 
   useEffect(() => {
     supabase
@@ -58,7 +59,7 @@ function ProjectsPage() {
       .then(({ data }) => setProjects(data ?? []));
   }
 
-  function edit(p: any) {
+  function edit(p: Tables<"projects">) {
     setEditing(p);
     setForm({
       code: p.code,

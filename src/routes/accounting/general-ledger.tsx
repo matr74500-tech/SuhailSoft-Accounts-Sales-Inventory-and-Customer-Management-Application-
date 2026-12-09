@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 
 type GeneralLedgerSearch = {
   page: number;
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/accounting/general-ledger")({
 export function GeneralLedgerPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
-  const [entries, setEntries] = useState<any[]>([]);
+  const [entries, setEntries] = useState<Tables<"general_ledger">[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");

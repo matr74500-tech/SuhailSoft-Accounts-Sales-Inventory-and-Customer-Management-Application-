@@ -535,7 +535,7 @@ export function AppShellFn(props: AppShellProps) {
   return (
     <div dir="rtl" className="min-h-screen bg-background print:block">
       <div
-        className={`no-print fixed inset-0 z-40 bg-scrim backdrop-blur-sm transition-opacity duration-300 print:hidden ${
+        className={`no-print fixed inset-0 z-50 bg-black/55 backdrop-blur-sm transition-opacity duration-300 print:hidden ${
           navOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={() => setNavOpen(false)}
@@ -543,20 +543,20 @@ export function AppShellFn(props: AppShellProps) {
       />
 
       <aside
-        className={`no-print fixed inset-y-0 right-0 z-50 flex flex-col bg-card text-foreground shadow-2xl transition-all duration-300 ease-out print:hidden ${
+        className={`no-print fixed inset-y-0 right-0 z-50 flex flex-col bg-white text-slate-900 shadow-2xl transition-all duration-300 ease-out print:hidden ${
           navOpen ? "translate-x-0" : "translate-x-full"
         } ${sidebarCollapsed ? "w-20" : "w-80 max-w-[calc(100vw-2rem)]"}`}
         aria-hidden={!navOpen}
         inert={!navOpen}
       >
         <div className="flex h-full w-full flex-col">
-          <div className="flex items-center gap-2 border-b border-border p-5 bg-card backdrop-blur">
+          <div className="flex items-center gap-2 border-b border-slate-200 p-5 bg-white/95 backdrop-blur">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 font-display text-xl font-bold ">
-                <span className="text-primary">مخزوني</span>
+                <span className="text-blue-700">مخزوني</span>
                 <span className="opacity-50">ERP</span>
               </div>
-              <div className="text-xs opacity-60 font-medium">نقاط البيع وإدارة المخزون</div>
+              <div className="text-xs text-slate-500 font-medium">نقاط البيع وإدارة المخزون</div>
             </div>
             {!sidebarCollapsed && (
               <Button
@@ -586,11 +586,11 @@ export function AppShellFn(props: AppShellProps) {
           >
             {sortedGroups.map((g) => (
               <div key={g} className="mb-2">
-                <h3 className="text-xs font-semibold  text-muted-foreground px-3 mb-2">{g}</h3>
+                <h3 className="text-xs font-semibold  text-slate-500 px-3 mb-2">{g}</h3>
                 {Object.entries(groups[g] ?? {}).map(([sg, items]) => (
                   <div key={sg} className="mb-1">
                     {sg !== "عام" && (
-                      <h4 className="text-xs font-medium text-muted-foreground px-3 mb-1">{sg}</h4>
+                      <h4 className="text-xs font-medium text-slate-400 px-3 mb-1">{sg}</h4>
                     )}
                     {items.map((n) => (
                       <Link
@@ -601,8 +601,8 @@ export function AppShellFn(props: AppShellProps) {
                           "flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold whitespace-normal transition-colors",
                           sidebarCollapsed && "justify-center px-2",
                           location.pathname === n.to
-                            ? "bg-primary text-primary-foreground shadow-control"
-                            : "hover:bg-accent text-foreground",
+                            ? "bg-blue-50 text-blue-700 shadow-control"
+                            : "hover:bg-slate-100 text-slate-700",
                         )}
                         title={sidebarCollapsed ? n.label : undefined}
                       >
@@ -615,12 +615,12 @@ export function AppShellFn(props: AppShellProps) {
               </div>
             ))}
           </nav>
-          <div className="p-4 border-t border-border bg-muted backdrop-blur">
+          <div className="p-4 border-t border-slate-200 bg-slate-50/80 backdrop-blur">
             <div className="flex-1 min-w-0">
               {!sidebarCollapsed && (
                 <>
-                  <div className="font-semibold text-sm truncate text-foreground">{username}</div>
-                  <div className="text-xs text-muted-foreground font-medium truncate">
+                  <div className="font-semibold text-sm truncate text-slate-900">{username}</div>
+                  <div className="text-xs text-slate-500 font-medium truncate">
                     {myRoles.map((r) => ROLE_LABELS[r]).join("، ")}
                   </div>
                 </>

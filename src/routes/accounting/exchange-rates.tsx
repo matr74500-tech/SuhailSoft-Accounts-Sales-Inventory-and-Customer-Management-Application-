@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   Dialog,
   DialogContent,
@@ -28,10 +29,10 @@ export const Route = createFileRoute("/accounting/exchange-rates")({
 });
 
 function ExchangeRatesPage() {
-  const [rates, setRates] = useState<any[]>([]);
-  const [currencies, setCurrencies] = useState<any[]>([]);
+  const [rates, setRates] = useState<Tables<"exchange_rates">[]>([]);
+  const [currencies, setCurrencies] = useState<Tables<"currencies">[]>([]);
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<any | null>(null);
+  const [editing, setEditing] = useState<Tables<"exchange_rates"> | null>(null);
   const [form, setForm] = useState({
     from_currency: "",
     to_currency: "YER",
@@ -69,7 +70,7 @@ function ExchangeRatesPage() {
       .then(({ data }) => setRates(data ?? []));
   }
 
-  function edit(r: any) {
+  function edit(r: Tables<"exchange_rates">) {
     setEditing(r);
     setForm({
       from_currency: r.from_currency,

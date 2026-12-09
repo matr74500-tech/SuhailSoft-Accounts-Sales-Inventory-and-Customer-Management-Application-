@@ -175,12 +175,12 @@ function SalesReturnsPage() {
       supabase
         .from("customers")
         .select("*")
-        .eq("active", true as any)
+        .eq("active", true as unknown)
         .order("name"),
       supabase
         .from("sales_representatives")
         .select("*")
-        .eq("active", true as any)
+        .eq("active", true as unknown)
         .order("name"),
       supabase.from("warehouses").select("*").order("name"),
     ]).then(([c, r, w]) => {
@@ -391,7 +391,7 @@ function SalesReturnsPage() {
       toast.info("المرتجع يُعتمد مباشرة عند الضغط على الترحيل؛ بياناتك باقية في هذه الشاشة");
       return;
       toast.success("حُفظ كمسودة");
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setIsSaving(false);
@@ -466,7 +466,7 @@ function SalesReturnsPage() {
       toast.success(`تم ترحيل المرتجع - #${retNum}`);
       printReturn(retId!, retNum!);
       resetForm();
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setIsPosting(false);

@@ -374,7 +374,7 @@ function SalesOrdersPage() {
       await supabase.from("sales_order_items").insert(items);
       toast.success("حُفظ كمسودة");
       loadOrders();
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
     } finally {
       setIsSaving(false);
@@ -421,14 +421,14 @@ function SalesOrdersPage() {
         headerDiscountYer: Number(order.discount_yer ?? 0),
         headerTaxYer: Number(order.tax_yer ?? 0),
         notes: `محول من أمر #${order.number}`,
-        lines: (order.sales_order_items || []).map((item: any) => ({
+        lines: (order.sales_order_items || []).map((item) => ({
           productId: item.product_id,
           quantity: Number(item.quantity),
           unitPriceYer: Number(item.unit_price_yer),
           tier: item.price_tier,
         })),
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(e.message);
       return;
     }

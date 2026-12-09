@@ -161,7 +161,7 @@ function DocumentsReviewPage() {
   const { canAction } = useAuth();
   const [tab, setTab] = useState<DocTab>("sales");
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<Record<DocTab, any[]>>({
+  const [data, setData] = useState<Record<DocTab, unknown[]>>({
     sales: [],
     returns: [],
     receipts: [],
@@ -233,7 +233,7 @@ function DocumentsReviewPage() {
         if (error) throw error;
 
         // Transform data to match expected shape with computed fields
-        const transformedRows = (rows ?? []).map((row: any) => ({
+        const transformedRows = (rows ?? []).map((row) => ({
           ...row,
           display_number: row.number?.toString() ?? "",
           document_date: row.created_at?.slice(0, 10) ?? "",
@@ -243,7 +243,7 @@ function DocumentsReviewPage() {
 
         setData((prev) => ({ ...prev, [tabName]: transformedRows }));
         setTotalCount((prev) => ({ ...prev, [tabName]: count ?? 0 }));
-      } catch (e: any) {
+      } catch (e: unknown) {
         toast.error(e.message || "تعذر التحميل");
       } finally {
         setLoading(false);
@@ -323,7 +323,7 @@ function DocumentsReviewPage() {
             args: { _id: id, _operation_id: crypto.randomUUID() },
           });
         }
-      } catch (e: any) {
+      } catch (e: unknown) {
         toast.error(`فشل ترحيل ${id}: ${e.message}`);
       }
     }
@@ -383,7 +383,7 @@ function DocumentsReviewPage() {
     setPage(0);
   }
 
-  function Cell({ row, colKey }: { row: any; colKey: string }) {
+  function Cell({ row, colKey }: { row: unknown; colKey: string }) {
     const val = row[colKey];
     switch (colKey) {
       case "select":
@@ -542,7 +542,7 @@ function DocumentsReviewPage() {
               <Select
                 value={dateMode}
                 onValueChange={(v) => {
-                  setDateMode(v as any);
+                  setDateMode(v as unknown);
                   setPage(0);
                 }}
               >
@@ -795,7 +795,7 @@ function DocumentTable({
   onBulkPrint,
 }: {
   tab: DocTab;
-  rows: any[];
+  rows: unknown[];
   columns: { key: string; label: string; width: string }[];
   loading: boolean;
   onSort: (key: string) => void;
@@ -907,7 +907,7 @@ function DocumentTable({
   );
 }
 
-function Cell({ row, colKey }: { row: any; colKey: string }) {
+function Cell({ row, colKey }: { row: unknown; colKey: string }) {
   const val = row[colKey];
   switch (colKey) {
     case "status": {

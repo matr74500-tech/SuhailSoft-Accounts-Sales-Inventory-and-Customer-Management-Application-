@@ -4,6 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/accounting/audit-log")({
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/accounting/audit-log")({
 });
 
 function AuditLogPage() {
-  const [rows, setRows] = useState<any[]>([]);
+  const [rows, setRows] = useState<Tables<"audit_log">[]>([]);
   const [table, setTable] = useState("");
   const [recordId, setRecordId] = useState("");
 
