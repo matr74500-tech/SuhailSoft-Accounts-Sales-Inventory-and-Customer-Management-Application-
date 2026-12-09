@@ -1,3 +1,6 @@
+type AccountOption = { id: string; code: string; name_ar: string };
+type BudgetRow = Tables<"budgets"> & { accounts?: { code: string; name_ar: string } | null };
+
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -36,9 +39,9 @@ export const Route = createFileRoute("/accounting/budgets")({
 });
 
 function BudgetsPage() {
-  const [budgets, setBudgets] = useState<Tables<"budgets">[]>([]);
+  const [budgets, setBudgets] = useState<BudgetRow[]>([]);
   const [years, setYears] = useState<Tables<"fiscal_years">[]>([]);
-  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
+  const [accounts, setAccounts] = useState<AccountOption[]>([]);
   const [selectedYear, setSelectedYear] = useState("");
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ account_id: "", amount: 0, period_number: 1 });

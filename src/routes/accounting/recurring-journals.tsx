@@ -1,3 +1,5 @@
+type AccountOption = { id: string; code: string; name_ar: string };
+
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -40,7 +42,7 @@ export const Route = createFileRoute("/accounting/recurring-journals")({
 
 function RecurringJournalsPage() {
   const [journals, setJournals] = useState<Tables<"recurring_journals">[]>([]);
-  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
+  const [accounts, setAccounts] = useState<AccountOption[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Tables<"recurring_journals"> | null>(null);
   const [form, setForm] = useState({
@@ -78,7 +80,10 @@ function RecurringJournalsPage() {
   function removeLine(i: number) {
     setForm((f) => ({ ...f, lines: f.lines.filter((_, idx) => idx !== i) }));
   }
-  function updateLine(i: number, patch: Partial<{ account_id: string; debit: number; credit: number; description: string }>) {
+  function updateLine(
+    i: number,
+    patch: Partial<{ account_id: string; debit: number; credit: number; description: string }>,
+  ) {
     setForm((f) => ({
       ...f,
       lines: f.lines.map((l, idx) => (idx === i ? { ...l, ...patch } : l)),
@@ -117,7 +122,7 @@ function RecurringJournalsPage() {
       recurring_journal_id: journalId,
       line_no: i + 1,
       account_id: l.account_id,
-      description: l.description,
+      description: l.description ?? "",
       debit_base: l.debit,
       credit_base: l.credit,
     }));
@@ -139,12 +144,19 @@ function RecurringJournalsPage() {
       .order("line_no")
       .then(({ data }) => {
         setForm({
-          ...j,
+          name: j.name,
+          description: j.description ?? "",
+          frequency: j.frequency,
+          next_run_date: j.next_run_date,
+          end_date: j.end_date ?? "",
+          entry_type: j.entry_type,
+          currency_code: j.currency_code,
+          exchange_rate: j.exchange_rate,
           lines: (data ?? []).map((l) => ({
             account_id: l.account_id,
             debit: l.debit_base,
             credit: l.credit_base,
-            description: l.description,
+            description: l.description ?? "",
           })),
         });
         setOpen(true);

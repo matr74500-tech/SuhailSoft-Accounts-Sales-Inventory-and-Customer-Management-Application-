@@ -406,7 +406,7 @@ function QuickSalePage() {
       toast.success(`تم البيع السريع #${invoiceNumber}`);
       clearAll(true);
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setIsPosting(false);
     }

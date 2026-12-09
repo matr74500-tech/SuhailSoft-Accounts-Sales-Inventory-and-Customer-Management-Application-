@@ -172,16 +172,8 @@ function SalesReturnsPage() {
 
   useEffect(() => {
     Promise.all([
-      supabase
-        .from("customers")
-        .select("*")
-        .eq("active", true as unknown)
-        .order("name"),
-      supabase
-        .from("sales_representatives")
-        .select("*")
-        .eq("active", true as unknown)
-        .order("name"),
+      supabase.from("customers").select("*").eq("active", true).order("name"),
+      supabase.from("sales_representatives").select("*").eq("active", true).order("name"),
       supabase.from("warehouses").select("*").order("name"),
     ]).then(([c, r, w]) => {
       setCustomers(c.data ?? []);
@@ -392,7 +384,7 @@ function SalesReturnsPage() {
       return;
       toast.success("حُفظ كمسودة");
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setIsSaving(false);
     }
@@ -467,7 +459,7 @@ function SalesReturnsPage() {
       printReturn(retId!, retNum!);
       resetForm();
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setIsPosting(false);
     }

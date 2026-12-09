@@ -1,4 +1,11 @@
-type FxRevaluationResult = { account_id: string; code: string | null; currency: string; old_rate: number; new_rate: number; diff: number };
+type FxRevaluationResult = {
+  account_id: string;
+  code: string | null;
+  currency: string;
+  old_rate: number;
+  new_rate: number;
+  diff: number;
+};
 
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -62,7 +69,7 @@ function FxRevaluationPage() {
         const diff = newBase - (bal.net_balance ?? 0);
         if (Math.abs(diff) > 0.01)
           out.push({
-            account_id: bal.account_id,
+            account_id: bal.account_id ?? "",
             code: bal.code ?? null,
             currency: cur.code,
             old_rate: 1,

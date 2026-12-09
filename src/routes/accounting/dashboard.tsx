@@ -64,7 +64,7 @@ function AccountingDashboardPage() {
         ar2 = 0,
         ar3 = 0;
       (inv.data ?? []).forEach((i) => {
-        const days = Math.floor((now - new Date(i.posted_at).getTime()) / 86400000);
+        const days = Math.floor((now - new Date(i.posted_at ?? 0).getTime()) / 86400000);
         const amt = i.total_yer || 0;
         if (days <= 0) ar0 += amt;
         else if (days <= 30) ar1 += amt;

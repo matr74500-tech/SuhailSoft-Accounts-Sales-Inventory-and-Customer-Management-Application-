@@ -33,7 +33,7 @@ export const Route = createFileRoute("/accounting/budget-vs-actual")({
 });
 
 function BudgetVsActualPage() {
-  const [years, setYears] = useState<Tables<"fiscal_years">[]>([]);
+  const [years, setYears] = useState<Database["public"]["Tables"]["fiscal_years"]["Row"][]>([]);
   const [yearId, setYearId] = useState("");
   const [rows, setRows] = useState<Database["public"]["Views"]["v_budget_vs_actual"]["Row"][]>([]);
 
@@ -93,12 +93,12 @@ function BudgetVsActualPage() {
                   <td>{r.period_number ?? "سنوي"}</td>
                   <td>{r.budget_amount}</td>
                   <td>{r.actual_amount}</td>
-                  <td className={r.variance >= 0 ? "text-success" : "text-destructive"}>
-                    {r.variance}
+                  <td className={(r.variance ?? 0) >= 0 ? "text-success" : "text-destructive"}>
+                    {r.variance ?? 0}
                   </td>
                   <td>
-                    {r.budget_amount !== 0
-                      ? ((r.variance / r.budget_amount) * 100).toFixed(1) + "%"
+                    {(r.budget_amount ?? 0) !== 0
+                      ? (((r.variance ?? 0) / (r.budget_amount ?? 0)) * 100).toFixed(1) + "%"
                       : "—"}
                   </td>
                 </tr>

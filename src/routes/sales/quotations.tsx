@@ -346,7 +346,7 @@ function SalesQuotationsPage() {
       toast.success("حُفظ كمسودة");
       loadQuotations();
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setIsSaving(false);
     }
@@ -398,7 +398,7 @@ function SalesQuotationsPage() {
         })),
       });
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
       return;
     }
     await supabase.from("quotations").update({ status: "converted" }).eq("id", quoteId);

@@ -76,7 +76,69 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
-import { formatNumber } from "@/lib/arabic";
+import { formatNumber as formatRequiredNumber } from "@/lib/arabic";
+
+function formatNumber(value: number | null | undefined): string {
+  return formatRequiredNumber(value ?? 0);
+}
+
+type DailyRow = {
+  date: string;
+  invoices: number;
+  qty: number;
+  sales: number;
+  discount: number;
+  tax: number;
+  net: number;
+};
+type ProductRow = {
+  product_id: string;
+  name: string;
+  qty: number;
+  sales: number;
+  avg_price: number;
+};
+type CustomerRow = {
+  customer_id: string;
+  name: string;
+  invoices: number;
+  qty: number;
+  sales: number;
+};
+type RepRow = { rep_id: string; name: string; invoices: number; qty: number; sales: number };
+type WarehouseRow = {
+  warehouse_id: string;
+  name: string;
+  invoices: number;
+  qty: number;
+  sales: number;
+};
+type CategoryRow = { category: string; qty: number; sales: number };
+type ReportRow = {
+  label?: string;
+  value?: string | number;
+  date?: string | null;
+  invoices?: number;
+  qty?: number;
+  sales?: number;
+  discount?: number;
+  tax?: number;
+  net?: number;
+  product_id?: string;
+  name?: string;
+  customer_id?: string;
+  customer?: string | null;
+  rep_id?: string;
+  rep?: string;
+  warehouse_id?: string;
+  warehouse?: string;
+  category?: string;
+  number?: number | null;
+  items?: number;
+  subtotal?: number | null;
+  total?: number | null;
+  avg_price?: number;
+};
 
 export const Route = createFileRoute("/sales/reports")({
   head: () => ({
@@ -134,7 +196,7 @@ function SalesReportsPage() {
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [customers, setCustomers] = useState<Pick<Customer, "id" | "name">[]>([]);
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<unknown[]>([]);
+  const [data, setData] = useState<ReportRow[]>([]);
   const [summary, setSummary] = useState({
     totalInvoices: 0,
     totalQty: 0,
@@ -179,11 +241,11 @@ function SalesReportsPage() {
         .limit(5000);
       if (error) throw error;
 
-      let result: unknown[] = [];
+      let result: ReportRow[] = [];
       const totals = { invoices: 0, qty: 0, sales: 0, discount: 0, tax: 0, net: 0 };
 
       if (reportType === "summary" || reportType === "daily") {
-        const dailyMap = new Map<string, unknown>();
+        const dailyMap = new Map<string, DailyRow>();
         for (const inv of invoices || []) {
           const date = inv.invoice_date ?? inv.created_at.slice(0, 10);
           if (!dailyMap.has(date))
@@ -196,7 +258,7 @@ function SalesReportsPage() {
               tax: 0,
               net: 0,
             });
-          const day = dailyMap.get(date);
+          const day = dailyMap.get(date)!;
           day.invoices++;
           totals.invoices++;
           for (const item of inv.sales_items || []) {
@@ -225,13 +287,13 @@ function SalesReportsPage() {
           result = Array.from(dailyMap.values()).sort((a, b) => b.date.localeCompare(a.date));
         }
       } else if (reportType === "by_product") {
-        const prodMap = new Map<string, unknown>();
+        const prodMap = new Map<string, ProductRow>();
         for (const inv of invoices || []) {
           for (const item of inv.sales_items || []) {
             const key = item.product_id;
             if (!prodMap.has(key))
               prodMap.set(key, { product_id: key, name: "", qty: 0, sales: 0, avg_price: 0 });
-            const p = prodMap.get(key);
+            const p = prodMap.get(key)!;
             p.qty += item.quantity;
             p.sales += item.total_yer || item.quantity * item.unit_price_yer;
           }
@@ -242,11 +304,11 @@ function SalesReportsPage() {
           const prods = (
             (visible ?? []) as unknown as { id: string; name?: string; code?: string }[]
           ).filter((p) => prodMap.has(p.id));
-          for (const p of prods) prodMap.get(p.id).name = `${p.name ?? ""} (${p.code ?? ""})`;
+          for (const p of prods) prodMap.get(p.id)!.name = `${p.name ?? ""} (${p.code ?? ""})`;
         }
         result = Array.from(prodMap.values()).sort((a, b) => b.sales - a.sales);
       } else if (reportType === "by_customer") {
-        const custMap = new Map<string, unknown>();
+        const custMap = new Map<string, CustomerRow>();
         for (const inv of invoices || []) {
           const key = inv.customer_id || "cash";
           if (!custMap.has(key))
@@ -257,7 +319,7 @@ function SalesReportsPage() {
               qty: 0,
               sales: 0,
             });
-          const c = custMap.get(key);
+          const c = custMap.get(key)!;
           c.invoices++;
           for (const item of inv.sales_items || []) {
             c.qty += item.quantity;
@@ -266,7 +328,7 @@ function SalesReportsPage() {
         }
         result = Array.from(custMap.values()).sort((a, b) => b.sales - a.sales);
       } else if (reportType === "by_rep") {
-        const repMap = new Map<string, unknown>();
+        const repMap = new Map<string, RepRow>();
         for (const inv of invoices || []) {
           const key = inv.sales_rep_id || "none";
           const rep = reps.find((r) => r.id === key);
@@ -278,7 +340,7 @@ function SalesReportsPage() {
               qty: 0,
               sales: 0,
             });
-          const r = repMap.get(key);
+          const r = repMap.get(key)!;
           r.invoices++;
           for (const item of inv.sales_items || []) {
             r.qty += item.quantity;
@@ -287,7 +349,7 @@ function SalesReportsPage() {
         }
         result = Array.from(repMap.values()).sort((a, b) => b.sales - a.sales);
       } else if (reportType === "by_warehouse") {
-        const whMap = new Map<string, unknown>();
+        const whMap = new Map<string, WarehouseRow>();
         for (const inv of invoices || []) {
           const key = inv.warehouse_id;
           const wh = warehouses.find((w) => w.id === key);
@@ -299,7 +361,7 @@ function SalesReportsPage() {
               qty: 0,
               sales: 0,
             });
-          const w = whMap.get(key);
+          const w = whMap.get(key)!;
           w.invoices++;
           for (const item of inv.sales_items || []) {
             w.qty += item.quantity;
@@ -308,7 +370,7 @@ function SalesReportsPage() {
         }
         result = Array.from(whMap.values()).sort((a, b) => b.sales - a.sales);
       } else if (reportType === "by_category") {
-        const catMap = new Map<string, unknown>();
+        const catMap = new Map<string, CategoryRow>();
         for (const inv of invoices || []) {
           for (const item of inv.sales_items || []) {
             const cat =
@@ -316,7 +378,7 @@ function SalesReportsPage() {
                 products.find((product) => product.id === item.product_id)?.category_id ?? null,
               ) || "غير مصنف";
             if (!catMap.has(cat)) catMap.set(cat, { category: cat, qty: 0, sales: 0 });
-            const c = catMap.get(cat);
+            const c = catMap.get(cat)!;
             c.qty += item.quantity;
             c.sales += item.total_yer || item.quantity * item.unit_price_yer;
           }
@@ -351,7 +413,7 @@ function SalesReportsPage() {
         topRep: result[0]?.name || "",
       });
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
@@ -715,7 +777,7 @@ function SalesReportsPage() {
                     </TableHeader>
                     <TableBody>
                       {data.map((d) => (
-                        <TableRow key={d.date}>
+                        <TableRow key={d.date ?? ""}>
                           <TableCell>{d.date}</TableCell>
                           <TableCell>{d.invoices}</TableCell>
                           <TableCell>{d.qty}</TableCell>
@@ -760,7 +822,7 @@ function SalesReportsPage() {
                     </TableHeader>
                     <TableBody>
                       {data.slice(0, 100).map((d, i) => (
-                        <TableRow key={d.product_id}>
+                        <TableRow key={d.product_id ?? ""}>
                           <TableCell className="font-medium">{i + 1}</TableCell>
                           <TableCell>{d.name}</TableCell>
                           <TableCell>{d.qty}</TableCell>
@@ -795,7 +857,7 @@ function SalesReportsPage() {
                     </TableHeader>
                     <TableBody>
                       {data.slice(0, 100).map((d, i) => (
-                        <TableRow key={d.customer_id}>
+                        <TableRow key={d.customer_id ?? ""}>
                           <TableCell className="font-medium">{i + 1}</TableCell>
                           <TableCell>{d.name}</TableCell>
                           <TableCell>{d.invoices}</TableCell>
@@ -832,7 +894,7 @@ function SalesReportsPage() {
                     </TableHeader>
                     <TableBody>
                       {data.map((d, i) => (
-                        <TableRow key={d.rep_id}>
+                        <TableRow key={d.rep_id ?? ""}>
                           <TableCell className="font-medium">{i + 1}</TableCell>
                           <TableCell>{d.name}</TableCell>
                           <TableCell>{d.invoices}</TableCell>
@@ -869,7 +931,7 @@ function SalesReportsPage() {
                     </TableHeader>
                     <TableBody>
                       {data.map((d, i) => (
-                        <TableRow key={d.warehouse_id}>
+                        <TableRow key={d.warehouse_id ?? ""}>
                           <TableCell className="font-medium">{i + 1}</TableCell>
                           <TableCell>{d.name}</TableCell>
                           <TableCell>{d.invoices}</TableCell>
@@ -905,7 +967,7 @@ function SalesReportsPage() {
                     </TableHeader>
                     <TableBody>
                       {data.map((d, i) => (
-                        <TableRow key={d.category}>
+                        <TableRow key={d.category ?? ""}>
                           <TableCell className="font-medium">{i + 1}</TableCell>
                           <TableCell>{d.category}</TableCell>
                           <TableCell>{d.qty}</TableCell>
@@ -946,7 +1008,7 @@ function SalesReportsPage() {
                     </TableHeader>
                     <TableBody>
                       {data.slice(0, 200).map((d, i) => (
-                        <TableRow key={d.number}>
+                        <TableRow key={d.number ?? ""}>
                           <TableCell className="font-medium">{i + 1}</TableCell>
                           <TableCell>#${d.number}</TableCell>
                           <TableCell>{d.date}</TableCell>

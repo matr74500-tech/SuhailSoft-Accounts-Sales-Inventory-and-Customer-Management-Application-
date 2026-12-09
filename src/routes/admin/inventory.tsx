@@ -178,7 +178,7 @@ function AdminInventoryPage() {
       setProducts(data ?? []);
       setTotalCount(count ?? 0);
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setLoading(false);
     }
@@ -202,11 +202,11 @@ function AdminInventoryPage() {
         (p.cost || 0) <= 0,
     ).length;
     const zeroStock = products.filter((p) => {
-      const attrs = p.attributes as unknown;
+      const attrs = p.attributes as { stock?: number };
       return (attrs?.stock || 0) <= 0;
     }).length;
     const lowStock = products.filter((p) => {
-      const attrs = p.attributes as unknown;
+      const attrs = p.attributes as { stock?: number };
       return (attrs?.stock || 0) > 0 && (attrs?.stock || 0) <= (p.reorder_level || 10);
     }).length;
     return { total: products.length, missing: withMissing, zeroStock, lowStock };
@@ -294,7 +294,7 @@ function AdminInventoryPage() {
       closeEdit();
       loadData();
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setIsSaving(false);
     }
@@ -307,7 +307,7 @@ function AdminInventoryPage() {
       toast.success("تم الحذف");
       loadData();
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     }
   }
 
@@ -335,7 +335,7 @@ function AdminInventoryPage() {
       setBulkAction("none");
       loadData();
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     }
   }
 
@@ -364,7 +364,7 @@ function AdminInventoryPage() {
       "stock",
     ];
     const rows = data.map((p) => {
-      const attrs = p.attributes as unknown;
+      const attrs = p.attributes as { stock?: number };
       return [
         p.id,
         p.name,
@@ -411,24 +411,24 @@ function AdminInventoryPage() {
     for (let i = 1; i < lines.length; i++) {
       try {
         const values = (lines[i] ?? "").split(",").map((v) => v.replace(/"/g, "").trim());
-        const row: unknown = {};
-        headers.forEach((h, idx) => (row[h] = values[idx]));
+        const row: Record<string, string> = {};
+        headers.forEach((h, idx) => (row[h] = values[idx] ?? ""));
 
         const payload = {
-          name: row.name,
-          code: row.code,
-          barcode: row.barcode || null,
-          custom_barcode: row.custom_barcode || null,
-          unit: row.unit,
-          price: Number(row.price) || 0,
-          cost: Number(row.cost) || 0,
-          price_wholesale: Number(row.price_wholesale) || 0,
-          price_half: Number(row.price_half) || 0,
-          price_bulk: Number(row.price_bulk) || 0,
-          category_id: row.category_id || null,
-          warehouse_id: row.warehouse_id || null,
-          reorder_level: Number(row.reorder_level) || 0,
-          reorder_qty: Number(row.reorder_qty) || 0,
+          name: row["name"] ?? "",
+          code: row["code"] ?? "",
+          barcode: row["barcode"] || null,
+          custom_barcode: row["custom_barcode"] || null,
+          unit: row["unit"] ?? "",
+          price: Number(row["price"]) || 0,
+          cost: Number(row["cost"]) || 0,
+          price_wholesale: Number(row["price_wholesale"]) || 0,
+          price_half: Number(row["price_half"]) || 0,
+          price_bulk: Number(row["price_bulk"]) || 0,
+          category_id: row["category_id"] || null,
+          warehouse_id: row["warehouse_id"] || null,
+          reorder_level: Number(row["reorder_level"]) || 0,
+          reorder_qty: Number(row["reorder_qty"]) || 0,
         };
 
         // السماح بالاستيراد حتى إذا كانت بعض الحقول اختيارية (سيتم تحديثها لاحقاً)
@@ -505,10 +505,18 @@ function AdminInventoryPage() {
               className="hidden"
               id="csv-import"
               ref={(e) => {
-                if (e) (window as unknown).csvImportRef = e;
+                if (e)
+                  (window as Window & { csvImportRef?: HTMLInputElement | null }).csvImportRef = e;
               }}
             />
-            <Button variant="outline" onClick={() => (window as unknown).csvImportRef?.click()}>
+            <Button
+              variant="outline"
+              onClick={() =>
+                (
+                  window as Window & { csvImportRef?: HTMLInputElement | null }
+                ).csvImportRef?.click()
+              }
+            >
               <Upload className="h-4 w-4 mr-1" /> استيراد CSV
             </Button>
             <Button
@@ -713,7 +721,7 @@ function AdminInventoryPage() {
                       </TableRow>
                     ) : (
                       filteredProducts.map((p, idx) => {
-                        const attrs = p.attributes as unknown;
+                        const attrs = p.attributes as { stock?: number };
                         const stock = attrs?.stock || 0;
                         const missing = checkMissing(p);
                         const isLow = stock > 0 && stock <= (p.reorder_level || 10);
@@ -949,7 +957,7 @@ function AdminInventoryPage() {
                           ? "0.01"
                           : "1"
                       }
-                      value={(editingProduct as unknown)?.[field.key] || ""}
+                      value={String(editingProduct?.[field.key] || "").valueOf()}
                       onChange={(e) =>
                         setEditingProduct((current) =>
                           current ? { ...current, [field.key]: e.target.value } : current,

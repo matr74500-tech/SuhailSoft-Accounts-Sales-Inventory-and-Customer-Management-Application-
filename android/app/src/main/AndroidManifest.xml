@@ -33,11 +33,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Barcode scanner intent filter -->
-        <activity android:name="com.getcapacitor.community.barcodescanner.BarcodeScannerActivity"
-            android:exported="true" />
-
     </application>
 
 </manifest>

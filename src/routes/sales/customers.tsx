@@ -179,7 +179,7 @@ function SalesCustomersPage() {
   }
   function openEdit(c: Customer) {
     setEditingCustomer(c);
-    setForm(c as unknown);
+    setForm(c as typeof formState);
     setShowForm(true);
   }
   function openView(c: Customer) {
@@ -223,7 +223,7 @@ function SalesCustomersPage() {
       setShowForm(false);
       loadData();
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setIsSaving(false);
     }
@@ -237,7 +237,7 @@ function SalesCustomersPage() {
       toast.success("تم تعطيل العميل");
       loadData();
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     }
   }
 
@@ -593,7 +593,9 @@ function SalesCustomersPage() {
                 <Label>النوع</Label>
                 <Select
                   value={form.customer_type}
-                  onValueChange={(v) => setForm({ ...form, customer_type: v as unknown })}
+                  onValueChange={(v) =>
+                    setForm({ ...form, customer_type: v as (typeof formState)["customer_type"] })
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />

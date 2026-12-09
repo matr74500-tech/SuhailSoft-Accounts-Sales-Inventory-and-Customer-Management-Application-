@@ -108,6 +108,8 @@ type Voucher = Tables<"vouchers"> & {
   payee?: string | null;
 };
 
+type DocumentRow = Record<string, unknown> & { id: string; is_backdated?: boolean };
+
 type DocTab = "sales" | "returns" | "receipts" | "payments";
 
 const ALL_COLUMNS = {
@@ -161,7 +163,7 @@ function DocumentsReviewPage() {
   const { canAction } = useAuth();
   const [tab, setTab] = useState<DocTab>("sales");
   const [loading, setLoading] = useState(false);
-  const [data, setData] = useState<Record<DocTab, unknown[]>>({
+  const [data, setData] = useState<Record<DocTab, DocumentRow[]>>({
     sales: [],
     returns: [],
     receipts: [],
@@ -238,13 +240,16 @@ function DocumentsReviewPage() {
           display_number: row.number?.toString() ?? "",
           document_date: row.created_at?.slice(0, 10) ?? "",
           is_backdated: false,
-          customer_name: row.customer_name ?? row.payee ?? "",
+          customer_name:
+            (row as unknown as { customer_name?: string | null }).customer_name ??
+            (row as unknown as { payee?: string | null }).payee ??
+            "",
         }));
 
         setData((prev) => ({ ...prev, [tabName]: transformedRows }));
         setTotalCount((prev) => ({ ...prev, [tabName]: count ?? 0 }));
       } catch (e: unknown) {
-        toast.error(e.message || "تعذر التحميل");
+        toast.error((e instanceof Error ? e.message : String(e)) || "تعذر التحميل");
       } finally {
         setLoading(false);
       }
@@ -276,9 +281,9 @@ function DocumentsReviewPage() {
   const summary = useMemo(() => {
     return {
       count: currentCount,
-      total: currentData.reduce((s, r) => s + Number(r.total_yer ?? r.amount ?? 0), 0),
-      drafts: currentData.filter((r) => r.status === "draft").length,
-      posted: currentData.filter((r) => r.status === "posted").length,
+      total: currentData.reduce((s, r) => s + Number(r["total_yer"] ?? r["amount"] ?? 0), 0),
+      drafts: currentData.filter((r) => r["status"] === "draft").length,
+      posted: currentData.filter((r) => r["status"] === "posted").length,
     };
   }, [currentData, currentCount]);
 
@@ -324,7 +329,7 @@ function DocumentsReviewPage() {
           });
         }
       } catch (e: unknown) {
-        toast.error(`فشل ترحيل ${id}: ${e.message}`);
+        toast.error(`فشل ترحيل ${id}: ${e instanceof Error ? e.message : String(e)}`);
       }
     }
     toast.success(`تم ترحيل ${selectedRows.size} مستند`);
@@ -349,9 +354,13 @@ function DocumentsReviewPage() {
       columns.map((c) => {
         if (c === "select") return "";
         let val = r[c];
-        if (c === "created_at" || c === "document_date") val = val?.slice(0, 10);
+        if (c === "created_at" || c === "document_date")
+          val = typeof val === "string" ? val.slice(0, 10) : "";
         if (c === "total_yer" || c === "amount") val = Number(val || 0).toLocaleString("ar-YE");
-        if (c === "status") return STATUS_BADGE[val] || val;
+        if (c === "status") {
+          const status = typeof val === "string" ? val : "";
+          return STATUS_BADGE[status] || status;
+        }
         return val ?? "";
       }),
     );
@@ -383,13 +392,17 @@ function DocumentsReviewPage() {
     setPage(0);
   }
 
-  function Cell({ row, colKey }: { row: unknown; colKey: string }) {
+  function Cell({ row, colKey }: { row: DocumentRow; colKey: string }) {
     const val = row[colKey];
     switch (colKey) {
       case "select":
         return <Checkbox checked={isSelected(row.id)} onCheckedChange={(e) => toggleRow(row.id)} />;
       case "status":
-        return <Badge variant={STATUS_BADGE[val] || "secondary"}>{val}</Badge>;
+        return (
+          <Badge variant={STATUS_BADGE[typeof val === "string" ? val : ""] || "secondary"}>
+            {String(val ?? "")}
+          </Badge>
+        );
       case "total_yer":
       case "amount":
         return (
@@ -397,7 +410,7 @@ function DocumentsReviewPage() {
         );
       case "created_at":
       case "document_date":
-        return val ? val.slice(0, 10) : "—";
+        return typeof val === "string" && val ? val.slice(0, 10) : "—";
       case "kind":
         return <Badge variant="outline">{val === "receipt" ? "قبض" : "صرف"}</Badge>;
       case "is_backdated":
@@ -407,7 +420,7 @@ function DocumentsReviewPage() {
           </Badge>
         ) : null;
       default:
-        return <span>{val ?? "—"}</span>;
+        return <span>{val == null ? "—" : String(val)}</span>;
     }
   }
 
@@ -542,7 +555,7 @@ function DocumentsReviewPage() {
               <Select
                 value={dateMode}
                 onValueChange={(v) => {
-                  setDateMode(v as unknown);
+                  setDateMode(v as "doc" | "created");
                   setPage(0);
                 }}
               >
@@ -795,7 +808,7 @@ function DocumentTable({
   onBulkPrint,
 }: {
   tab: DocTab;
-  rows: unknown[];
+  rows: DocumentRow[];
   columns: { key: string; label: string; width: string }[];
   loading: boolean;
   onSort: (key: string) => void;
@@ -907,12 +920,12 @@ function DocumentTable({
   );
 }
 
-function Cell({ row, colKey }: { row: unknown; colKey: string }) {
+function Cell({ row, colKey }: { row: DocumentRow; colKey: string }) {
   const val = row[colKey];
   switch (colKey) {
     case "status": {
       const variant = typeof val === "string" ? (STATUS_BADGE[val] ?? "secondary") : "secondary";
-      return <Badge variant={variant}>{val}</Badge>;
+      return <Badge variant={variant}>{String(val ?? "")}</Badge>;
     }
     case "total_yer":
     case "amount":
@@ -921,7 +934,7 @@ function Cell({ row, colKey }: { row: unknown; colKey: string }) {
       );
     case "created_at":
     case "document_date":
-      return val ? val.slice(0, 10) : "—";
+      return typeof val === "string" && val ? val.slice(0, 10) : "—";
     case "kind":
       return <Badge variant="outline">{val === "receipt" ? "قبض" : "صرف"}</Badge>;
     case "is_backdated":
@@ -931,6 +944,6 @@ function Cell({ row, colKey }: { row: unknown; colKey: string }) {
         </Badge>
       ) : null;
     default:
-      return <span>{val ?? "—"}</span>;
+      return <span>{val == null ? "—" : String(val)}</span>;
   }
 }

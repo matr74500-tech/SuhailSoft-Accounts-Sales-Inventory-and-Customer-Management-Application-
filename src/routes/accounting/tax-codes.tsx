@@ -1,3 +1,5 @@
+type AccountOption = { id: string; code: string; name_ar: string };
+
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -40,7 +42,7 @@ export const Route = createFileRoute("/accounting/tax-codes")({
 
 function TaxCodesPage() {
   const [codes, setCodes] = useState<Tables<"tax_codes">[]>([]);
-  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
+  const [accounts, setAccounts] = useState<AccountOption[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Tables<"tax_codes"> | null>(null);
   const [form, setForm] = useState({

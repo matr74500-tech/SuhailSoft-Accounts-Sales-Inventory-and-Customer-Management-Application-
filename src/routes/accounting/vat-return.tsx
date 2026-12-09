@@ -1,3 +1,14 @@
+type VatReturnData = {
+  period_from: string;
+  period_to: string;
+  sales_vatable: number;
+  sales_exempt: number;
+  output_tax: number;
+  purchases_vatable: number;
+  input_tax: number;
+  net_tax_due: number;
+};
+
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -39,7 +50,7 @@ function VatReturnPage() {
   const [periods, setPeriods] = useState<Tables<"fiscal_periods">[]>([]);
   const [yearId, setYearId] = useState("");
   const [periodId, setPeriodId] = useState("");
-  const [data, setData] = useState<unknown>(null);
+  const [data, setData] = useState<VatReturnData | null>(null);
 
   useEffect(() => {
     supabase

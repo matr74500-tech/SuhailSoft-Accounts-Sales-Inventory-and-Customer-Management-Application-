@@ -1,4 +1,11 @@
-type BalanceRow = { id: string; code: string; name_ar: string; account_type: string; amount: number };
+type BalanceRow = {
+  id: string;
+  code: string;
+  name_ar: string;
+  account_type: string;
+  balance?: number;
+  amount?: number;
+};
 
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";

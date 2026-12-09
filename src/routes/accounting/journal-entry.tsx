@@ -1,3 +1,11 @@
+type AccountOption = {
+  id: string;
+  code: string;
+  name_ar: string;
+  is_group?: boolean;
+  is_active?: boolean;
+};
+
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -33,7 +41,7 @@ function JournalEntryPage() {
   const [lines, setLines] = useState<Line[]>([
     { account_id: "", debit: 0, credit: 0, description: "" },
   ]);
-  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
+  const [accounts, setAccounts] = useState<AccountOption[]>([]);
 
   useState(() => {
     supabase

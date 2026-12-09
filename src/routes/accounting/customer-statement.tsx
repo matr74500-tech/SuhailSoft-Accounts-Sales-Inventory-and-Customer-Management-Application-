@@ -1,4 +1,10 @@
-type CustomerStatementRow = { date: string | null; ref: string; debit: number; credit: number; balance: number };
+type CustomerStatementRow = {
+  date: string | null;
+  ref: string;
+  debit: number;
+  credit: number;
+  balance: number;
+};
 
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";

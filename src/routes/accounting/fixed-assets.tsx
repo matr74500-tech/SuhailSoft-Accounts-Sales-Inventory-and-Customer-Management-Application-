@@ -1,3 +1,5 @@
+type AccountOption = { id: string; code: string; name_ar: string };
+
 import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
@@ -50,7 +52,7 @@ function FixedAssetsPage() {
     useful_life_months: 60,
     purchased_at: new Date().toISOString().slice(0, 10),
   });
-  const [accounts, setAccounts] = useState<Tables<"accounts">[]>([]);
+  const [accounts, setAccounts] = useState<AccountOption[]>([]);
 
   useEffect(() => {
     supabase

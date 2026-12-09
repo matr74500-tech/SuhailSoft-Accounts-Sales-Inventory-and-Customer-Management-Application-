@@ -30,7 +30,7 @@ export const Route = createFileRoute("/accounting/exchange-rates")({
 
 function ExchangeRatesPage() {
   const [rates, setRates] = useState<Tables<"exchange_rates">[]>([]);
-  const [currencies, setCurrencies] = useState<Tables<"currencies">[]>([]);
+  const [currencies, setCurrencies] = useState<{ code: string; name_ar: string }[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Tables<"exchange_rates"> | null>(null);
   const [form, setForm] = useState({
@@ -73,11 +73,11 @@ function ExchangeRatesPage() {
   function edit(r: Tables<"exchange_rates">) {
     setEditing(r);
     setForm({
-      from_currency: r.from_currency,
-      to_currency: r.to_currency,
-      rate: r.rate,
-      rate_date: r.rate_date,
-      source: r.source,
+      from_currency: r.from_currency ?? "",
+      to_currency: r.to_currency ?? "YER",
+      rate: r.rate ?? 1,
+      rate_date: r.rate_date ?? new Date().toISOString().slice(0, 10),
+      source: r.source ?? "",
     });
     setOpen(true);
   }

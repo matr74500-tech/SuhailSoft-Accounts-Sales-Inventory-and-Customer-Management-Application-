@@ -375,7 +375,7 @@ function SalesOrdersPage() {
       toast.success("حُفظ كمسودة");
       loadOrders();
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
     } finally {
       setIsSaving(false);
     }
@@ -429,7 +429,7 @@ function SalesOrdersPage() {
         })),
       });
     } catch (e: unknown) {
-      toast.error(e.message);
+      toast.error(e instanceof Error ? e.message : String(e));
       return;
     }
     await supabase.from("sales_orders").update({ status: "invoiced" }).eq("id", orderId);
