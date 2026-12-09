@@ -11,7 +11,10 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "build:apk": "vite build && npx cap sync android && cd android && ./gradlew assembleDebug --stacktrace",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
   },
   "overrides": {
     "rolldown": "1.2.1",
