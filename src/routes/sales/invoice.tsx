@@ -665,26 +665,28 @@ function SalesInvoicePage() {
                               <div className="text-xs text-muted-foreground">{item.note}</div>
                             )}
                           </TableCell>
-                           <TableCell>
-                             <Select
-                               value={item.unitName}
-                               onValueChange={(v) => {
-                                 updateLine(item.id, { unitName: v });
-                               }}
-                             >
-                               <SelectTrigger className="w-full h-8 text-xs">
-                                 <SelectValue />
-                               </SelectTrigger>
-                               <SelectContent>
-                                 <SelectItem value={item.product.unit}>{item.product.unit}</SelectItem>
-                                 {units.map((u) => (
-                                   <SelectItem key={u.id} value={u.name}>
-                                     {u.name}
-                                   </SelectItem>
-                                 ))}
-                               </SelectContent>
-                             </Select>
-                           </TableCell>
+                          <TableCell>
+                            <Select
+                              value={item.unitName}
+                              onValueChange={(v) => {
+                                updateLine(item.id, { unitName: v });
+                              }}
+                            >
+                              <SelectTrigger className="w-full h-8 text-xs">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value={item.product.unit}>
+                                  {item.product.unit}
+                                </SelectItem>
+                                {units.map((u) => (
+                                  <SelectItem key={u.id} value={u.name}>
+                                    {u.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
                           <TableCell>
                             <Input
                               type="number"
@@ -700,42 +702,43 @@ function SalesInvoicePage() {
                               className="w-full min-w-20 text-center font-bold tabular-nums"
                             />
                           </TableCell>
-                           <TableCell>
-                             <div className="space-y-1">
-                               <Select
-                                 value={item.tier}
-                                 onValueChange={(v) => {
-                                   const newTier = v as PriceKey;
-                                   const newPrice = getPriceByKey(item.product, newTier) ?? item.price;
-                                   updateLine(item.id, { tier: newTier, price: newPrice });
-                                   recalcLine({ ...item, tier: newTier, price: newPrice });
-                                 }}
-                               >
-                                 <SelectTrigger className="w-full h-8 text-xs">
-                                   <SelectValue />
-                                 </SelectTrigger>
-                                 <SelectContent>
-                                   {PRICE_TIERS.map((t) => (
-                                     <SelectItem key={t.key} value={t.key}>
-                                       {t.label}
-                                     </SelectItem>
-                                   ))}
-                                 </SelectContent>
-                               </Select>
-                               <Input
-                                 type="number"
-                                 step="0.01"
-                                 aria-label={`سعر الوحدة ${item.product.name}`}
-                                 value={item.price}
-                                 onChange={(e) => {
-                                   const n = Number(e.target.value) || 0;
-                                   updateLine(item.id, { price: n });
-                                   recalcLine({ ...item, price: n });
-                                 }}
-                                 className="w-full min-w-20 text-center font-bold tabular-nums"
-                               />
-                             </div>
-                           </TableCell>
+                          <TableCell>
+                            <div className="space-y-1">
+                              <Select
+                                value={item.tier}
+                                onValueChange={(v) => {
+                                  const newTier = v as PriceKey;
+                                  const newPrice =
+                                    getPriceByKey(item.product, newTier) ?? item.price;
+                                  updateLine(item.id, { tier: newTier, price: newPrice });
+                                  recalcLine({ ...item, tier: newTier, price: newPrice });
+                                }}
+                              >
+                                <SelectTrigger className="w-full h-8 text-xs">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {PRICE_TIERS.map((t) => (
+                                    <SelectItem key={t.key} value={t.key}>
+                                      {t.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <Input
+                                type="number"
+                                step="0.01"
+                                aria-label={`سعر الوحدة ${item.product.name}`}
+                                value={item.price}
+                                onChange={(e) => {
+                                  const n = Number(e.target.value) || 0;
+                                  updateLine(item.id, { price: n });
+                                  recalcLine({ ...item, price: n });
+                                }}
+                                className="w-full min-w-20 text-center font-bold tabular-nums"
+                              />
+                            </div>
+                          </TableCell>
                           <TableCell>
                             <Input
                               type="number"
