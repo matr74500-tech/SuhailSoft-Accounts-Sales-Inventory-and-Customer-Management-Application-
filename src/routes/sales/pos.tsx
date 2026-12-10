@@ -160,7 +160,8 @@ function POSPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [selectedWarehouse, setSelectedWarehouse] = useState<string>("");
-  const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "wallet" | "credit">("cash");
+  const [paymentMethod, setPaymentMethod] = useState<string>("cash");
+  const [walletOptions, setWalletOptions] = useState<{ id: string; name: string }[]>([]);
   const [taxRate, setTaxRate] = useState(15);
   const [receivedAmount, setReceivedAmount] = useState(0);
   const [showPayment, setShowPayment] = useState(false);
@@ -244,8 +245,18 @@ function POSPage() {
     if (data?.[0]) setSelectedWarehouse(data[0].id);
   }
 
+  async function loadWallets() {
+    const { data } = await supabase
+      .from("wallets_" as never)
+      .select("id,name")
+      .eq("is_active", true)
+      .order("name");
+    setWalletOptions((data ?? []) as unknown[] as { id: string; name: string }[]);
+  }
+
   useEffect(() => {
-    loadWarehouses();
+    void loadWarehouses();
+    void loadWallets();
   }, []);
 
   function addToCart(product: Product, quantity = 1, priceOverride?: number) {
@@ -884,7 +895,16 @@ function POSPage() {
                 <div className="space-y-3">
                   <Label>طريقة الدفع</Label>
                   <div className="grid grid-cols-2 gap-2">
-                    {PAYMENT_METHODS.map((m) => (
+                    {[
+                      ...PAYMENT_METHODS,
+                      ...walletOptions.map((w) => ({
+                        id: w.name,
+                        name: w.name,
+                        icon: Smartphone,
+                        color: "",
+                        text: "",
+                      })),
+                    ].map((m) => (
                       <Button
                         key={m.id}
                         variant={paymentMethod === m.id ? "default" : "outline"}

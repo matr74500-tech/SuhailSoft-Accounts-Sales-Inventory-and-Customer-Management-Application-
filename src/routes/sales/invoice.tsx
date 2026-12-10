@@ -151,6 +151,7 @@ function SalesInvoicePage() {
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().slice(0, 10));
   const [dueDate, setDueDate] = useState("");
   const [paymentTerms, setPaymentTerms] = useState("cash");
+  const [walletOptions, setWalletOptions] = useState<{ id: string; name: string }[]>([]);
   const [currency, setCurrency] = useState("YER");
   const [exchangeRate, setExchangeRate] = useState(1);
   const [notes, setNotes] = useState("");
@@ -179,6 +180,17 @@ function SalesInvoicePage() {
       setWarehouses(w.data ?? []);
       if (w.data?.[0]) setSelectedWarehouse(w.data[0].id);
     });
+  }, []);
+
+  useEffect(() => {
+    void supabase
+      .from("wallets_" as never)
+      .select("id,name")
+      .eq("is_active", true)
+      .order("name")
+      .then(({ data }) => {
+        setWalletOptions((data ?? []) as unknown[] as { id: string; name: string }[]);
+      });
   }, []);
 
   const totals = useMemo(() => {
@@ -657,6 +669,11 @@ function SalesInvoicePage() {
                       <SelectItem value="credit">آجل</SelectItem>
                       <SelectItem value="card">بطاقة</SelectItem>
                       <SelectItem value="wallet">محفظة</SelectItem>
+                      {walletOptions.map((w) => (
+                        <SelectItem key={w.id} value={w.name}>
+                          {w.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
