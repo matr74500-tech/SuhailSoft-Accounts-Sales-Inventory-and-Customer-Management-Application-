@@ -8,6 +8,7 @@ export function BarcodeScanner({ onDetected }: { onDetected: (code: string) => v
   const [error, setError] = useState<string | null>(null);
   const idRef = useRef(`scanner-${Math.random().toString(36).slice(2)}`);
   const onDetectedRef = useRef(onDetected);
+  const lastScanRef = useRef<{ code: string; at: number } | null>(null);
 
   useEffect(() => {
     onDetectedRef.current = onDetected;
@@ -15,48 +16,74 @@ export function BarcodeScanner({ onDetected }: { onDetected: (code: string) => v
 
   useEffect(() => {
     if (!open) return;
-    let scanner: { stop: () => Promise<void>; clear: () => void } | null = null;
+    type Scanner = {
+      start: (
+        camera: { facingMode: string },
+        config: { fps: number; qrbox: { width: number; height: number } },
+        onDecode: (text: string) => void,
+        onError: () => void,
+      ) => Promise<unknown>;
+      stop: () => Promise<void>;
+      clear: () => void;
+      isScanning: boolean;
+    };
+    let scanner: Scanner | null = null;
     let cancelled = false;
     setError(null);
+
+    async function stopScanner(s: Scanner) {
+      try {
+        if (s.isScanning) await s.stop();
+      } catch {
+        // scanner already stopped or never started
+      }
+      try {
+        s.clear();
+      } catch {
+        // scanner already cleared
+      }
+    }
+
     (async () => {
       try {
         const { Html5Qrcode } = await import("html5-qrcode");
         await new Promise((r) => setTimeout(r, 50));
         if (cancelled) return;
-        const s = new Html5Qrcode(idRef.current);
+        const s = new Html5Qrcode(idRef.current) as unknown as Scanner;
         scanner = s;
         await s.start(
           { facingMode: "environment" },
           { fps: 10, qrbox: { width: 260, height: 140 } },
           (text) => {
-            onDetectedRef.current(text);
+            if (cancelled) return;
+            const code = text.trim();
+            if (!code) return;
+            const now = Date.now();
+            if (lastScanRef.current?.code === code && now - lastScanRef.current.at < 1000) return;
+            lastScanRef.current = { code, at: now };
+            onDetectedRef.current(code);
             setOpen(false);
           },
           () => {},
         );
-        if (cancelled && s.isScanning)
-          s.stop()
-            .then(() => s.clear())
-            .catch(() => {});
-      } catch {
-        if (!cancelled) setError("تعذر تشغيل الكاميرا. تأكد من منح إذن الكاميرا.");
+        if (cancelled) await stopScanner(s);
+      } catch (e) {
+        if (cancelled) return;
+        const name = e instanceof Error ? e.name : "";
+        const message = e instanceof Error ? e.message : String(e);
+        const denied =
+          name === "NotAllowedError" || /NotAllowedError|denied|Permission/i.test(message);
+        setError(
+          denied
+            ? "تم رفض إذن الكاميرا. الرجاء السماح بالوصول للكاميرا من إعدادات المتصفح ثم إعادة المحاولة."
+            : "تعذر تشغيل الكاميرا. الرجاء السماح بالوصول للكاميرا، والتأكد من عدم استخدامها من تطبيق آخر.",
+        );
       }
     })();
     return () => {
       cancelled = true;
-      const s = scanner as (typeof scanner & { isScanning?: boolean }) | null;
-      if (!s) return;
-      try {
-        if (s.isScanning) {
-          s.stop()
-            .then(() => s.clear())
-            .catch(() => {});
-        } else {
-          s.clear();
-        }
-      } catch {
-        // scanner already stopped or never started
-      }
+      if (scanner) void stopScanner(scanner);
+      scanner = null;
     };
   }, [open]);
 

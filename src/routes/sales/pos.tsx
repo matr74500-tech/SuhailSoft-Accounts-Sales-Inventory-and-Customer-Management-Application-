@@ -161,6 +161,7 @@ function POSPage() {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [selectedWarehouse, setSelectedWarehouse] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "wallet" | "credit">("cash");
+  const [taxRate, setTaxRate] = useState(15);
   const [receivedAmount, setReceivedAmount] = useState(0);
   const [showPayment, setShowPayment] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -220,7 +221,14 @@ function POSPage() {
     const tax = cart.reduce((s, i) => s + (i.lineTaxYER || 0), 0);
     const total = taxable + tax;
     return { subtotal, discount, taxable, tax, total };
-  }, [cart]);
+  }, [cart, taxRate]);
+
+  useEffect(() => {
+    setCart(cart.map((item) => ({
+      ...item,
+      lineTaxYER: Math.round(item.price * item.qty * (taxRate / 100) * 100) / 100,
+    })));
+  }, [taxRate]);
 
   const change = receivedAmount - totals.total;
 
