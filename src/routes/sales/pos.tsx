@@ -445,7 +445,10 @@ function POSPage() {
 
   function printReceipt(invoiceId: string, number: string) {
     const win = window.open("", "_blank", "width=320,height=600");
-    if (!win) return;
+    if (!win) {
+      toast.error("تعذر فتح نافذة الطباعة؛ السماح بالنوافذ المنبثقة لهذا الموقع");
+      return;
+    }
     win.document.write(`
       <html dir="rtl"><head><meta charset="UTF-8"><style>
         body{font-family:monospace;font-size:12px;padding:10px;margin:0}

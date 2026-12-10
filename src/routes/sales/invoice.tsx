@@ -105,6 +105,8 @@ type CartItem = {
   note: string;
 };
 
+type SplitPayment = { id: string; method: string; amount: number };
+
 type HeldInvoice = {
   id: string;
   createdAt: string;
@@ -152,6 +154,8 @@ function SalesInvoicePage() {
   const [dueDate, setDueDate] = useState("");
   const [paymentTerms, setPaymentTerms] = useState("cash");
   const [walletOptions, setWalletOptions] = useState<{ id: string; name: string }[]>([]);
+  const [splitMode, setSplitMode] = useState(false);
+  const [splitPayments, setSplitPayments] = useState<SplitPayment[]>([]);
   const [currency, setCurrency] = useState("YER");
   const [exchangeRate, setExchangeRate] = useState(1);
   const [notes, setNotes] = useState("");
@@ -201,6 +205,10 @@ function SalesInvoicePage() {
     const total = taxable + tax;
     return { subtotal, discount, taxable, tax, total };
   }, [cart, taxRate]);
+
+  const splitTotal = splitPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const splitRemaining = Math.round((totals.total - splitTotal) * 100) / 100;
+  const splitBalanced = Math.abs(splitRemaining) < 0.01;
 
   async function addToCart(product: Product) {
     const stock = qty(product.id, selectedWarehouse);
@@ -266,8 +274,8 @@ function SalesInvoicePage() {
       customerName: selectedCustomer?.name ?? "نقدي",
       warehouseId: selectedWarehouse,
       currencyCode: currency,
-      paymentMethod: paymentTerms,
-      onCredit: paymentTerms !== "cash",
+      paymentMethod: splitMode ? "mixed" : paymentTerms,
+      onCredit: splitMode ? false : paymentTerms !== "cash",
       headerTaxYer: totals.tax,
       notes: [
         notes,
@@ -319,7 +327,11 @@ function SalesInvoicePage() {
       toast.error("اختر مستودع");
       return;
     }
-    if (!selectedCustomer && paymentTerms !== "cash") {
+    if (splitMode && !splitBalanced) {
+      toast.error(`أكمل المدفوعات؛ المتبقي ${splitRemaining.toFixed(2)}`);
+      return;
+    }
+    if (!selectedCustomer && (splitMode || paymentTerms !== "cash")) {
       if (!confirm("لا يوجد عميل. المتابعة كبيع نقدي؟")) return;
     }
     setIsPosting(true);
@@ -327,7 +339,18 @@ function SalesInvoicePage() {
       const saved = await persistDraft();
       const invId = saved.id;
       const invNum = saved.number;
-      const posted = await postSaleDocument(invId);
+      const posted = await postSaleDocument(
+        invId,
+        splitMode
+          ? splitPayments
+              .filter((p) => Number(p.amount) > 0)
+              .map((p) => ({
+                payment_method: p.method,
+                amount: Number(p.amount) || 0,
+                wallet_id: walletOptions.find((w) => w.name === p.method)?.id ?? "",
+              }))
+          : undefined,
+      );
       if (posted === "queued") toast.info("لا يوجد اتصال؛ سيُرحَّل البيع عند عودة الاتصال");
       toast.success(`تم الترحيل - فاتورة #${invNum}`);
       printInvoice(invId!, invNum!);
@@ -422,6 +445,17 @@ function SalesInvoicePage() {
           <tr><td>الضريبة (${taxRate}%)</td><td>${totals.tax.toFixed(2)}</td></tr>
           <tr class="total-row"><td>الإجمالي</td><td>${totals.total.toFixed(2)}</td></tr>
         </table>
+        ${
+          splitMode
+            ? `<table class="totals"><tr><td colspan="2" class="total-row">الدفع المتعدد</td></tr>${splitPayments
+                .filter((p) => Number(p.amount) > 0)
+                .map(
+                  (p) =>
+                    `<tr><td>${p.method}</td><td>${(Number(p.amount) || 0).toFixed(2)}</td></tr>`,
+                )
+                .join("")}</table>`
+            : ""
+        }
         ${notes ? `<div><b>ملاحظات:</b> ${notes}</div>` : ""}
         <script>window.onload=()=>{window.print()}</script>
       </body></html>
@@ -479,6 +513,8 @@ function SalesInvoicePage() {
 
   function resetForm() {
     setCart([]);
+    setSplitMode(false);
+    setSplitPayments([]);
     setSelectedCustomer(null);
     setSelectedRep("");
     setInvoiceDate(new Date().toISOString().slice(0, 10));
@@ -677,6 +713,94 @@ function SalesInvoicePage() {
                     </SelectContent>
                   </Select>
                 </div>
+                <div>
+                  <Button
+                    variant={splitMode ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => {
+                      setSplitMode((v) => !v);
+                      if (splitPayments.length === 0) {
+                        setSplitPayments([
+                          { id: crypto.randomUUID(), method: "cash", amount: 0 },
+                          { id: crypto.randomUUID(), method: "card", amount: 0 },
+                        ]);
+                      }
+                    }}
+                  >
+                    الدفع المتعدد
+                  </Button>
+                </div>
+                {splitMode && (
+                  <div className="space-y-2 rounded-lg border p-2 md:col-span-2">
+                    {splitPayments.map((p) => (
+                      <div key={p.id} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+                        <Select
+                          value={p.method}
+                          onValueChange={(value) =>
+                            setSplitPayments((rows) =>
+                              rows.map((r) => (r.id === p.id ? { ...r, method: value } : r)),
+                            )
+                          }
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {[
+                              { id: "cash", name: "نقدي" },
+                              { id: "card", name: "بطاقة" },
+                              { id: "wallet", name: "محفظة" },
+                              ...walletOptions.map((w) => ({ id: w.name, name: w.name })),
+                            ].map((m) => (
+                              <SelectItem key={m.id} value={m.id}>
+                                {m.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.1"
+                          value={p.amount}
+                          onChange={(e) =>
+                            setSplitPayments((rows) =>
+                              rows.map((r) =>
+                                r.id === p.id ? { ...r, amount: Number(e.target.value) || 0 } : r,
+                              ),
+                            )
+                          }
+                        />
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() =>
+                            setSplitPayments((rows) => rows.filter((r) => r.id !== p.id))
+                          }
+                          disabled={splitPayments.length <= 1}
+                        >
+                          حذف
+                        </Button>
+                      </div>
+                    ))}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() =>
+                        setSplitPayments((rows) => [
+                          ...rows,
+                          { id: crypto.randomUUID(), method: "cash", amount: 0 },
+                        ])
+                      }
+                    >
+                      إضافة طريقة دفع
+                    </Button>
+                    <div className={splitBalanced ? "text-success" : "text-destructive"}>
+                      المدفوع {splitTotal.toFixed(2)} · الإجمالي {totals.total.toFixed(2)} · المتبقي{" "}
+                      {splitRemaining.toFixed(2)}
+                    </div>
+                  </div>
+                )}
                 <div>
                   <Label htmlFor="invoice-field-7">العملة</Label>
                   <Select value={currency} onValueChange={setCurrency}>
@@ -976,7 +1100,7 @@ function SalesInvoicePage() {
               <Button
                 className="w-full min-h-14 bg-success text-success-foreground hover:bg-success/90"
                 onClick={postAndPrint}
-                disabled={isPosting || !cart.length}
+                disabled={isPosting || !cart.length || (splitMode && !splitBalanced)}
               >
                 <CheckCircle2 />
                 {isPosting ? "جارٍ الترحيل…" : "ترحيل الفاتورة وطباعة"}

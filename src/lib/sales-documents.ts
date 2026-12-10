@@ -151,7 +151,7 @@ export async function postSaleDocument(
   if (payments?.length) {
     const args = { _id: id, _payments: payments, _operation_id: operationId };
     if (typeof navigator !== "undefined" && !navigator.onLine) {
-      await enqueueRpc({ id: operationId, name: "post_sale_offline", args });
+      await enqueueRpc({ id: operationId, name: "post_sale_with_payments", args });
       return "queued";
     }
     const { error } = await supabase.rpc("post_sale_with_payments" as never, args as never);
