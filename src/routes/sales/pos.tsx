@@ -221,13 +221,20 @@ function POSPage() {
     const tax = cart.reduce((s, i) => s + (i.lineTaxYER || 0), 0);
     const total = taxable + tax;
     return { subtotal, discount, taxable, tax, total };
-  }, [cart, taxRate]);
+  }, [cart]);
 
   useEffect(() => {
-    setCart(cart.map((item) => ({
-      ...item,
-      lineTaxYER: Math.round(item.price * item.qty * (taxRate / 100) * 100) / 100,
-    })));
+    setCart((c) =>
+      c.map((item) => ({
+        ...item,
+        lineTaxYER:
+          Math.round(
+            Math.max(0, item.price * item.qty - (item.lineDiscountYER || 0)) *
+              (taxRate / 100) *
+              100,
+          ) / 100,
+      })),
+    );
   }, [taxRate]);
 
   const change = receivedAmount - totals.total;
@@ -274,7 +281,7 @@ function POSPage() {
           unitName: product.unit,
           bonusQty: 0,
           lineDiscountYER: 0,
-          lineTaxYER: Math.round(price * quantity * 0.15 * 100) / 100,
+          lineTaxYER: Math.round(price * quantity * (taxRate / 100) * 100) / 100,
           note: "",
         },
       ]);
@@ -295,7 +302,7 @@ function POSPage() {
         return {
           ...item,
           qty: newQty,
-          lineTaxYER: Math.round(item.price * newQty * 0.15 * 100) / 100,
+          lineTaxYER: Math.round(item.price * newQty * (taxRate / 100) * 100) / 100,
         };
       }),
     );
@@ -363,6 +370,7 @@ function POSPage() {
         paymentMethod,
         onCredit: paymentMethod === "credit",
         notes: `POS - ${paymentMethod}`,
+        headerTaxYer: totals.tax,
         lines: cart.map((item) => ({
           productId: item.product.id,
           quantity: item.qty,
@@ -413,7 +421,7 @@ function POSPage() {
         <hr>
         <div class="line">المجموع<span>${totals.subtotal.toFixed(2)}</span></div>
         <div class="line">الخصم<span>-${totals.discount.toFixed(2)}</span></div>
-        <div class="line">ضريبة 15%<span>${totals.tax.toFixed(2)}</span></div>
+        <div class="line">ضريبة ({taxRate}%)<span>${totals.tax.toFixed(2)}</span></div>
         <div class="line bold">الإجمالي<span>${totals.total.toFixed(2)}</span></div>
         <div class="line">${paymentMethod === "cash" ? "نقدي" : paymentMethod}<span>${paymentMethod === "credit" ? "0.00" : totals.total.toFixed(2)}</span></div>
         ${paymentMethod === "cash" ? `<div class="line">المستلم<span>${receivedAmount.toFixed(2)}</span></div><div class="line bold">الباقي<span>${change.toFixed(2)}</span></div>` : ""}
@@ -721,8 +729,33 @@ function POSPage() {
                       </Button>
                       <div className="flex-1 min-w-0">
                         <div className="font-medium truncate">{item.product.name}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {item.price.toFixed(2)} ر.ي × {item.qty}
+                        <div className="flex items-baseline gap-1 text-xs text-muted-foreground">
+                          {canAction("sales.override_price") ? (
+                            <Input
+                              type="number"
+                              step="0.01"
+                              value={item.price}
+                              onChange={(e) => {
+                                const n = Number(e.target.value) || 0;
+                                setCart((c) =>
+                                  c.map((i) => {
+                                    if (i.id !== item.id) return i;
+                                    const updated = { ...i, price: n };
+                                    updated.lineTaxYER =
+                                      Math.round(
+                                        updated.price * updated.qty * (taxRate / 100) * 100,
+                                      ) / 100;
+                                    return updated;
+                                  }),
+                                );
+                              }}
+                              className="w-24 text-xs text-center font-bold tabular-nums"
+                              readOnly={!canAction("sales.override_price")}
+                            />
+                          ) : (
+                            <span>{item.price.toFixed(2)}</span>
+                          )}
+                          <span className="text-xs text-muted-foreground">ر.ي × {item.qty}</span>
                         </div>
                       </div>
                       <div className="text-right">
@@ -788,8 +821,24 @@ function POSPage() {
                     </div>
                   )}
                   <div className="flex justify-between text-sm">
-                    <span>الضريبة (15%)</span>
+                    <span>الضريبة ({taxRate}%)</span>
                     <span>{totals.tax.toFixed(2)}</span>
+                  </div>
+                  <div className="flex items-baseline gap-2 pt-2">
+                    <Label htmlFor="pos-tax-rate" className="text-xs">
+                      ضريبة (%)
+                    </Label>
+                    <Input
+                      id="pos-tax-rate"
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="100"
+                      value={taxRate}
+                      onChange={(e) => setTaxRate(Number(e.target.value) || 0)}
+                      className="w-20 text-xs text-center font-bold tabular-nums"
+                    />
+                    <span className="text-xs text-muted-foreground">% على المجموع بعد الخصم</span>
                   </div>
                   <Separator />
                   <div className="flex justify-between text-xl font-bold">

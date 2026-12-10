@@ -105,6 +105,25 @@ type CartItem = {
   note: string;
 };
 
+type HeldInvoice = {
+  id: string;
+  createdAt: string;
+  cart: CartItem[];
+  selectedCustomer: Customer | null;
+  selectedRep: string;
+  selectedWarehouse: string;
+  invoiceDate: string;
+  dueDate: string;
+  paymentTerms: string;
+  currency: string;
+  exchangeRate: number;
+  notes: string;
+  referenceNo: string;
+  invoiceId: string | null;
+  invoiceNumber: string;
+  taxRate: number;
+};
+
 type Customer = Tables<"customers">;
 type SalesRep = Tables<"sales_representatives">;
 type Warehouse = Tables<"warehouses">;
@@ -140,6 +159,7 @@ function SalesInvoicePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
   const [status, setStatus] = useState<"draft" | "posted">("draft");
+  const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>([]);
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
   const [taxRate, setTaxRate] = useState(15);
@@ -397,6 +417,54 @@ function SalesInvoicePage() {
     win.document.close();
   }
 
+  function holdInvoice() {
+    if (cart.length === 0) {
+      toast.error("أضف أصنافاً أولاً");
+      return;
+    }
+    const held: HeldInvoice = {
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      cart: cart.map((item) => ({ ...item })),
+      selectedCustomer,
+      selectedRep,
+      selectedWarehouse,
+      invoiceDate,
+      dueDate,
+      paymentTerms,
+      currency,
+      exchangeRate,
+      notes,
+      referenceNo,
+      invoiceId,
+      invoiceNumber,
+      taxRate,
+    };
+    setHeldInvoices((prev) => [held, ...prev].slice(0, 20));
+    resetForm();
+    toast.success("تم تعليق الفاتورة");
+  }
+
+  function recallInvoice(held: HeldInvoice) {
+    setCart(held.cart);
+    setSelectedCustomer(held.selectedCustomer);
+    setSelectedRep(held.selectedRep);
+    setSelectedWarehouse(held.selectedWarehouse);
+    setInvoiceDate(held.invoiceDate);
+    setDueDate(held.dueDate);
+    setPaymentTerms(held.paymentTerms);
+    setCurrency(held.currency);
+    setExchangeRate(held.exchangeRate);
+    setNotes(held.notes);
+    setReferenceNo(held.referenceNo);
+    setInvoiceId(held.invoiceId);
+    setInvoiceNumber(held.invoiceNumber);
+    setTaxRate(held.taxRate);
+    setStatus("draft");
+    setHeldInvoices((prev) => prev.filter((h) => h.id !== held.id));
+    toast.success("تم استرجاع الفاتورة المعلقة");
+  }
+
   function resetForm() {
     setCart([]);
     setSelectedCustomer(null);
@@ -428,6 +496,25 @@ function SalesInvoicePage() {
   return (
     <AppShell title="فاتورة مبيعات مفصّلة">
       <div className="space-y-6" dir="rtl">
+        {heldInvoices.length > 0 && (
+          <div className="rounded-lg border bg-warning-soft p-3">
+            <div className="mb-2 text-sm font-bold">الفواتير المعلقة ({heldInvoices.length})</div>
+            <div className="grid gap-1 sm:grid-cols-2">
+              {heldInvoices.map((held) => (
+                <Button
+                  key={held.id}
+                  variant="outline"
+                  size="sm"
+                  className="justify-start"
+                  onClick={() => recallInvoice(held)}
+                >
+                  {held.invoiceNumber ? `#${held.invoiceNumber}` : "مسودة"} ·{" "}
+                  {held.selectedCustomer?.name ?? "نقدي"} · {held.cart.length} صنف
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
         <SalesDocumentHeader
           mode="invoice"
           status={
@@ -449,6 +536,9 @@ function SalesInvoicePage() {
                 <Button variant="outline" onClick={saveDraft} disabled={isSaving || !cart.length}>
                   <Save />
                   {isSaving ? "جارٍ الحفظ…" : "حفظ مسودة"}
+                </Button>
+                <Button variant="outline" onClick={holdInvoice} disabled={!cart.length}>
+                  تعليق
                 </Button>
                 <Button
                   variant="outline"
