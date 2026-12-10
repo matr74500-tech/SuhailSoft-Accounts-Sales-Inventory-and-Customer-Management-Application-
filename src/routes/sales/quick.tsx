@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useEffectEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Search,
@@ -35,7 +35,7 @@ import { toast } from "sonner";
 import { SalesDocumentHeader, SalesTotals } from "@/components/SalesWorkspace";
 import { AppShell } from "@/components/AppShell";
 import { useInventory, type Product } from "@/hooks/use-inventory";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { findByCode, PRICE_TIERS, type PriceKey } from "@/lib/inventory-utils";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -183,6 +183,7 @@ function QuickSalePage() {
     });
   }, []);
 
+  const postSaleEvent = useEffectEvent(postSale);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -210,7 +211,7 @@ function QuickSalePage() {
       }
       if (e.key === "F5" || (e.ctrlKey && e.key === "Enter")) {
         e.preventDefault();
-        if (cart.length > 0) postSale();
+        if (cart.length > 0) postSaleEvent();
       }
       if (e.key === "*") {
         e.preventDefault();
@@ -219,7 +220,7 @@ function QuickSalePage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [cart.length]);
+  }, [cart.length, postSaleEvent]);
 
   const defaultTaxCode = taxCodes.find((t) => t.code === "VAT15") || taxCodes[0];
 

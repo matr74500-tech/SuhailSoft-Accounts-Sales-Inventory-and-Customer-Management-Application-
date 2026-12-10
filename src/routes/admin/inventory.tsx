@@ -39,7 +39,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Input } from "@/components/ui/input";
@@ -182,7 +182,7 @@ function AdminInventoryPage() {
     } finally {
       setLoading(false);
     }
-  }, [searchQuery, filterCategory, filterWarehouse, filterStock, showMissingOnly, page, pageSize]);
+  }, [searchQuery, filterCategory, filterWarehouse, showMissingOnly, page, pageSize]);
 
   useEffect(() => {
     loadData();

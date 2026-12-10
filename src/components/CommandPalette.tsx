@@ -40,7 +40,7 @@ import {
   ClipboardList,
 } from "lucide-react";
 import { useNavigate, useLocation } from "@tanstack/react-router";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { pageForPath } from "@/lib/permissions";
 
 interface CommandItemData {

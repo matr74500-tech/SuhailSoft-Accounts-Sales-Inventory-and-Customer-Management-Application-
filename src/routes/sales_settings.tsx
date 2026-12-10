@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ShoppingCart, Printer, Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { useInventory } from "@/hooks/use-inventory";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -167,7 +167,7 @@ function SalesSettingsPage() {
 
   useEffect(() => {
     PAGE_TYPES.forEach((pt) => {
-      const d = getDefault(pt.value);
+      const d = salesDefaults.find((x) => x.page_type === pt.value);
       if (d && !formData[pt.value]) {
         setFormData((prev) => ({
           ...prev,

@@ -20,7 +20,7 @@ import { AppShell } from "@/components/AppShell";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { ProductDialog } from "@/components/ProductDialog";
 import { useInventory, type Product } from "@/hooks/use-inventory";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { matchesSearch } from "@/lib/arabic";
 import { PRICE_TIERS, findByCode, num, readSheet, str, writeSheet } from "@/lib/inventory-utils";
 import { supabase } from "@/integrations/supabase/client";
@@ -104,7 +104,7 @@ function InventoryPage() {
             q,
           ),
       ),
-    [products, q, cat, wh, missingOnly],
+    [products, q, cat, wh, missingOnly, qty],
   );
 
   const lowCount = filtered.filter(

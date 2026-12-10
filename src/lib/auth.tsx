@@ -1,17 +1,13 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Ctx } from "./auth-context";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { isPermitted, type PermissionSet } from "@/lib/permissions";
 import { wipeInventoryCache } from "@/lib/offline/inventory-cache";
 
 export type Role = "admin" | "storekeeper" | "cashier";
-export const ROLE_LABELS: Record<Role, string> = {
-  admin: "مدير",
-  storekeeper: "أمين مخزن",
-  cashier: "بائع",
-};
 
-type AuthState = {
+export type AuthState = {
   session: Session | null;
   loading: boolean;
   username: string | null;
@@ -22,8 +18,6 @@ type AuthState = {
   canField: (key: string) => boolean;
   signOut: (wipeLocalData?: boolean) => Promise<void>;
 };
-
-const Ctx = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -125,10 +119,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </Ctx.Provider>
   );
-}
-
-export function useAuth() {
-  const c = useContext(Ctx);
-  if (!c) throw new Error("useAuth must be used inside AuthProvider");
-  return c;
 }

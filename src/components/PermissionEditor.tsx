@@ -42,7 +42,7 @@ export function PermissionEditor({
       );
       setLoading(false);
     });
-  }, [user.id]);
+  }, [user.id, user.roles, onClose]);
   function toggle(kind: keyof PermissionSet, key: string, on: boolean) {
     setDraft((d) => ({
       ...d,

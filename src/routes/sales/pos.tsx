@@ -1,5 +1,5 @@
 import { postSaleDocument, saveSaleDraft } from "@/lib/sales-documents";
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useEffectEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ShoppingCart,
@@ -41,7 +41,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { useInventory, type Product } from "@/hooks/use-inventory";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { useUiTheme } from "@/hooks/use-ui-theme";
 import { findByCode, PRICE_TIERS, type PriceKey } from "@/lib/inventory-utils";
 import { isContactPickerSupported, pickPhoneContact } from "@/lib/contacts";
@@ -458,10 +458,11 @@ function POSPage() {
     }
   }
 
+  const handleKeyDownEvent = useEffectEvent(handleKeyDown);
   useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+    window.addEventListener("keydown", handleKeyDownEvent);
+    return () => window.removeEventListener("keydown", handleKeyDownEvent);
+  }, [handleKeyDownEvent]);
 
   function openQtyMultiplier() {
     const mult = prompt("مضرب الكمية (مثال: 3 ثم مسح الباركود):");

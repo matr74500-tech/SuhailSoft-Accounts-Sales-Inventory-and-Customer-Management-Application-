@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { User, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { updateOwnPassword, updateOwnProfile } from "@/lib/users.functions";
 import { Button } from "@/components/ui/button";

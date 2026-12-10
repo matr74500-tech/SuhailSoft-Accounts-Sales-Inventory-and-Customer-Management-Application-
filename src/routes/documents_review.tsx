@@ -33,7 +33,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { enqueueRpc } from "@/lib/offline/rpc-queue";
@@ -254,18 +254,7 @@ function DocumentsReviewPage() {
         setLoading(false);
       }
     },
-    [
-      page,
-      pageSize,
-      search,
-      dateFrom,
-      dateTo,
-      dateMode,
-      statusFilter,
-      onlyBackdated,
-      sortBy,
-      sortDesc,
-    ],
+    [page, pageSize, search, dateFrom, dateTo, dateMode, statusFilter, sortBy, sortDesc],
   );
 
   useEffect(() => {
@@ -274,7 +263,7 @@ function DocumentsReviewPage() {
     setSelectAll(false);
   }, [fetchData, tab]);
 
-  const currentData = data[tab] ?? [];
+  const currentData = useMemo(() => data[tab] ?? [], [data, tab]);
   const currentCount = totalCount[tab] ?? 0;
   const totalPages = Math.ceil(currentCount / pageSize);
 

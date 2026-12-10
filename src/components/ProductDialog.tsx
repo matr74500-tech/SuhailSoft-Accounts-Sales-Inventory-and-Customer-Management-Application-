@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import type { Category, CustomField, Product, Unit, Warehouse } from "@/hooks/use-inventory";
 import type { Tables } from "@/integrations/supabase/types";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { PRICE_TIERS, fileToDataUrl } from "@/lib/inventory-utils";
 import { enqueueRpc, isTransientNetworkError } from "@/lib/offline/rpc-queue";
 import { uploadProductImage } from "@/lib/offline/product-image";

@@ -63,7 +63,9 @@ import {
 import { cn } from "@/lib/utils";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { LowStockWatcher } from "@/components/LowStockWatcher";
-import { useAuth, ROLE_LABELS, type Role } from "@/lib/auth";
+import { type Role } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
+import { ROLE_LABELS } from "@/lib/auth/auth-types";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { OfflineQueue } from "@/components/OfflineQueue";
 
@@ -74,7 +76,7 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-export const NAV: {
+const NAV: {
   to: string;
   label: string;
   icon: typeof Boxes;
@@ -455,7 +457,7 @@ export const NAV: {
     group: "إدارة النظام",
   },
 ];
-export const ADMIN_ONLY = ["/users", "/backup", "/cleanup"];
+const ADMIN_ONLY = ["/users", "/backup", "/cleanup"];
 
 export function AppShellFn(props: AppShellProps) {
   const { title, requiredRoles, children } = props;
