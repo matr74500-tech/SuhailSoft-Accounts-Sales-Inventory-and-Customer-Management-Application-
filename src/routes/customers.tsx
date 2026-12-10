@@ -212,7 +212,19 @@ function CustomersPage() {
   const [vAmount, setVAmount] = useState("");
   const [vCurr, setVCurr] = useState("YER");
   const [vMethod, setVMethod] = useState("نقدي YER");
+  const [walletOptions, setWalletOptions] = useState<{ id: string; name: string }[]>([]);
   const [vNotes, setVNotes] = useState("");
+
+  useEffect(() => {
+    void supabase
+      .from("wallets_" as never)
+      .select("id,name")
+      .eq("is_active", true)
+      .order("name")
+      .then(({ data }) =>
+        setWalletOptions((data ?? []) as unknown[] as { id: string; name: string }[]),
+      );
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -1327,11 +1339,21 @@ function CustomersPage() {
             </div>
             <div className="space-y-1">
               <Label>طريقة الدفع</Label>
-              <Input
-                value={vMethod}
-                onChange={(e) => setVMethod(e.target.value)}
-                placeholder="نقدي / تحويل شبكة"
-              />
+              <Select value={vMethod} onValueChange={setVMethod}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="نقدي YER">نقدي</SelectItem>
+                  <SelectItem value="شبكة">شبكة</SelectItem>
+                  <SelectItem value="آجل">آجل</SelectItem>
+                  {walletOptions.map((w) => (
+                    <SelectItem key={w.id} value={w.name}>
+                      {w.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-1">
               <Label>ملاحظات / البيان</Label>

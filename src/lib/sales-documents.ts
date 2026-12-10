@@ -137,10 +137,30 @@ export async function saveSaleDraft(
 }
 
 /** Posts a saved draft: deducts stock, updates the customer balance and records the cash. */
-export async function postSaleDocument(id: string): Promise<"posted" | "queued"> {
-  const args = { _id: id, _operation_id: crypto.randomUUID() };
+export type SalePaymentAllocation = {
+  payment_method: string;
+  amount: number;
+  wallet_id?: string;
+};
+
+export async function postSaleDocument(
+  id: string,
+  payments?: SalePaymentAllocation[],
+): Promise<"posted" | "queued"> {
+  const operationId = crypto.randomUUID();
+  if (payments?.length) {
+    const args = { _id: id, _payments: payments, _operation_id: operationId };
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      await enqueueRpc({ id: operationId, name: "post_sale_offline", args });
+      return "queued";
+    }
+    const { error } = await supabase.rpc("post_sale_with_payments" as never, args as never);
+    if (error) throw new Error(error.message);
+    return "posted";
+  }
+  const args = { _id: id, _operation_id: operationId };
   if (typeof navigator !== "undefined" && !navigator.onLine) {
-    await enqueueRpc({ id: args._operation_id, name: "post_sale_offline", args });
+    await enqueueRpc({ id: operationId, name: "post_sale_offline", args });
     return "queued";
   }
   const { error } = await supabase.rpc("post_sale_offline", args);

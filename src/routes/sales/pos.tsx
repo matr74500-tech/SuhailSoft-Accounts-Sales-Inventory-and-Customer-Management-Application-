@@ -118,6 +118,8 @@ type CartItem = {
   note: string;
 };
 
+type SplitPayment = { id: string; method: string; amount: number };
+
 type Customer = Tables<"customers">;
 type SalesInvoice = Tables<"sales_invoices">;
 
@@ -162,6 +164,8 @@ function POSPage() {
   const [selectedWarehouse, setSelectedWarehouse] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<string>("cash");
   const [walletOptions, setWalletOptions] = useState<{ id: string; name: string }[]>([]);
+  const [splitMode, setSplitMode] = useState(false);
+  const [splitPayments, setSplitPayments] = useState<SplitPayment[]>([]);
   const [taxRate, setTaxRate] = useState(15);
   const [receivedAmount, setReceivedAmount] = useState(0);
   const [showPayment, setShowPayment] = useState(false);
@@ -239,6 +243,9 @@ function POSPage() {
   }, [taxRate]);
 
   const change = receivedAmount - totals.total;
+  const splitTotal = splitPayments.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+  const splitRemaining = Math.round((totals.total - splitTotal) * 100) / 100;
+  const splitBalanced = Math.abs(splitRemaining) < 0.01;
 
   async function loadWarehouses() {
     const { data } = await supabase.from("warehouses").select("id,name");
@@ -368,7 +375,17 @@ function POSPage() {
       toast.error("اختر مستودع");
       return;
     }
-    if (paymentMethod !== "credit" && !selectedCustomer) {
+    if (splitMode && !splitBalanced) {
+      toast.error(`أكمل المدفوعات؛ المتبقي ${splitRemaining.toFixed(2)}`);
+      return;
+    }
+    if (!splitMode && paymentMethod === "cash" && receivedAmount < totals.total) {
+      toast.error(
+        `المبلغ المستلم أقل من الإجمالي؛ المتبقي ${(totals.total - receivedAmount).toFixed(2)}`,
+      );
+      return;
+    }
+    if ((splitMode || paymentMethod !== "credit") && !selectedCustomer) {
       if (!confirm("لا يوجد عميل محدد. المتابعة كعميل نقدي؟")) return;
     }
 
@@ -378,9 +395,9 @@ function POSPage() {
         customerId: selectedCustomer?.id ?? null,
         customerName: selectedCustomer?.name ?? "نقدي",
         warehouseId: selectedWarehouse,
-        paymentMethod,
-        onCredit: paymentMethod === "credit",
-        notes: `POS - ${paymentMethod}`,
+        paymentMethod: splitMode ? "mixed" : paymentMethod,
+        onCredit: splitMode ? false : paymentMethod === "credit",
+        notes: splitMode ? `POS - mixed split payment` : `POS - ${paymentMethod}`,
         headerTaxYer: totals.tax,
         lines: cart.map((item) => ({
           productId: item.product.id,
@@ -396,7 +413,18 @@ function POSPage() {
         })),
       });
       const invoiceNumber = invoice.number;
-      const posted = await postSaleDocument(invoice.id);
+      const posted = await postSaleDocument(
+        invoice.id,
+        splitMode
+          ? splitPayments
+              .filter((p) => Number(p.amount) > 0)
+              .map((p) => ({
+                payment_method: p.method,
+                amount: Number(p.amount) || 0,
+                wallet_id: walletOptions.find((w) => w.name === p.method)?.id ?? "",
+              }))
+          : undefined,
+      );
       if (posted === "queued") toast.info("لا يوجد اتصال؛ سيُرحَّل البيع عند عودة الاتصال");
 
       toast.success(`تم البيع - فاتورة #${invoiceNumber}`);
@@ -406,6 +434,8 @@ function POSPage() {
       setReceivedAmount(0);
       setShowPayment(false);
       setPaymentMethod("cash");
+      setSplitMode(false);
+      setSplitPayments([]);
     } catch (e: unknown) {
       toast.error((e instanceof Error ? e.message : String(e)) || "فشل الترحيل");
     } finally {
@@ -435,7 +465,19 @@ function POSPage() {
         <div class="line">ضريبة ({taxRate}%)<span>${totals.tax.toFixed(2)}</span></div>
         <div class="line bold">الإجمالي<span>${totals.total.toFixed(2)}</span></div>
         <div class="line">${paymentMethod === "cash" ? "نقدي" : paymentMethod}<span>${paymentMethod === "credit" ? "0.00" : totals.total.toFixed(2)}</span></div>
-        ${paymentMethod === "cash" ? `<div class="line">المستلم<span>${receivedAmount.toFixed(2)}</span></div><div class="line bold">الباقي<span>${change.toFixed(2)}</span></div>` : ""}
+        ${
+          splitMode
+            ? `<div class="line bold">الدفع المتعدد</div>${splitPayments
+                .filter((p) => Number(p.amount) > 0)
+                .map(
+                  (p) =>
+                    `<div class="line"><span>${p.method}</span><span>${(Number(p.amount) || 0).toFixed(2)}</span></div>`,
+                )
+                .join("")}`
+            : paymentMethod === "cash"
+              ? `<div class="line">المستلم<span>${receivedAmount.toFixed(2)}</span></div><div class="line bold">الباقي<span>${change.toFixed(2)}</span></div>`
+              : ""
+        }
         <hr>
         <div class="center">شكراً لتعاملكم</div>
         <script>window.onload=()=>{window.print();setTimeout(()=>window.close(),1000)}</script>
@@ -891,9 +933,36 @@ function POSPage() {
                   </div>
                 </div>
 
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={holdCart}
+                  disabled={!cart.length || isPosting}
+                >
+                  تعليق الفاتورة
+                </Button>
+
                 {/* Payment */}
                 <div className="space-y-3">
-                  <Label>طريقة الدفع</Label>
+                  <div className="flex items-center justify-between">
+                    <Label>طريقة الدفع</Label>
+                    <Button
+                      variant={splitMode ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => {
+                        setSplitMode((v) => !v);
+                        setPaymentMethod("cash");
+                        if (splitPayments.length === 0) {
+                          setSplitPayments([
+                            { id: crypto.randomUUID(), method: "cash", amount: 0 },
+                            { id: crypto.randomUUID(), method: "card", amount: 0 },
+                          ]);
+                        }
+                      }}
+                    >
+                      الدفع المتعدد
+                    </Button>
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     {[
                       ...PAYMENT_METHODS,
@@ -922,6 +991,80 @@ function POSPage() {
                       </Button>
                     ))}
                   </div>
+
+                  {paymentMethod !== "credit" && splitMode && (
+                    <div className="space-y-2 rounded-lg border p-2">
+                      {splitPayments.map((p) => (
+                        <div
+                          key={p.id}
+                          className="grid grid-cols-[1fr_1fr_auto] items-center gap-2"
+                        >
+                          <Select
+                            value={p.method}
+                            onValueChange={(value) =>
+                              setSplitPayments((rows) =>
+                                rows.map((r) => (r.id === p.id ? { ...r, method: value } : r)),
+                              )
+                            }
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {[
+                                ...PAYMENT_METHODS.filter((m) => m.id !== "credit"),
+                                ...walletOptions.map((w) => ({ id: w.name, name: w.name })),
+                              ].map((m) => (
+                                <SelectItem key={m.id} value={m.id}>
+                                  {m.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Input
+                            type="number"
+                            min="0"
+                            step="0.1"
+                            value={p.amount}
+                            onChange={(e) =>
+                              setSplitPayments((rows) =>
+                                rows.map((r) =>
+                                  r.id === p.id ? { ...r, amount: Number(e.target.value) || 0 } : r,
+                                ),
+                              )
+                            }
+                          />
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() =>
+                              setSplitPayments((rows) => rows.filter((r) => r.id !== p.id))
+                            }
+                            disabled={splitPayments.length <= 1}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                        onClick={() =>
+                          setSplitPayments((rows) => [
+                            ...rows,
+                            { id: crypto.randomUUID(), method: "cash", amount: 0 },
+                          ])
+                        }
+                      >
+                        <Plus className="h-4 w-4" /> إضافة طريقة دفع
+                      </Button>
+                      <div className={splitBalanced ? "text-success" : "text-destructive"}>
+                        المدفوع: {splitTotal.toFixed(2)} / الإجمالي: {totals.total.toFixed(2)} ·
+                        المتبقي: {splitRemaining.toFixed(2)}
+                      </div>
+                    </div>
+                  )}
 
                   {paymentMethod !== "credit" && (
                     <div className="space-y-2">
@@ -954,7 +1097,10 @@ function POSPage() {
                         className="w-full h-14 text-lg font-bold bg-primary text-primary-foreground"
                         onClick={postSale}
                         disabled={
-                          isPosting || (paymentMethod === "cash" && receivedAmount < totals.total)
+                          isPosting ||
+                          (splitMode
+                            ? !splitBalanced
+                            : paymentMethod === "cash" && receivedAmount < totals.total)
                         }
                       >
                         {isPosting ? (

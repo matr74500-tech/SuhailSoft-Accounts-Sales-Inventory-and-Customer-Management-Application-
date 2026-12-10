@@ -61,6 +61,7 @@ function WalletsPage() {
   const [movementsWallet, setMovementsWallet] = useState("");
   const [movements, setMovements] = useState<Movement[]>([]);
   const [movementsLoading, setMovementsLoading] = useState(false);
+  const [actuals, setActuals] = useState<Record<string, number>>({});
 
   async function loadWallets() {
     setLoading(true);
@@ -156,6 +157,28 @@ function WalletsPage() {
     });
     setMovements(rows);
     setMovementsLoading(false);
+  }
+
+  async function reconcile(walletId: string) {
+    const wallet = wallets.find((w) => w.id === walletId);
+    if (!wallet) return;
+    const actual = actuals[walletId] ?? num(wallet.current_balance);
+    setSaving(true);
+    const { error } = await supabase.rpc(
+      "reconcile_wallet_daily" as never,
+      {
+        p_wallet_id: walletId,
+        p_actual: actual,
+        p_business_date: new Date().toISOString().slice(0, 10),
+      } as never,
+    );
+    setSaving(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("تم إنشاء قيد التسوية / أو لا يوجد فرق");
+    await loadWallets();
   }
 
   return (
@@ -273,6 +296,76 @@ function WalletsPage() {
               </table>
             </div>
           )}
+        </section>
+
+        <section className="rounded-lg border bg-card p-4 space-y-3">
+          <h2 className="font-bold">إقفال المحافظ الإلكترونية اليومي</h2>
+          {wallets.length === 0 ? (
+            <p className="text-muted-foreground">لا توجد محافظ</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="p-2 text-right">المحفظة</th>
+                    <th className="p-2">الرصيد المتوقع</th>
+                    <th className="p-2">الرصيد الفعلي</th>
+                    <th className="p-2">الفرق (عجز/زيادة)</th>
+                    <th className="p-2">تسوية</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {wallets.map((w) => {
+                    const expected = num(w.current_balance);
+                    const actual = actuals[w.id] ?? expected;
+                    const difference = Math.round((actual - expected) * 100) / 100;
+                    return (
+                      <tr key={w.id} className="border-b">
+                        <td className="p-2">{w.name}</td>
+                        <td className="p-2 text-center">{expected.toFixed(2)}</td>
+                        <td className="p-2 text-center">
+                          <Input
+                            className="w-28 mx-auto"
+                            type="number"
+                            step="0.01"
+                            value={actual}
+                            onChange={(e) =>
+                              setActuals((a) => ({ ...a, [w.id]: Number(e.target.value) || 0 }))
+                            }
+                          />
+                        </td>
+                        <td
+                          className={
+                            difference < 0
+                              ? "p-2 text-center text-destructive"
+                              : difference > 0
+                                ? "p-2 text-center text-success"
+                                : "p-2 text-center"
+                          }
+                        >
+                          {difference.toFixed(2)}
+                        </td>
+                        <td className="p-2 text-center">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => reconcile(w.id)}
+                            disabled={saving}
+                          >
+                            اعتماد الإقفال
+                          </Button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">
+            فرق موجب = زيادة (مدين المحفظة / دائن فروقات)؛ فرق سالب = عجز (مدين فروقات / دائن
+            المحفظة).
+          </p>
         </section>
 
         {movementsWallet && (
