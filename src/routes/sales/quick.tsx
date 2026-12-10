@@ -252,11 +252,11 @@ function QuickSalePage() {
       tax,
       total: afterInvoiceDiscount + tax,
     };
-  }, [cart, invoiceDiscountYER, taxRate]);
+  }, [cart, invoiceDiscountYER]);
 
   useEffect(() => {
-    setCart(
-      cart.map((item) => ({
+    setCart((c) =>
+      c.map((item) => ({
         ...item,
         lineTaxYER: Math.round(item.price * item.qty * (taxRate / 100) * 100) / 100,
       })),
