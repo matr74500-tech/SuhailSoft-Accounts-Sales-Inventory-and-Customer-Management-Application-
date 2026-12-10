@@ -47,6 +47,7 @@ import { Route as System_timezoneRouteImport } from './routes/system_timezone'
 import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as Ui_themeRouteImport } from './routes/ui_theme'
 import { Route as UsersRouteImport } from './routes/users'
+import { Route as WalletsRouteImport } from './routes/wallets'
 import { Route as AccountingAccountsRouteImport } from './routes/accounting/accounts'
 import { Route as AccountingAgingRouteImport } from './routes/accounting/aging'
 import { Route as AccountingAuditLogRouteImport } from './routes/accounting/audit-log'
@@ -272,6 +273,11 @@ const UsersRoute = UsersRouteImport.update({
   path: '/users',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WalletsRoute = WalletsRouteImport.update({
+  id: '/wallets',
+  path: '/wallets',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountingAccountsRoute = AccountingAccountsRouteImport.update({
   id: '/accounting/accounts',
   path: '/accounting/accounts',
@@ -487,6 +493,7 @@ export interface FileRoutesByFullPath {
   '/transfers': typeof TransfersRoute
   '/ui_theme': typeof Ui_themeRoute
   '/users': typeof UsersRoute
+  '/wallets': typeof WalletsRoute
   '/accounting/accounts': typeof AccountingAccountsRoute
   '/accounting/aging': typeof AccountingAgingRoute
   '/accounting/audit-log': typeof AccountingAuditLogRoute
@@ -561,6 +568,7 @@ export interface FileRoutesByTo {
   '/transfers': typeof TransfersRoute
   '/ui_theme': typeof Ui_themeRoute
   '/users': typeof UsersRoute
+  '/wallets': typeof WalletsRoute
   '/accounting/accounts': typeof AccountingAccountsRoute
   '/accounting/aging': typeof AccountingAgingRoute
   '/accounting/audit-log': typeof AccountingAuditLogRoute
@@ -636,6 +644,7 @@ export interface FileRoutesById {
   '/transfers': typeof TransfersRoute
   '/ui_theme': typeof Ui_themeRoute
   '/users': typeof UsersRoute
+  '/wallets': typeof WalletsRoute
   '/accounting/accounts': typeof AccountingAccountsRoute
   '/accounting/aging': typeof AccountingAgingRoute
   '/accounting/audit-log': typeof AccountingAuditLogRoute
@@ -712,6 +721,7 @@ export interface FileRouteTypes {
     | '/transfers'
     | '/ui_theme'
     | '/users'
+    | '/wallets'
     | '/accounting/accounts'
     | '/accounting/aging'
     | '/accounting/audit-log'
@@ -786,6 +796,7 @@ export interface FileRouteTypes {
     | '/transfers'
     | '/ui_theme'
     | '/users'
+    | '/wallets'
     | '/accounting/accounts'
     | '/accounting/aging'
     | '/accounting/audit-log'
@@ -860,6 +871,7 @@ export interface FileRouteTypes {
     | '/transfers'
     | '/ui_theme'
     | '/users'
+    | '/wallets'
     | '/accounting/accounts'
     | '/accounting/aging'
     | '/accounting/audit-log'
@@ -935,6 +947,7 @@ export interface RootRouteChildren {
   TransfersRoute: typeof TransfersRoute
   Ui_themeRoute: typeof Ui_themeRoute
   UsersRoute: typeof UsersRoute
+  WalletsRoute: typeof WalletsRoute
   AccountingAccountsRoute: typeof AccountingAccountsRoute
   AccountingAgingRoute: typeof AccountingAgingRoute
   AccountingAuditLogRoute: typeof AccountingAuditLogRoute
@@ -1228,6 +1241,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/users'
       preLoaderRoute: typeof UsersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wallets': {
+      id: '/wallets'
+      path: '/wallets'
+      fullPath: '/wallets'
+      preLoaderRoute: typeof WalletsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/accounting/accounts': {
@@ -1536,6 +1556,7 @@ const rootRouteChildren: RootRouteChildren = {
   TransfersRoute: TransfersRoute,
   Ui_themeRoute: Ui_themeRoute,
   UsersRoute: UsersRoute,
+  WalletsRoute: WalletsRoute,
   AccountingAccountsRoute: AccountingAccountsRoute,
   AccountingAgingRoute: AccountingAgingRoute,
   AccountingAuditLogRoute: AccountingAuditLogRoute,

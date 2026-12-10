@@ -186,6 +186,13 @@ const NAV: {
   { to: "/alerts", label: "تنبيهات المخزون", icon: Bell, group: "التقارير" },
 
   {
+    to: "/wallets",
+    label: "المحافظ الإلكترونية",
+    icon: Wallet,
+    roles: ["admin"],
+    group: "المحاسبة",
+  },
+  {
     to: "/accounting/dashboard",
     label: "لوحة تحكم المحاسبة",
     icon: LayoutDashboard,
