@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { User, Lock, Loader2, LogIn, UserPlus, Package } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { loginIdentifierToEmail, usernameToEmail } from "@/lib/arabic";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { useInventory, type Product } from "@/hooks/use-inventory";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { useUiTheme } from "@/hooks/use-ui-theme";
 import { unitsForProduct, unitFactor } from "@/lib/product-units";
 import { findByCode, PRICE_TIERS, type PriceKey, getPriceByKey } from "@/lib/inventory-utils";
@@ -82,6 +82,8 @@ export const Route = createFileRoute("/sales")({
   }),
   component: SalesRoute,
 });
+
+const DEFAULT_PAYMENT_METHODS = ["نقدي YER", "سعودي SAR", "تحويلات شبكات محلية", "آجل"];
 
 function SalesRoute() {
   const { pathname } = useLocation();
@@ -171,12 +173,7 @@ function SalesPage() {
   const [establishment, setEstablishment] = useState<AppSettingsRow | null>(null);
   const salesDefaultsAppliedRef = useRef(false);
 
-  const paymentMethods = (settings?.payment_methods as string[]) ?? [
-    "نقدي YER",
-    "سعودي SAR",
-    "تحويلات شبكات محلية",
-    "آجل",
-  ];
+  const paymentMethods = (settings?.payment_methods as string[]) ?? DEFAULT_PAYMENT_METHODS;
 
   useEffect(() => {
     let active = true;
@@ -581,7 +578,17 @@ function SalesPage() {
       addToCart(p, 1, defaultTier, wh);
       toast.success(`تمت الإضافة: ${p.name} (+1)`);
     },
-    [products, addToCart, defaultTier, scannerSetting, salesDefault, salesSettings, qty],
+    [
+      products,
+      addToCart,
+      defaultTier,
+      scannerSetting,
+      salesDefault,
+      salesSettings,
+      qty,
+      warehouse,
+      warehouses,
+    ],
   );
 
   function updateCartItem(index: number, patch: Partial<CartItem>) {

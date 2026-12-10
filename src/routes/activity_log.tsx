@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RotateCcw, Filter, User, Activity, Clock, Loader2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { Input } from "@/components/ui/input";
@@ -93,7 +93,7 @@ function ActivityLogPage() {
     return () => {
       void supabase.removeChannel(channel);
     };
-  }, [loadLogs]);
+  }, [loadLogs, loadUsers]);
 
   const filteredLogs = useMemo(() => {
     const term = search.trim().toLowerCase();

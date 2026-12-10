@@ -1,5 +1,5 @@
 import { postSaleDocument, saveSaleDraft } from "@/lib/sales-documents";
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useEffectEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ShoppingCart,
@@ -41,7 +41,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { BarcodeScanner } from "@/components/BarcodeScanner";
 import { useInventory, type Product } from "@/hooks/use-inventory";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { useUiTheme } from "@/hooks/use-ui-theme";
 import { findByCode, PRICE_TIERS, type PriceKey } from "@/lib/inventory-utils";
 import { isContactPickerSupported, pickPhoneContact } from "@/lib/contacts";
@@ -161,6 +161,7 @@ function POSPage() {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [selectedWarehouse, setSelectedWarehouse] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<"cash" | "card" | "wallet" | "credit">("cash");
+  const [taxRate, setTaxRate] = useState(15);
   const [receivedAmount, setReceivedAmount] = useState(0);
   const [showPayment, setShowPayment] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -222,6 +223,20 @@ function POSPage() {
     return { subtotal, discount, taxable, tax, total };
   }, [cart]);
 
+  useEffect(() => {
+    setCart((c) =>
+      c.map((item) => ({
+        ...item,
+        lineTaxYER:
+          Math.round(
+            Math.max(0, item.price * item.qty - (item.lineDiscountYER || 0)) *
+              (taxRate / 100) *
+              100,
+          ) / 100,
+      })),
+    );
+  }, [taxRate]);
+
   const change = receivedAmount - totals.total;
 
   async function loadWarehouses() {
@@ -266,7 +281,7 @@ function POSPage() {
           unitName: product.unit,
           bonusQty: 0,
           lineDiscountYER: 0,
-          lineTaxYER: Math.round(price * quantity * 0.15 * 100) / 100,
+          lineTaxYER: Math.round(price * quantity * (taxRate / 100) * 100) / 100,
           note: "",
         },
       ]);
@@ -287,7 +302,7 @@ function POSPage() {
         return {
           ...item,
           qty: newQty,
-          lineTaxYER: Math.round(item.price * newQty * 0.15 * 100) / 100,
+          lineTaxYER: Math.round(item.price * newQty * (taxRate / 100) * 100) / 100,
         };
       }),
     );
@@ -355,6 +370,7 @@ function POSPage() {
         paymentMethod,
         onCredit: paymentMethod === "credit",
         notes: `POS - ${paymentMethod}`,
+        headerTaxYer: totals.tax,
         lines: cart.map((item) => ({
           productId: item.product.id,
           quantity: item.qty,
@@ -405,7 +421,7 @@ function POSPage() {
         <hr>
         <div class="line">المجموع<span>${totals.subtotal.toFixed(2)}</span></div>
         <div class="line">الخصم<span>-${totals.discount.toFixed(2)}</span></div>
-        <div class="line">ضريبة 15%<span>${totals.tax.toFixed(2)}</span></div>
+        <div class="line">ضريبة ({taxRate}%)<span>${totals.tax.toFixed(2)}</span></div>
         <div class="line bold">الإجمالي<span>${totals.total.toFixed(2)}</span></div>
         <div class="line">${paymentMethod === "cash" ? "نقدي" : paymentMethod}<span>${paymentMethod === "credit" ? "0.00" : totals.total.toFixed(2)}</span></div>
         ${paymentMethod === "cash" ? `<div class="line">المستلم<span>${receivedAmount.toFixed(2)}</span></div><div class="line bold">الباقي<span>${change.toFixed(2)}</span></div>` : ""}
@@ -458,10 +474,11 @@ function POSPage() {
     }
   }
 
+  const handleKeyDownEvent = useEffectEvent(handleKeyDown);
   useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+    window.addEventListener("keydown", handleKeyDownEvent);
+    return () => window.removeEventListener("keydown", handleKeyDownEvent);
+  }, [handleKeyDownEvent]);
 
   function openQtyMultiplier() {
     const mult = prompt("مضرب الكمية (مثال: 3 ثم مسح الباركود):");
@@ -590,14 +607,17 @@ function POSPage() {
                   className="pl-8"
                 />
               </div>
-              <div className="relative">
-                <Barcode className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  ref={barcodeInputRef}
-                  placeholder="مسح باركود..."
-                  onKeyDown={(e) => e.key === "Enter" && handleBarcodeScan(e.currentTarget.value)}
-                  className="pl-8"
-                />
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Barcode className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    ref={barcodeInputRef}
+                    placeholder="مسح باركود..."
+                    onKeyDown={(e) => e.key === "Enter" && handleBarcodeScan(e.currentTarget.value)}
+                    className="pl-8"
+                  />
+                </div>
+                <BarcodeScanner onDetected={handleBarcodeScan} />
               </div>
             </div>
 
@@ -709,8 +729,33 @@ function POSPage() {
                       </Button>
                       <div className="flex-1 min-w-0">
                         <div className="font-medium truncate">{item.product.name}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {item.price.toFixed(2)} ر.ي × {item.qty}
+                        <div className="flex items-baseline gap-1 text-xs text-muted-foreground">
+                          {canAction("sales.override_price") ? (
+                            <Input
+                              type="number"
+                              step="0.01"
+                              value={item.price}
+                              onChange={(e) => {
+                                const n = Number(e.target.value) || 0;
+                                setCart((c) =>
+                                  c.map((i) => {
+                                    if (i.id !== item.id) return i;
+                                    const updated = { ...i, price: n };
+                                    updated.lineTaxYER =
+                                      Math.round(
+                                        updated.price * updated.qty * (taxRate / 100) * 100,
+                                      ) / 100;
+                                    return updated;
+                                  }),
+                                );
+                              }}
+                              className="w-24 text-xs text-center font-bold tabular-nums"
+                              readOnly={!canAction("sales.override_price")}
+                            />
+                          ) : (
+                            <span>{item.price.toFixed(2)}</span>
+                          )}
+                          <span className="text-xs text-muted-foreground">ر.ي × {item.qty}</span>
                         </div>
                       </div>
                       <div className="text-right">
@@ -776,8 +821,24 @@ function POSPage() {
                     </div>
                   )}
                   <div className="flex justify-between text-sm">
-                    <span>الضريبة (15%)</span>
+                    <span>الضريبة ({taxRate}%)</span>
                     <span>{totals.tax.toFixed(2)}</span>
+                  </div>
+                  <div className="flex items-baseline gap-2 pt-2">
+                    <Label htmlFor="pos-tax-rate" className="text-xs">
+                      ضريبة (%)
+                    </Label>
+                    <Input
+                      id="pos-tax-rate"
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="100"
+                      value={taxRate}
+                      onChange={(e) => setTaxRate(Number(e.target.value) || 0)}
+                      className="w-20 text-xs text-center font-bold tabular-nums"
+                    />
+                    <span className="text-xs text-muted-foreground">% على المجموع بعد الخصم</span>
                   </div>
                   <Separator />
                   <div className="flex justify-between text-xl font-bold">

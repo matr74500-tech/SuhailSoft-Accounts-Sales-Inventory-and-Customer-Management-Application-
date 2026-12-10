@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import type { Tables } from "@/integrations/supabase/types";
 
 import { uniqueChannelName } from "@/lib/realtime";

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo, useEffectEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Search,
@@ -35,7 +35,7 @@ import { toast } from "sonner";
 import { SalesDocumentHeader, SalesTotals } from "@/components/SalesWorkspace";
 import { AppShell } from "@/components/AppShell";
 import { useInventory, type Product } from "@/hooks/use-inventory";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { findByCode, PRICE_TIERS, type PriceKey } from "@/lib/inventory-utils";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -153,6 +153,7 @@ function QuickSalePage() {
   const [discountMode, setDiscountMode] = useState<"percent" | "amount">("percent");
   const [invoiceDiscountPct, setInvoiceDiscountPct] = useState(0);
   const [invoiceDiscountYER, setInvoiceDiscountYER] = useState(0);
+  const [taxRate, setTaxRate] = useState(15);
   const [notes, setNotes] = useState("");
   const [referenceNo, setReferenceNo] = useState("");
   const [heldCarts, setHeldCarts] = useState<
@@ -183,6 +184,7 @@ function QuickSalePage() {
     });
   }, []);
 
+  const postSaleEvent = useEffectEvent(postSale);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -210,7 +212,7 @@ function QuickSalePage() {
       }
       if (e.key === "F5" || (e.ctrlKey && e.key === "Enter")) {
         e.preventDefault();
-        if (cart.length > 0) postSale();
+        if (cart.length > 0) postSaleEvent();
       }
       if (e.key === "*") {
         e.preventDefault();
@@ -219,7 +221,7 @@ function QuickSalePage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [cart.length]);
+  }, [cart.length, postSaleEvent]);
 
   const defaultTaxCode = taxCodes.find((t) => t.code === "VAT15") || taxCodes[0];
 
@@ -251,6 +253,15 @@ function QuickSalePage() {
       total: afterInvoiceDiscount + tax,
     };
   }, [cart, invoiceDiscountYER]);
+
+  useEffect(() => {
+    setCart((c) =>
+      c.map((item) => ({
+        ...item,
+        lineTaxYER: Math.round(item.price * item.qty * (taxRate / 100) * 100) / 100,
+      })),
+    );
+  }, [taxRate]);
 
   const change = receivedAmount - totals.total;
 
@@ -292,8 +303,7 @@ function QuickSalePage() {
           unitName: product.unit,
           lineDiscountPct: 0,
           lineDiscountYER: 0,
-          lineTaxYER:
-            Math.round(((price * quantity * (defaultTaxCode?.rate || 15)) / 100) * 100) / 100,
+          lineTaxYER: Math.round(price * quantity * (taxRate / 100) * 100) / 100,
           taxCodeId: defaultTaxCode?.id || null,
           note: "",
         },
@@ -316,8 +326,7 @@ function QuickSalePage() {
           const discountPct = updated.lineDiscountPct ?? 0;
           const discountYER = Math.round(((lineTotal * discountPct) / 100) * 100) / 100;
           const taxable = lineTotal - discountYER;
-          const taxRate = taxCodes.find((t) => t.id === updated.taxCodeId)?.rate || 15;
-          const taxYER = Math.round(((taxable * taxRate) / 100) * 100) / 100;
+          const taxYER = Math.round(taxable * (taxRate / 100) * 100) / 100;
           return { ...updated, lineDiscountYER: discountYER, lineTaxYER: taxYER };
         }
         return updated;
@@ -383,6 +392,7 @@ function QuickSalePage() {
         paymentMethod,
         onCredit: paymentMethod === "credit",
         headerDiscountYer: totals.invoiceDiscount,
+        headerTaxYer: totals.tax,
         notes: [notes || `بيع سريع - ${paymentMethod}`, referenceNo ? `مرجع: ${referenceNo}` : ""]
           .filter(Boolean)
           .join(" · "),
@@ -441,7 +451,7 @@ function QuickSalePage() {
         <div class="flex"><span>المجموع</span><span>{totals.subtotal.toFixed(2)}</span></div>
         ${totals.discount > 0 ? `<div class="flex text-success"><span>خصم سطور</span><span>-{totals.discount.toFixed(2)}</span></div>` : ""}
         ${totals.invoiceDiscount > 0 ? `<div class="flex text-success"><span>خصم فاتورة</span><span>-{totals.invoiceDiscount.toFixed(2)}</span></div>` : ""}
-        <div class="flex"><span>ضريبة</span><span>{totals.tax.toFixed(2)}</span></div>
+        <div class="flex"><span>ضريبة ({taxRate}%)</span><span>{totals.tax.toFixed(2)}</span></div>
         <div class="flex b totals"><span>الإجمالي</span><span>{totals.total.toFixed(2)}</span></div>
         <hr>
         <div class="flex"><span>${paymentMethod === "cash" ? "نقدي" : paymentMethod === "card" ? "بطاقة" : paymentMethod === "wallet" ? "محفظة" : "آجل"}</span><span>${paymentMethod === "credit" ? "0" : totals.total.toFixed(2)}</span></div>
@@ -710,9 +720,24 @@ function QuickSalePage() {
                           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
                             <span>{item.product.code}</span>
                             <span>{item.unitName}</span>
-                            <span>
-                              سعر الوحدة: <b className="text-foreground">{item.price.toFixed(2)}</b>{" "}
-                              ر.ي
+                            <span className="flex items-baseline gap-1">
+                              سعر الوحدة:
+                              {canAction("sales.override_price") ? (
+                                <Input
+                                  type="number"
+                                  step="0.01"
+                                  value={item.price}
+                                  onChange={(e) => {
+                                    const n = Number(e.target.value) || 0;
+                                    updateLine(item.id, { price: n });
+                                  }}
+                                  className="w-24 text-xs text-center font-bold tabular-nums"
+                                  readOnly={!canAction("sales.override_price")}
+                                />
+                              ) : (
+                                <b className="text-foreground">{item.price.toFixed(2)}</b>
+                              )}
+                              <span className="text-muted-foreground">ر.ي</span>
                             </span>
                           </div>
                           {item.lineDiscountPct > 0 && (
@@ -880,6 +905,24 @@ function QuickSalePage() {
               total={totals.total}
               count={cart.length}
             />
+            <section className="space-y-3 border-t pt-3">
+              <Label htmlFor="quick-tax-rate">نسبة الضريبة (%)</Label>
+              <div className="flex items-baseline gap-2">
+                <Input
+                  id="quick-tax-rate"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="100"
+                  value={taxRate}
+                  onChange={(e) => setTaxRate(Number(e.target.value) || 0)}
+                  className="w-24 text-center font-bold tabular-nums"
+                />
+                <span className="text-xs text-muted-foreground">
+                  الضريبة: {totals.tax.toFixed(2)} ر.ي (على المجموع بعد الخصم)
+                </span>
+              </div>
+            </section>
             <fieldset className="space-y-3">
               <legend className="mb-3 font-bold">طريقة الدفع</legend>
               <div className="grid grid-cols-2 gap-2">

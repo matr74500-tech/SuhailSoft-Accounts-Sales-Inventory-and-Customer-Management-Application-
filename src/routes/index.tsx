@@ -39,7 +39,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useInventory } from "@/hooks/use-inventory";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { useHomeShortcuts } from "@/hooks/use-home-shortcuts";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";

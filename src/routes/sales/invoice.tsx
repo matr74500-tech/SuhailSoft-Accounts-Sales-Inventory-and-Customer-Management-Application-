@@ -35,7 +35,7 @@ import { SalesDocumentHeader, SalesTotals } from "@/components/SalesWorkspace";
 import { AppShell } from "@/components/AppShell";
 import { ProductSearch } from "@/components/ProductSearch";
 import { useInventory, type Product } from "@/hooks/use-inventory";
-import { useAuth } from "@/lib/auth";
+import { useAuth } from "@/lib/use-auth";
 import { findByCode, PRICE_TIERS, getPriceByKey, type PriceKey } from "@/lib/inventory-utils";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -105,6 +105,25 @@ type CartItem = {
   note: string;
 };
 
+type HeldInvoice = {
+  id: string;
+  createdAt: string;
+  cart: CartItem[];
+  selectedCustomer: Customer | null;
+  selectedRep: string;
+  selectedWarehouse: string;
+  invoiceDate: string;
+  dueDate: string;
+  paymentTerms: string;
+  currency: string;
+  exchangeRate: number;
+  notes: string;
+  referenceNo: string;
+  invoiceId: string | null;
+  invoiceNumber: string;
+  taxRate: number;
+};
+
 type Customer = Tables<"customers">;
 type SalesRep = Tables<"sales_representatives">;
 type Warehouse = Tables<"warehouses">;
@@ -140,8 +159,10 @@ function SalesInvoicePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
   const [status, setStatus] = useState<"draft" | "posted">("draft");
+  const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>([]);
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
+  const [taxRate, setTaxRate] = useState(15);
 
   useEffect(() => {
     setProducts(inventoryProducts);
@@ -164,10 +185,10 @@ function SalesInvoicePage() {
     const subtotal = cart.reduce((s, i) => s + i.qty * i.price, 0);
     const discount = cart.reduce((s, i) => s + i.lineDiscountYER, 0);
     const taxable = subtotal - discount;
-    const tax = Math.round(taxable * 0.15 * 100) / 100;
+    const tax = Math.round(taxable * (taxRate / 100) * 100) / 100;
     const total = taxable + tax;
     return { subtotal, discount, taxable, tax, total };
-  }, [cart]);
+  }, [cart, taxRate]);
 
   async function addToCart(product: Product) {
     const stock = qty(product.id, selectedWarehouse);
@@ -331,7 +352,10 @@ function SalesInvoicePage() {
 
   function printInvoice(invId: string, num: string) {
     const win = window.open("", "_blank", "width=800,height=1000");
-    if (!win) return;
+    if (!win) {
+      toast.error("تعذر فتح نافذة الطباعة؛ السماح بالنوافذ المنبثقة لهذا الموقع");
+      return;
+    }
     win.document.write(`
       <html dir="rtl"><head><meta charset="UTF-8"><style>
         body{font-family:Arial,sans-serif;font-size:12px;padding:20px;margin:0}
@@ -383,7 +407,7 @@ function SalesInvoicePage() {
         <table class="totals">
           <tr><td>المجموع</td><td>${totals.subtotal.toFixed(2)}</td></tr>
           <tr><td>الخصم</td><td>-${totals.discount.toFixed(2)}</td></tr>
-          <tr><td>الضريبة (15%)</td><td>${totals.tax.toFixed(2)}</td></tr>
+          <tr><td>الضريبة (${taxRate}%)</td><td>${totals.tax.toFixed(2)}</td></tr>
           <tr class="total-row"><td>الإجمالي</td><td>${totals.total.toFixed(2)}</td></tr>
         </table>
         ${notes ? `<div><b>ملاحظات:</b> ${notes}</div>` : ""}
@@ -391,6 +415,54 @@ function SalesInvoicePage() {
       </body></html>
     `);
     win.document.close();
+  }
+
+  function holdInvoice() {
+    if (cart.length === 0) {
+      toast.error("أضف أصنافاً أولاً");
+      return;
+    }
+    const held: HeldInvoice = {
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      cart: cart.map((item) => ({ ...item })),
+      selectedCustomer,
+      selectedRep,
+      selectedWarehouse,
+      invoiceDate,
+      dueDate,
+      paymentTerms,
+      currency,
+      exchangeRate,
+      notes,
+      referenceNo,
+      invoiceId,
+      invoiceNumber,
+      taxRate,
+    };
+    setHeldInvoices((prev) => [held, ...prev].slice(0, 20));
+    resetForm();
+    toast.success("تم تعليق الفاتورة");
+  }
+
+  function recallInvoice(held: HeldInvoice) {
+    setCart(held.cart);
+    setSelectedCustomer(held.selectedCustomer);
+    setSelectedRep(held.selectedRep);
+    setSelectedWarehouse(held.selectedWarehouse);
+    setInvoiceDate(held.invoiceDate);
+    setDueDate(held.dueDate);
+    setPaymentTerms(held.paymentTerms);
+    setCurrency(held.currency);
+    setExchangeRate(held.exchangeRate);
+    setNotes(held.notes);
+    setReferenceNo(held.referenceNo);
+    setInvoiceId(held.invoiceId);
+    setInvoiceNumber(held.invoiceNumber);
+    setTaxRate(held.taxRate);
+    setStatus("draft");
+    setHeldInvoices((prev) => prev.filter((h) => h.id !== held.id));
+    toast.success("تم استرجاع الفاتورة المعلقة");
   }
 
   function resetForm() {
@@ -424,6 +496,25 @@ function SalesInvoicePage() {
   return (
     <AppShell title="فاتورة مبيعات مفصّلة">
       <div className="space-y-6" dir="rtl">
+        {heldInvoices.length > 0 && (
+          <div className="rounded-lg border bg-warning-soft p-3">
+            <div className="mb-2 text-sm font-bold">الفواتير المعلقة ({heldInvoices.length})</div>
+            <div className="grid gap-1 sm:grid-cols-2">
+              {heldInvoices.map((held) => (
+                <Button
+                  key={held.id}
+                  variant="outline"
+                  size="sm"
+                  className="justify-start"
+                  onClick={() => recallInvoice(held)}
+                >
+                  {held.invoiceNumber ? `#${held.invoiceNumber}` : "مسودة"} ·{" "}
+                  {held.selectedCustomer?.name ?? "نقدي"} · {held.cart.length} صنف
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
         <SalesDocumentHeader
           mode="invoice"
           status={
@@ -445,6 +536,9 @@ function SalesInvoicePage() {
                 <Button variant="outline" onClick={saveDraft} disabled={isSaving || !cart.length}>
                   <Save />
                   {isSaving ? "جارٍ الحفظ…" : "حفظ مسودة"}
+                </Button>
+                <Button variant="outline" onClick={holdInvoice} disabled={!cart.length}>
+                  تعليق
                 </Button>
                 <Button
                   variant="outline"
@@ -736,6 +830,7 @@ function SalesInvoicePage() {
                                   recalcLine({ ...item, price: n });
                                 }}
                                 className="w-full min-w-20 text-center font-bold tabular-nums"
+                                readOnly={!canAction("sales.override_price")}
                               />
                             </div>
                           </TableCell>
@@ -805,6 +900,31 @@ function SalesInvoicePage() {
               total={totals.total}
               count={cart.length}
             />
+            <section className="space-y-3 border-b pb-5" aria-label="ضريبة الفاتورة">
+              <h2 className="flex items-center gap-2 font-bold">
+                <AlertTriangle className="size-5 text-warning" />
+                تعديل الضريبة
+              </h2>
+              <div className="flex items-center gap-3">
+                <Label htmlFor="invoice-tax-rate">نسبة الضريبة (%)</Label>
+                <Input
+                  id="invoice-tax-rate"
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  max="100"
+                  value={taxRate}
+                  onChange={(e) => setTaxRate(Number(e.target.value) || 0)}
+                  className="w-24 text-center font-bold tabular-nums"
+                />
+                <span className="text-muted-foreground text-sm">
+                  الضريبة المحسوبة: {totals.tax.toFixed(2)} ر.ي
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                تُحسب الضريبة على (المجموع الفرعي بعد الخصم) وتُحفظ في الفاتورة.
+              </p>
+            </section>
             <section className="space-y-3 border-b pb-5" aria-label="تفاصيل السداد">
               <h2 className="flex items-center gap-2 font-bold">
                 <Wallet className="size-5 text-success" />
