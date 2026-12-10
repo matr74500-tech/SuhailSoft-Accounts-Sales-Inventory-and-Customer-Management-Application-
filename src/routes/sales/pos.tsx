@@ -591,14 +591,17 @@ function POSPage() {
                   className="pl-8"
                 />
               </div>
-              <div className="relative">
-                <Barcode className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  ref={barcodeInputRef}
-                  placeholder="مسح باركود..."
-                  onKeyDown={(e) => e.key === "Enter" && handleBarcodeScan(e.currentTarget.value)}
-                  className="pl-8"
-                />
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Barcode className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    ref={barcodeInputRef}
+                    placeholder="مسح باركود..."
+                    onKeyDown={(e) => e.key === "Enter" && handleBarcodeScan(e.currentTarget.value)}
+                    className="pl-8"
+                  />
+                </div>
+                <BarcodeScanner onDetected={handleBarcodeScan} />
               </div>
             </div>
 

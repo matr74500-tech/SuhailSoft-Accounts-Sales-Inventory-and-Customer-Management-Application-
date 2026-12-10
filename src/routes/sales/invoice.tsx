@@ -331,7 +331,10 @@ function SalesInvoicePage() {
 
   function printInvoice(invId: string, num: string) {
     const win = window.open("", "_blank", "width=800,height=1000");
-    if (!win) return;
+    if (!win) {
+      toast.error("تعذر فتح نافذة الطباعة؛ السماح بالنوافذ المنبثقة لهذا الموقع");
+      return;
+    }
     win.document.write(`
       <html dir="rtl"><head><meta charset="UTF-8"><style>
         body{font-family:Arial,sans-serif;font-size:12px;padding:20px;margin:0}
