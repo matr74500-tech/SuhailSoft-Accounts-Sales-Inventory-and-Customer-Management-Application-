@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,10 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
-
 ## Imported application contracts
+
 - Keep sales document headers and line items in separate related Cloud tables; this preserves typed nested reads and the imported document fields.
 - Use generated Cloud row types, the shared inventory quantity lookup, and trusted auth roles in screens; this prevents schema drift and editable metadata from selecting privileged views.
 - Give every content route its own application-specific metadata; this keeps shared links identifiable without changing page content.
