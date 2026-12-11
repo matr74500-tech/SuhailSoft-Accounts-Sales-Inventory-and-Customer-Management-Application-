@@ -20,13 +20,11 @@ describe("invoice PDF", () => {
     const font = await readFile(path.resolve("src/assets/fonts/DejaVuSans.ttf"));
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue({
-          ok: true,
-          arrayBuffer: async () =>
-            font.buffer.slice(font.byteOffset, font.byteOffset + font.byteLength),
-        }),
+      vi.fn().mockResolvedValue({
+        ok: true,
+        arrayBuffer: async () =>
+          font.buffer.slice(font.byteOffset, font.byteOffset + font.byteLength),
+      }),
     );
     const items = Array.from({ length: 80 }, (_, index) => ({
       name: `صنف ${index + 1} TEST`,
