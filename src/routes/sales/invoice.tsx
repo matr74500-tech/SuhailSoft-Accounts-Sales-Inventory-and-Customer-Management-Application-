@@ -38,6 +38,7 @@ import { useInventory, type Product } from "@/hooks/use-inventory";
 import { useAuth } from "@/lib/use-auth";
 import { findByCode, PRICE_TIERS, getPriceByKey, type PriceKey } from "@/lib/inventory-utils";
 import { supabase } from "@/integrations/supabase/client";
+import { shareTextOrFile } from "@/lib/share";
 import type { Tables } from "@/integrations/supabase/types";
 import { postSaleDocument, saveSaleDraft } from "@/lib/sales-documents";
 import { enqueueRpc } from "@/lib/offline/rpc-queue";
@@ -318,7 +319,35 @@ function SalesInvoicePage() {
     }
   }
 
+  async function postOnly() {
+    await postInvoice(false);
+  }
+
   async function postAndPrint() {
+    await postInvoice(true);
+  }
+
+  async function shareInvoice() {
+    if (!invoiceId && !invoiceNumber) {
+      toast.error("احفظ الفاتورة أو أضف أصنافاً أولاً");
+      return;
+    }
+    const items = cart.map((item) => `${item.product.name} × ${item.qty}`).join("\n");
+    const text = [
+      `فاتورة مبيعات #${invoiceNumber || invoiceId}`,
+      `العميل: ${selectedCustomer?.name ?? "نقدي"}`,
+      `الإجمالي: ${totals.total.toFixed(2)} ${currency}`,
+      items,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const result = await shareTextOrFile({ title: `فاتورة ${invoiceNumber || ""}`, text });
+    if (result === "shared") toast.success("تمت مشاركة الفاتورة");
+    else if (result === "copied") toast.success("تم نسخ الفاتورة");
+    else toast.info("تم تجهيز الفاتورة للمشاركة");
+  }
+
+  async function postInvoice(printAfterPosting: boolean) {
     if (cart.length === 0) {
       toast.error("السلة فارغة");
       return;
@@ -353,7 +382,7 @@ function SalesInvoicePage() {
       );
       if (posted === "queued") toast.info("لا يوجد اتصال؛ سيُرحَّل البيع عند عودة الاتصال");
       toast.success(`تم الترحيل - فاتورة #${invNum}`);
-      printInvoice(invId!, invNum!);
+      if (printAfterPosting) printInvoice(invId!, invNum!);
       resetForm();
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : String(e));
@@ -597,6 +626,14 @@ function SalesInvoicePage() {
                   disabled={!invoiceId}
                 >
                   <Copy />
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={shareInvoice}
+                  disabled={!invoiceId && !invoiceNumber}
+                >
+                  <Mail />
+                  مشاركة الفاتورة
                 </Button>
                 <Button
                   variant="outline"
@@ -1104,6 +1141,15 @@ function SalesInvoicePage() {
               >
                 <CheckCircle2 />
                 {isPosting ? "جارٍ الترحيل…" : "ترحيل الفاتورة وطباعة"}
+              </Button>
+              <Button
+                className="w-full min-h-14"
+                variant="outline"
+                onClick={postOnly}
+                disabled={isPosting || !cart.length || (splitMode && !splitBalanced)}
+              >
+                <CheckCircle2 />
+                ترحيل بدون طباعة
               </Button>
               <Button
                 variant="outline"

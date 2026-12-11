@@ -1,4 +1,5 @@
 import { postSaleDocument, saveSaleDraft } from "@/lib/sales-documents";
+import { shareTextOrFile } from "@/lib/share";
 import { useState, useEffect, useRef, useCallback, useMemo, useEffectEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -166,6 +167,11 @@ function POSPage() {
   const [walletOptions, setWalletOptions] = useState<{ id: string; name: string }[]>([]);
   const [splitMode, setSplitMode] = useState(false);
   const [splitPayments, setSplitPayments] = useState<SplitPayment[]>([]);
+  const [lastInvoice, setLastInvoice] = useState<{
+    id: string;
+    number: string;
+    total: number;
+  } | null>(null);
   const [taxRate, setTaxRate] = useState(0);
   const [receivedAmount, setReceivedAmount] = useState(0);
   const [showPayment, setShowPayment] = useState(false);
@@ -366,7 +372,21 @@ function POSPage() {
     toast.success("تم استرجاع الفاتورة المعلقة");
   }
 
-  async function postSale() {
+  async function shareLastInvoice() {
+    if (!lastInvoice) {
+      toast.error("لا توجد فاتورة للمشاركة");
+      return;
+    }
+    const result = await shareTextOrFile({
+      title: `فاتورة ${lastInvoice.number}`,
+      text: `فاتورة مبيعات #${lastInvoice.number}\nالإجمالي: ${lastInvoice.total.toFixed(2)}`,
+    });
+    if (result === "shared") toast.success("تمت مشاركة الفاتورة");
+    else if (result === "copied") toast.success("تم نسخ الفاتورة");
+    else toast.info("تم تجهيز الفاتورة للمشاركة");
+  }
+
+  async function postSale(printAfterPosting = true) {
     if (cart.length === 0) {
       toast.error("السلة فارغة");
       return;
@@ -428,7 +448,8 @@ function POSPage() {
       if (posted === "queued") toast.info("لا يوجد اتصال؛ سيُرحَّل البيع عند عودة الاتصال");
 
       toast.success(`تم البيع - فاتورة #${invoiceNumber}`);
-      printReceipt(invoice.id, invoiceNumber);
+      setLastInvoice({ id: invoice.id, number: String(invoiceNumber), total: totals.total });
+      if (printAfterPosting) printReceipt(invoice.id, invoiceNumber);
       setCart([]);
       setSelectedCustomer(null);
       setReceivedAmount(0);
@@ -944,6 +965,14 @@ function POSPage() {
                 >
                   تعليق الفاتورة
                 </Button>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={shareLastInvoice}
+                  disabled={!lastInvoice}
+                >
+                  مشاركة الفاتورة
+                </Button>
 
                 {/* Payment */}
                 <div className="space-y-3">
@@ -1098,7 +1127,7 @@ function POSPage() {
 
                       <Button
                         className="w-full h-14 text-lg font-bold bg-primary text-primary-foreground"
-                        onClick={postSale}
+                        onClick={() => postSale()}
                         disabled={
                           isPosting ||
                           (splitMode
@@ -1112,21 +1141,44 @@ function POSPage() {
                           "إتمام البيع (F5)"
                         )}
                       </Button>
+                      <Button
+                        className="w-full h-12"
+                        variant="outline"
+                        onClick={() => postSale(false)}
+                        disabled={
+                          isPosting ||
+                          (splitMode
+                            ? !splitBalanced
+                            : paymentMethod === "cash" && receivedAmount < totals.total)
+                        }
+                      >
+                        ترحيل بدون طباعة
+                      </Button>
                     </div>
                   )}
 
                   {paymentMethod === "credit" && (
-                    <Button
-                      className="w-full h-14 text-lg font-bold bg-warning text-warning-foreground"
-                      onClick={postSale}
-                      disabled={isPosting}
-                    >
-                      {isPosting ? (
-                        <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                      ) : (
-                        "بيع آجل (F5)"
-                      )}
-                    </Button>
+                    <div className="space-y-2">
+                      <Button
+                        className="w-full h-14 text-lg font-bold bg-warning text-warning-foreground"
+                        onClick={() => postSale()}
+                        disabled={isPosting}
+                      >
+                        {isPosting ? (
+                          <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                        ) : (
+                          "بيع آجل (F5)"
+                        )}
+                      </Button>
+                      <Button
+                        className="w-full h-12"
+                        variant="outline"
+                        onClick={() => postSale(false)}
+                        disabled={isPosting}
+                      >
+                        ترحيل بدون طباعة
+                      </Button>
+                    </div>
                   )}
                 </div>
               </div>

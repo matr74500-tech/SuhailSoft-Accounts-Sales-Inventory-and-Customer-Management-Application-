@@ -40,6 +40,7 @@ import { findByCode, PRICE_TIERS, type PriceKey } from "@/lib/inventory-utils";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { postSaleDocument, saveSaleDraft } from "@/lib/sales-documents";
+import { shareTextOrFile } from "@/lib/share";
 import { enqueueRpc } from "@/lib/offline/rpc-queue";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -156,6 +157,11 @@ function QuickSalePage() {
   const [taxRate, setTaxRate] = useState(0);
   const [notes, setNotes] = useState("");
   const [referenceNo, setReferenceNo] = useState("");
+  const [lastInvoice, setLastInvoice] = useState<{
+    id: string;
+    number: string;
+    total: number;
+  } | null>(null);
   const [heldCarts, setHeldCarts] = useState<
     { id: string; cart: CartItem[]; customer: Customer | null; total: number; createdAt: string }[]
   >([]);
@@ -365,7 +371,21 @@ function QuickSalePage() {
     }
   }
 
-  async function postSale() {
+  async function shareLastInvoice() {
+    if (!lastInvoice) {
+      toast.error("لا توجد فاتورة للمشاركة");
+      return;
+    }
+    const result = await shareTextOrFile({
+      title: `فاتورة ${lastInvoice.number}`,
+      text: `فاتورة مبيعات #${lastInvoice.number}\nالإجمالي: ${lastInvoice.total.toFixed(2)}`,
+    });
+    if (result === "shared") toast.success("تمت مشاركة الفاتورة");
+    else if (result === "copied") toast.success("تم نسخ الفاتورة");
+    else toast.info("تم تجهيز الفاتورة للمشاركة");
+  }
+
+  async function postSale(printAfterPosting = true) {
     if (cart.length === 0) {
       toast.error("السلة فارغة");
       return;
@@ -409,10 +429,11 @@ function QuickSalePage() {
         })),
       });
       const invoiceNumber = invoice.number;
+      setLastInvoice({ id: invoice.id, number: String(invoiceNumber), total: totals.total });
       const posted = await postSaleDocument(invoice.id);
       if (posted === "queued") toast.info("لا يوجد اتصال؛ سيُرحَّل البيع عند عودة الاتصال");
 
-      printReceipt(invoice.id, invoiceNumber);
+      if (printAfterPosting) printReceipt(invoice.id, invoiceNumber);
       toast.success(`تم البيع السريع #${invoiceNumber}`);
       clearAll(true);
     } catch (e: unknown) {
@@ -1001,7 +1022,7 @@ function QuickSalePage() {
                   ? "bg-warning text-warning-foreground hover:bg-warning/90"
                   : "bg-success text-success-foreground hover:bg-success/90",
               )}
-              onClick={postSale}
+              onClick={() => postSale()}
               disabled={
                 isPosting ||
                 cart.length === 0 ||
@@ -1014,6 +1035,26 @@ function QuickSalePage() {
                 : paymentMethod === "credit"
                   ? "إتمام البيع الآجل وطباعة"
                   : "إتمام البيع وطباعة"}
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full min-h-12"
+              onClick={shareLastInvoice}
+              disabled={!lastInvoice}
+            >
+              مشاركة الفاتورة
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full min-h-12"
+              onClick={() => postSale(false)}
+              disabled={
+                isPosting ||
+                cart.length === 0 ||
+                (paymentMethod !== "credit" && receivedAmount < totals.total)
+              }
+            >
+              ترحيل بدون طباعة
             </Button>
           </aside>
         </main>
