@@ -41,6 +41,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { postSaleDocument, saveSaleDraft } from "@/lib/sales-documents";
 import { buildWhatsAppUrl } from "@/lib/share";
+import { shareInvoicePdf, type InvoicePdfData } from "@/lib/invoice-pdf";
 import { enqueueRpc } from "@/lib/offline/rpc-queue";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -123,9 +124,17 @@ const PAYMENT_METHODS = [
   },
 ] as const;
 
+function escapeReceiptText(value: string): string {
+  return value.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!,
+  );
+}
+
 export function QuickSalePage() {
   const { canAction, canField } = useAuth();
-  const { products: inventoryProducts, qty } = useInventory();
+  const { products: inventoryProducts, qty, settings } = useInventory();
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [warehouses, setWarehouses] = useState<{ id: string; name: string }[]>([]);
@@ -148,7 +157,12 @@ export function QuickSalePage() {
   const [taxRate, setTaxRate] = useState(0);
   const [notes, setNotes] = useState("");
   const [referenceNo, setReferenceNo] = useState("");
-  const [lastInvoice, setLastInvoice] = useState<{ number: string; text: string } | null>(null);
+  const [lastInvoice, setLastInvoice] = useState<{
+    number: string;
+    text: string;
+    pdf: InvoicePdfData;
+  } | null>(null);
+  const [sharingPdf, setSharingPdf] = useState(false);
   const [heldCarts, setHeldCarts] = useState<
     {
       id: string;
@@ -430,17 +444,56 @@ export function QuickSalePage() {
           `الضريبة: ${totals.tax.toFixed(2)} ر.ي`,
           `الإجمالي: ${totals.total.toFixed(2)} ر.ي`,
         ].join("\n");
-        setLastInvoice({ number: String(invoiceNumber), text });
+        setLastInvoice({
+          number: String(invoiceNumber),
+          text,
+          pdf: {
+            number: String(invoiceNumber),
+            date: new Date().toLocaleString("en-GB"),
+            customer: selectedCustomer?.name || "نقدي",
+            businessName: settings?.business_name || settings?.shop_name || "فاتورة مبيعات",
+            address: settings?.address ?? null,
+            phone: settings?.contact_numbers || settings?.phone || null,
+            logoUrl: settings?.logo_url ?? null,
+            items: cart.map((item) => ({
+              name: item.product.name,
+              quantity: item.qty,
+              unitPrice: item.price,
+              total: item.price * item.qty - item.lineDiscountYER,
+            })),
+            subtotal: totals.subtotal,
+            discount: totals.discount + totals.invoiceDiscount,
+            tax: totals.tax,
+            total: totals.total,
+          },
+        });
       }
 
       if (printAfterPosting) printReceipt(invoice.id, invoiceNumber);
       if (posted === "posted") toast.success(`تم البيع السريع #${invoiceNumber}`);
       clearAll(true);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : String(e));
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        toast.error("تعذر إتمام الفاتورة دون اتصال. أعد الاتصال وتحقق من المسودات قبل المحاولة.");
+      } else {
+        toast.error(e instanceof Error ? e.message : String(e));
+      }
     } finally {
       postingRef.current = false;
       setIsPosting(false);
+    }
+  }
+
+  async function sharePdf() {
+    if (!lastInvoice || sharingPdf) return;
+    setSharingPdf(true);
+    try {
+      const result = await shareInvoicePdf(lastInvoice.pdf);
+      if (result === "downloaded") toast.info("تم تنزيل الفاتورة؛ يمكنك إرفاقها في واتساب");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "تعذر تجهيز الفاتورة");
+    } finally {
+      setSharingPdf(false);
     }
   }
 
@@ -457,14 +510,14 @@ export function QuickSalePage() {
         @media print{body{margin:0;padding:4px}}
       </style></head><body onload="window.print();setTimeout(()=>window.close(),500)">
         <div class="c b">فاتورة بيع سريع</div>
-        <div class="c">#${num}</div>
+        <div class="c">#${escapeReceiptText(num)}</div>
         <div class="c">${new Date().toLocaleString("ar-SA")}</div>
-        <div class="c">${selectedCustomer?.name || "نقدي"}</div>
+        <div class="c">${escapeReceiptText(selectedCustomer?.name || "نقدي")}</div>
         <hr>
         ${cart
           .map(
             (i) => `
-          <div class="flex"><span>${i.product.name} × ${i.qty}</span><span>${(i.price * i.qty).toFixed(2)}</span></div>
+          <div class="flex"><span>${escapeReceiptText(i.product.name)} × ${i.qty}</span><span>${(i.price * i.qty).toFixed(2)}</span></div>
           ${i.lineDiscountYER > 0 ? `<div class="flex"><span>  خصم ${i.lineDiscountPct}%</span><span>-${i.lineDiscountYER.toFixed(2)}</span></div>` : ""}
         `,
           )
@@ -478,7 +531,7 @@ export function QuickSalePage() {
         <hr>
         <div class="flex"><span>${paymentMethod === "cash" ? "نقدي" : paymentMethod === "card" ? "بطاقة" : paymentMethod === "wallet" ? "محفظة" : "آجل"}</span><span>${paymentMethod === "credit" ? "0" : totals.total.toFixed(2)}</span></div>
         ${paymentMethod === "cash" ? `<div class="flex"><span>المستلم</span><span>${receivedAmount.toFixed(2)}</span></div><div class="flex b"><span>الباقي</span><span>${change.toFixed(2)}</span></div>` : ""}
-        ${notes ? `<div class="c text-xs">${notes}</div>` : ""}
+        ${notes ? `<div class="c text-xs">${escapeReceiptText(notes)}</div>` : ""}
         <hr><div class="c">شكراً لتعاملكم</div>
       </body></html>
     `);
@@ -1107,6 +1160,14 @@ export function QuickSalePage() {
                   مشاركة الفاتورة عبر واتساب
                 </Button>
               )}
+              <Button
+                variant="outline"
+                className="w-full min-h-12"
+                disabled={!lastInvoice || sharingPdf}
+                onClick={sharePdf}
+              >
+                {sharingPdf ? "جارٍ تجهيز الفاتورة…" : "مشاركة أو تنزيل الفاتورة PDF"}
+              </Button>
             </aside>
           </div>
         </main>

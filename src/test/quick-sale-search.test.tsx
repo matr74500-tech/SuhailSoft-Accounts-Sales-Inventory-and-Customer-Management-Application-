@@ -44,6 +44,7 @@ const fixtures = vi.hoisted(() => ({
   errors: vi.fn(),
   save: vi.fn(),
   post: vi.fn(),
+  sharePdf: vi.fn(),
 }));
 
 vi.mock("@/components/AppShell", () => ({
@@ -72,6 +73,7 @@ vi.mock("@/lib/sales-documents", async (importOriginal) => ({
   saveSaleDraft: fixtures.save,
   postSaleDocument: fixtures.post,
 }));
+vi.mock("@/lib/invoice-pdf", () => ({ shareInvoicePdf: fixtures.sharePdf }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (table: string) => {
@@ -96,6 +98,7 @@ describe("quick sale product search", () => {
     fixtures.errors.mockClear();
     fixtures.save.mockReset().mockResolvedValue({ id: "invoice-1", number: "42" });
     fixtures.post.mockReset().mockResolvedValue("posted");
+    fixtures.sharePdf.mockReset().mockResolvedValue("downloaded");
   });
 
   it("matches Arabic spelling and adds the only match with Enter", async () => {
@@ -164,6 +167,7 @@ describe("quick sale checkout", () => {
     fixtures.errors.mockClear();
     fixtures.save.mockReset().mockResolvedValue({ id: "invoice-1", number: "42" });
     fixtures.post.mockReset().mockResolvedValue("posted");
+    fixtures.sharePdf.mockReset().mockResolvedValue("downloaded");
   });
 
   it("defaults to no tax, posts without printing, then offers the invoice on WhatsApp", async () => {
@@ -189,6 +193,16 @@ describe("quick sale checkout", () => {
     expect(url.origin).toBe("https://wa.me");
     expect(url.searchParams.get("text")).toContain("علبة حليب × 1 = 100.00 ر.ي");
     expect(url.searchParams.get("text")).toContain("الإجمالي: 100.00 ر.ي");
+    fireEvent.click(screen.getByRole("button", { name: "مشاركة أو تنزيل الفاتورة PDF" }));
+    await waitFor(() =>
+      expect(fixtures.sharePdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          number: "42",
+          total: 100,
+          items: [expect.objectContaining({ name: "علبة حليب", quantity: 1, total: 100 })],
+        }),
+      ),
+    );
     open.mockRestore();
   });
 
@@ -227,6 +241,28 @@ describe("quick sale checkout", () => {
     expect(screen.getByRole("button", { name: "مشاركة الفاتورة عبر واتساب" })).toBeDisabled();
   });
 
+  it("retains the cart and explains a failed offline draft", async () => {
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    fixtures.save.mockRejectedValue(new TypeError("Failed to fetch"));
+    try {
+      await openPage();
+      fireEvent.click(
+        within(screen.getByLabelText("نتائج بحث الأصناف")).getByRole("button", { name: /أرز/ }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "المبلغ كاملًا" }));
+      fireEvent.click(screen.getByRole("button", { name: "ترحيل الفاتورة بدون طباعة" }));
+      await waitFor(() =>
+        expect(fixtures.errors).toHaveBeenCalledWith(
+          "تعذر إتمام الفاتورة دون اتصال. أعد الاتصال وتحقق من المسودات قبل المحاولة.",
+        ),
+      );
+      expect(within(screen.getByLabelText("أصناف البيع")).getByText("أرز")).toBeInTheDocument();
+      expect(fixtures.post).not.toHaveBeenCalled();
+    } finally {
+      online.mockRestore();
+    }
+  });
+
   it("restores an explicitly taxed held invoice without applying tax to a new one", async () => {
     await openPage();
     fireEvent.click(
@@ -243,5 +279,32 @@ describe("quick sale checkout", () => {
     expect(screen.getByLabelText("ملخص الفاتورة")).toHaveTextContent(
       "الإجمالي: 115.00؛ الضريبة: 15.00",
     );
+  });
+
+  it("escapes product names in the printable receipt", async () => {
+    const product = fixtures.products[0]!;
+    const original = product.name;
+    product.name = "حليب <script>alert(1)</script>";
+    const write = vi.fn();
+    const open = vi
+      .spyOn(window, "open")
+      .mockReturnValue({ document: { write, close: vi.fn() } } as unknown as Window);
+    try {
+      await openPage();
+      fireEvent.click(
+        within(screen.getByLabelText("نتائج بحث الأصناف")).getByRole("button", {
+          name: /alert\(1\)/,
+        }),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "المبلغ كاملًا" }));
+      fireEvent.click(screen.getByRole("button", { name: "إتمام البيع وطباعة" }));
+      await waitFor(() => expect(write).toHaveBeenCalled());
+      const receipt = write.mock.calls[0]![0] as string;
+      expect(receipt).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+      expect(receipt).not.toContain("<script>alert(1)</script>");
+    } finally {
+      product.name = original;
+      open.mockRestore();
+    }
   });
 });

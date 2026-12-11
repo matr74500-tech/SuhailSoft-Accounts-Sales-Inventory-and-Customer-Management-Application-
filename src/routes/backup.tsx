@@ -14,7 +14,7 @@ export const Route = createFileRoute("/backup")({
       { title: "النسخ الاحتياطي | نظام المخزون الذكي" },
       { name: "description", content: "نسخ احتياطي لبيانات المخزون إلى السحابة أو إلى جهازك." },
       { property: "og:title", content: "النسخ الاحتياطي | نظام المخزون الذكي" },
-      { property: "og:description", content: "حفظ نسخة من كل البيانات." },
+      { property: "og:description", content: "حفظ نسخة من الجداول المدعومة." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -82,6 +82,7 @@ const RESTORE_DEPS: Record<string, string[]> = {
   purchase_items: ["products", "purchase_invoices"],
   reorder_requests: ["products", "warehouses"],
   stock: ["products", "warehouses"],
+  stock_minimums: ["products", "warehouses"],
   stock_movements: ["products", "warehouses"],
   customer_payment_plans: ["customers"],
   sales_invoices: ["customers"],
@@ -89,6 +90,16 @@ const RESTORE_DEPS: Record<string, string[]> = {
   vouchers: ["customers"],
   product_suppliers: ["products", "suppliers"],
   purchase_order_items: ["purchase_orders", "products"],
+  daily_cash_closings: ["currencies"],
+};
+
+const RESTORE_KEYS: Record<string, string> = {
+  currencies: "code",
+  employee_permissions: "user_id",
+  stock: "product_id,warehouse_id",
+  stock_minimums: "product_id,warehouse_id",
+  product_suppliers: "product_id,supplier_id",
+  daily_cash_closings: "business_date,currency_code",
 };
 
 function restoreOrder(names: string[]): string[] {
@@ -106,7 +117,7 @@ function restoreOrder(names: string[]): string[] {
 }
 
 /** Lee y valida estructura + compatibilidad del archivo JSON del backup. */
-async function readBackupFile(file: File): Promise<BackupData | string> {
+export async function readBackupFile(file: File): Promise<BackupData | string> {
   let text: string;
   try {
     text = await file.text();
@@ -136,6 +147,9 @@ async function readBackupFile(file: File): Promise<BackupData | string> {
   }
   for (const [name, rows] of Object.entries(tables)) {
     if (!Array.isArray(rows)) return `الجدول "${name}" لا يحتوي على مصفوفة صالحة`;
+    if (rows.some((row) => typeof row !== "object" || row === null || Array.isArray(row))) {
+      return `الجدول "${name}" يحتوي على سجل غير صالح`;
+    }
   }
   return data as BackupData;
 }
@@ -149,7 +163,7 @@ function previewRows(data: BackupData): Array<{ name: string; count: number }> {
   }));
 }
 
-async function executeRestore(
+export async function executeRestore(
   data: BackupData,
   allowedTables: Set<string>,
 ): Promise<{ ok: boolean; message: string }> {
@@ -166,23 +180,36 @@ async function executeRestore(
     const rows = tables[t] as Record<string, unknown>[];
     const { error } = await supabase
       .from(t as TableName)
-      .upsert(rows as never, { onConflict: "id", ignoreDuplicates: true });
-    if (error) return { ok: false, message: `${t}: ${error.message}` };
+      .upsert(rows as never, { onConflict: RESTORE_KEYS[t] ?? "id", ignoreDuplicates: true });
+    if (error)
+      return {
+        ok: false,
+        message: `توقفت الاستعادة عند ${t}: ${error.message}. تمت معالجة ${total} سجل قبل الخطأ وقد تكون الاستعادة جزئية`,
+      };
     total += rows.length;
   }
   const skippedText = skipped.length ? `؛ تم تجاهل ${skipped.length} جدول غير مسموح` : "";
-  return { ok: true, message: `تمت الاستعادة: ${total} سجل${skippedText}` };
+  return { ok: true, message: `تمت معالجة ${total} سجل؛ تم تجاهل السجلات الموجودة${skippedText}` };
 }
 
-async function collect() {
+export async function collect() {
   const out: Record<string, unknown[]> = {};
   const rowCounts: Record<string, number> = {};
   for (const t of TABLES) {
     if (t === "products") {
-      const { data, error } = await supabase.rpc("visible_products");
-      if (error) throw error;
-      out[t] = data ?? [];
-      rowCounts[t] = data?.length ?? 0;
+      const rows: unknown[] = [];
+      const pageSize = 1000;
+      for (let from = 0; ; from += pageSize) {
+        const { data, error } = await supabase
+          .rpc("visible_products")
+          .order("id")
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        rows.push(...(data ?? []));
+        if (!data || data.length < pageSize) break;
+      }
+      out[t] = rows;
+      rowCounts[t] = rows.length;
       continue;
     }
 
@@ -310,6 +337,10 @@ function BackupPage() {
   return (
     <AppShell title="النسخ الاحتياطي" roles={["admin"]}>
       <SettingsNav current="/backup" />
+      <div className="mb-6 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
+        النسخة تشمل جداول محددة فقط؛ لا تشمل القيود والحسابات المحاسبية أو مرتجعات البيع أو حسابات
+        الدخول أو ملفات الصور. لا تعتمد عليها وحدها لاستعادة النظام بالكامل.
+      </div>
       <div className="grid sm:grid-cols-2 gap-4 mb-6">
         <div className="rounded-xl bg-card shadow-card p-5 space-y-3">
           <div className="font-bold">حفظ في السحابة (المنصة)</div>
@@ -344,8 +375,7 @@ function BackupPage() {
       <div className="rounded-xl bg-card shadow-card p-5 space-y-4 mb-6">
         <div className="font-bold">استعادة من ملف (استيراد)</div>
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm font-semibold text-destructive">
-          ⚠️ تنبيه: الاستعادة تشمل بيانات الجداول فقط — لا تشمل حسابات المصادقة (Auth) أو ملفات
-          الصور في Storage.
+          الاستعادة تضيف السجلات غير الموجودة فقط وقد تتوقف بعد استعادة جزء من البيانات.
         </div>
         <p className="text-sm text-muted-foreground">
           رفع ملف نسخ احتياطي (JSON) لاستعادة بيانات الجداول من هذا الجهاز.

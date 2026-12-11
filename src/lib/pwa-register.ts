@@ -55,7 +55,7 @@ async function registerAppWorker(): Promise<void> {
 /** The app's only service-worker registrar. Preview, development and iframe contexts stay offline-disabled. */
 export function registerServiceWorker(): void {
   if (typeof window === "undefined") return;
-  window.addEventListener("load", () => {
+  const register = () => {
     if (shouldRefuseRegistration()) {
       void unregisterAppWorkers().catch(() => undefined);
       return;
@@ -63,5 +63,7 @@ export function registerServiceWorker(): void {
     void registerAppWorker().catch((error) => {
       console.error("Offline support could not be enabled", error);
     });
-  });
+  };
+  if (document.readyState === "complete") register();
+  else window.addEventListener("load", register, { once: true });
 }
