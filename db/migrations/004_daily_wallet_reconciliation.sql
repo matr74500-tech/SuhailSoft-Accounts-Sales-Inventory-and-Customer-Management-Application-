@@ -16,7 +16,11 @@ BEGIN
  SELECT '6810','عجز المحافظ الإلكترونية','Electronic wallet shortage',1,'expense','debit',false,true,'YER',681 WHERE NOT EXISTS(SELECT 1 FROM public.accounts WHERE code='6810');
  INSERT INTO public.accounts(code,name_ar,name_en,level,account_type,normal_balance,is_group,is_active,currency_code,sort_order)
  SELECT '6820','زيادة المحافظ الإلكترونية','Electronic wallet excess',1,'revenue','credit',false,true,'YER',682 WHERE NOT EXISTS(SELECT 1 FROM public.accounts WHERE code='6820');
- wallet_acc := w.account_id; source_id := gen_random_uuid();
+ wallet_acc := w.account_id;
+ SELECT je.id INTO source_id FROM public.journal_entries je JOIN public.journal_lines jl ON jl.journal_entry_id=je.id
+  WHERE je.source_type='wallet_reconciliation' AND je.entry_date=p_business_date AND jl.account_id=wallet_acc LIMIT 1;
+ IF source_id IS NOT NULL THEN RETURN source_id; END IF;
+ source_id := gen_random_uuid();
  IF diff>0 THEN
   SELECT id INTO discrepancy_acc FROM public.accounts WHERE code='6820'; lines:=jsonb_build_array(jsonb_build_object('account_id',wallet_acc,'debit',diff,'credit',0),jsonb_build_object('account_id',discrepancy_acc,'debit',0,'credit',diff));
  ELSE

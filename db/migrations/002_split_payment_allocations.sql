@@ -3,6 +3,9 @@ ALTER TABLE public.payment_allocations ADD COLUMN IF NOT EXISTS wallet_id uuid R
 ALTER TABLE public.payment_allocations ADD COLUMN IF NOT EXISTS allocation_type text NOT NULL DEFAULT 'invoice_allocation';
 ALTER TABLE public.payment_allocations ALTER COLUMN voucher_id DROP NOT NULL;
 CREATE INDEX IF NOT EXISTS payment_allocations_sales_invoice_idx ON public.payment_allocations(invoice_id,allocation_type);
+ALTER TABLE public.cash_transactions DROP CONSTRAINT IF EXISTS cash_transactions_source_type_source_id_key;
+ALTER TABLE public.cash_transactions DROP CONSTRAINT IF EXISTS cash_transactions_source_type_source_id_payment_method_key;
+ALTER TABLE public.cash_transactions ADD CONSTRAINT cash_transactions_source_type_source_id_payment_method_key UNIQUE(source_type,source_id,payment_method);
 
 CREATE OR REPLACE FUNCTION public.fn_generate_sales_journal(p_invoice_id uuid)
 RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $function$
@@ -34,10 +37,18 @@ CREATE OR REPLACE FUNCTION public.post_sale_with_payments(_id uuid,_payments jso
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$
 DECLARE p jsonb; pm text; amt numeric; wid uuid;
 BEGIN
+ IF _operation_id IS NOT NULL AND EXISTS(SELECT 1 FROM public.offline_operation_receipts WHERE operation_id=_operation_id) THEN RETURN; END IF;
  DELETE FROM public.payment_allocations WHERE invoice_id=_id AND allocation_type='sales_payment';
  FOR p IN SELECT * FROM jsonb_array_elements(coalesce(_payments,'[]'::jsonb)) LOOP
    amt:=round(coalesce((p->>'amount')::numeric,0),4); pm:=coalesce(p->>'payment_method',p->>'method','cash'); wid:=nullif(p->>'wallet_id','')::uuid;
    IF amt<=0 THEN CONTINUE; END IF; IF wid IS NULL THEN SELECT id INTO wid FROM public.wallets_ WHERE name=pm AND is_active LIMIT 1; END IF;
    INSERT INTO public.payment_allocations(voucher_id,invoice_id,amount,payment_method,wallet_id,allocation_type)VALUES(NULL,_id,amt,pm,wid,'sales_payment');
  END LOOP; PERFORM public.post_sale_offline(_id,_operation_id);
+ DELETE FROM public.cash_transactions WHERE source_type='sale'AND source_id=_id;
+ INSERT INTO public.cash_transactions(source_type,source_id,currency_code,amount,rate_to_yer,payment_method,affects_drawer,created_by)
+ SELECT'sale',_id,inv.currency_code,sum(pa.amount),coalesce(inv.exchange_rate_to_yer,1),pa.payment_method,(pa.payment_method='cash'),auth.uid()
+ FROM public.payment_allocations pa CROSS JOIN(SELECT*FROM public.sales_invoices WHERE id=_id)inv
+ WHERE pa.invoice_id=_id AND pa.allocation_type='sales_payment'AND pa.amount>0
+ GROUP BY pa.payment_method,inv.currency_code,inv.exchange_rate_to_yer;
+ IF _operation_id IS NOT NULL THEN INSERT INTO public.offline_operation_receipts(operation_id,operation_kind,user_id)VALUES(_operation_id,'post_sale_with_payments',auth.uid())ON CONFLICT(operation_id)DO NOTHING; END IF;
 END $$; GRANT EXECUTE ON FUNCTION public.post_sale_with_payments(uuid,jsonb,uuid) TO authenticated;

@@ -15,6 +15,75 @@ import type { Tables } from "@/integrations/supabase/types";
 import { enqueueRpc } from "@/lib/offline/rpc-queue";
 
 import { uniqueChannelName } from "@/lib/realtime";
+type ElectronicWalletRow = { id: string; name: string; current_balance: number | string };
+
+function ElectronicWalletClosure({ businessDate }: { businessDate: string }) {
+  const [wallets, setWallets] = useState<ElectronicWalletRow[]>([]);
+  const [actuals, setActuals] = useState<Record<string, number>>({});
+  const [saving, setSaving] = useState(false);
+
+  async function loadWallets() {
+    const { data } = await supabase
+      .from("wallets_with_balance" as never)
+      .select("id,name,current_balance");
+    setWallets((data ?? []) as unknown[] as ElectronicWalletRow[]);
+  }
+  useEffect(() => {
+    void loadWallets();
+  }, []);
+
+  async function reconcile(walletId: string) {
+    const wallet = wallets.find((w) => w.id === walletId);
+    if (!wallet) return;
+    const actual = actuals[walletId] ?? Number(wallet.current_balance ?? 0);
+    setSaving(true);
+    const { error } = await supabase.rpc(
+      "reconcile_wallet_daily" as never,
+      { p_wallet_id: walletId, p_actual: actual, p_business_date: businessDate } as never,
+    );
+    setSaving(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("تم إقفال المحفظة؛ لن يتكرر الإقفال لنفس اليوم");
+    await loadWallets();
+  }
+
+  return (
+    <section className="rounded-xl bg-card p-5 shadow-card space-y-3">
+      <h2 className="font-bold">المحافظ الإلكترونية اليومية</h2>
+      {wallets.length === 0 ? (
+        <p className="text-muted-foreground">لا توجد محافظ</p>
+      ) : (
+        wallets.map((w) => {
+          const expected = Number(w.current_balance ?? 0);
+          const actual = actuals[w.id] ?? expected;
+          const diff = Math.round((actual - expected) * 100) / 100;
+          return (
+            <div key={w.id} className="grid items-center gap-2 md:grid-cols-5 border-b pb-2">
+              <span className="font-medium">{w.name}</span>
+              <span>متوقع {expected.toFixed(2)}</span>
+              <Input
+                type="number"
+                step="0.01"
+                value={actual}
+                onChange={(e) => setActuals((a) => ({ ...a, [w.id]: Number(e.target.value) || 0 }))}
+              />
+              <span className={diff < 0 ? "text-destructive" : diff > 0 ? "text-success" : ""}>
+                {diff < 0 ? "عجز" : diff > 0 ? "زيادة" : "مطابق"} {diff.toFixed(2)}
+              </span>
+              <Button variant="outline" size="sm" disabled={saving} onClick={() => reconcile(w.id)}>
+                اعتماد الإقفال
+              </Button>
+            </div>
+          );
+        })
+      )}
+    </section>
+  );
+}
+
 export const Route = createFileRoute("/cash")({
   head: () => ({
     meta: [
@@ -419,6 +488,7 @@ function CashPage() {
           title="الصندوق والإقفال اليومي"
           description="فتح وإغلاق الورديات ومتابعة الحركة النقدية لليوم."
         />
+        <ElectronicWalletClosure businessDate={businessDate} />
         {/* Shifts (ورديات الكاشير والمستلم) */}
         <section className="rounded-xl bg-card p-5 shadow-card space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
