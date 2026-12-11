@@ -166,7 +166,7 @@ function POSPage() {
   const [walletOptions, setWalletOptions] = useState<{ id: string; name: string }[]>([]);
   const [splitMode, setSplitMode] = useState(false);
   const [splitPayments, setSplitPayments] = useState<SplitPayment[]>([]);
-  const [taxRate, setTaxRate] = useState(15);
+  const [taxRate, setTaxRate] = useState(0);
   const [receivedAmount, setReceivedAmount] = useState(0);
   const [showPayment, setShowPayment] = useState(false);
   const [isLoading, setIsLoading] = useState(true);

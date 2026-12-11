@@ -167,7 +167,7 @@ function SalesInvoicePage() {
   const [heldInvoices, setHeldInvoices] = useState<HeldInvoice[]>([]);
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
-  const [taxRate, setTaxRate] = useState(15);
+  const [taxRate, setTaxRate] = useState(0);
 
   useEffect(() => {
     setProducts(inventoryProducts);

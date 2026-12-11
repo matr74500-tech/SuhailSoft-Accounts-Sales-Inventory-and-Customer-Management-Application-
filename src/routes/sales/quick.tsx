@@ -153,7 +153,7 @@ function QuickSalePage() {
   const [discountMode, setDiscountMode] = useState<"percent" | "amount">("percent");
   const [invoiceDiscountPct, setInvoiceDiscountPct] = useState(0);
   const [invoiceDiscountYER, setInvoiceDiscountYER] = useState(0);
-  const [taxRate, setTaxRate] = useState(15);
+  const [taxRate, setTaxRate] = useState(0);
   const [notes, setNotes] = useState("");
   const [referenceNo, setReferenceNo] = useState("");
   const [heldCarts, setHeldCarts] = useState<
