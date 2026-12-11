@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import * as XLSX from "xlsx";
 import {
   adjustPrice,
   countDiff,
@@ -9,6 +10,7 @@ import {
   isValidEan13,
   logMovement,
   num,
+  readSheet,
   str,
   toBaseQty,
 } from "./inventory-utils";
@@ -39,6 +41,34 @@ describe("inventory rules", () => {
     expect(countDiff(10, 12).label).toBe("زيادة");
     expect(countDiff(10, 7)).toEqual({ diff: -3, label: "نقص" });
     expect(countDiff(5, 5).label).toBe("مطابق");
+  });
+});
+
+describe("spreadsheet import", () => {
+  it("reads a synthetic Excel workbook with Arabic product data", async () => {
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(
+      workbook,
+      XLSX.utils.json_to_sheet([{ name: "أرز", price: 125 }]),
+      "Products",
+    );
+    const bytes = XLSX.write(workbook, { bookType: "xlsx", type: "array" }) as ArrayBuffer;
+    const file = { arrayBuffer: async () => bytes } as File;
+    expect(await readSheet(file)).toEqual([{ name: "أرز", price: 125 }]);
+  });
+
+  it("reads a synthetic UTF-8 CSV file", async () => {
+    const bytes = new TextEncoder().encode("name,price\nسكر,50\n");
+    const buffer = new ArrayBuffer(bytes.length);
+    new Uint8Array(buffer).set(bytes);
+    const file = { name: "products.csv", arrayBuffer: async () => buffer } as File;
+    expect(await readSheet(file)).toEqual([{ name: "سكر", price: 50 }]);
+  });
+
+  it("retains the previous decoding for non-UTF-8 CSV files", async () => {
+    const bytes = new Uint8Array([110, 97, 109, 101, 10, 99, 97, 102, 233, 10]);
+    const file = { name: "products.csv", arrayBuffer: async () => bytes.buffer } as File;
+    expect(await readSheet(file)).toEqual([{ name: "café" }]);
   });
 });
 

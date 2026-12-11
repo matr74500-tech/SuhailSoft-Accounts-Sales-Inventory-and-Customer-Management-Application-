@@ -21,9 +21,9 @@ export default defineConfig({
         base: "/",
         scope: "/",
         filename: "sw.js",
-        outDir: "dist/client",
+        outDir: ".output/public",
         workbox: {
-          globPatterns: ["**/*.{js,css,ico,html,png,svg,webp,woff2}"],
+          globPatterns: ["**/*.{js,css,ico,html,png,svg,webp,woff2,ttf}"],
           navigateFallback: null,
           runtimeCaching: [
             {
