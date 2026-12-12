@@ -170,23 +170,42 @@ function InventoryPage() {
     );
   }
 
+  /** Maximum number of rows we’ll process in one import. */
+  const MAX_IMPORT_ROWS = 500;
+
   async function importExcel(file?: File) {
     if (!file) return;
+
     setImporting(true);
+
     try {
       const rows = await readSheet(file);
+
+      // ----- reject too‑large files -------------------------------------------------
+      if (rows.length > MAX_IMPORT_ROWS) {
+        toast.error(`الملف يحتوي على ${rows.length} row - الحد الأقصى ${MAX_IMPORT_ROWS}`);
+        return;
+      }
+
+      // ----- build a quick category lookup -----------------------------------------
+      const catMap = new Map(categories.map(c => [c.name, c.id]));
+
       let added = 0,
         updated = 0;
+
       for (const r of rows) {
         const name = str(r["الاسم"]);
-        if (!name) continue;
+        if (!name) continue; // skip empty rows
+
         const catName = str(r["الفئة"]);
+        const categoryId = catMap.get(catName) ?? null;
+
         const row = {
           name,
           description: str(r["الوصف"]) || null,
           model_no: str(r["الموديل"]) || null,
           barcode: str(r["الباركود"]) || null,
-          category_id: categories.find((c) => c.name === catName)?.id ?? null,
+          category_id: categoryId,
           shelf: str(r["الرف"]) || null,
           unit: str(r["الوحدة"]) || "حبة",
           major_unit: str(r["الوحدة الكبرى"]) || null,
@@ -195,11 +214,14 @@ function InventoryPage() {
           supplier: str(r["المورد"]) || null,
           ...Object.fromEntries(PRICE_TIERS.map((t) => [t.key, num(r[t.label])])),
         };
+
+        // ----- check if a product with the same barcode / code already exists -----
         const existing = products.find(
           (p) =>
             (row.barcode && p.barcode === row.barcode) ||
             (str(r["الكود"]) && p.code === str(r["الكود"])),
         );
+
         const allowedRow = Object.fromEntries(
           Object.entries(row).filter(
             ([k]) =>
@@ -208,22 +230,40 @@ function InventoryPage() {
                 canAction("prices.update")),
           ),
         );
-        const { error } = existing
-          ? await supabase
-              .from("products")
-              .update(allowedRow as Partial<typeof row>)
-              .eq("id", existing.id)
-          : await supabase.from("products").insert(allowedRow as typeof row);
-        if (error) toast.error(`${name}: ${error.message}`);
-        else if (existing) updated++;
-        else added++;
+
+        try {
+          const { error } = existing
+            ? await supabase
+                .from("products")
+                .update(allowedRow as Partial<typeof row>)
+                .eq("id", existing.id)
+            : await supabase.from("products").insert(allowedRow as typeof row);
+
+          if (error) {
+            toast.error(`${name}: ${error.message}`);
+          } else if (existing) {
+            updated++;
+          } else {
+            added++;
+          }
+        } catch (rowErr) {
+          // Network / auth error for this row – show it and keep going
+          toast.error(`${name}: خطأ في الاتصال`);
+        }
       }
+
       toast.success(`تمت إضافة ${added} وتحديث ${updated} صنف`);
-    } catch {
+    } catch (globalErr) {
+      // Global catch‑all (e.g. readSheet failure)
       toast.error("تعذر قراءة الملف");
+    } finally {
+      // --------------------------------------------------------------
+      // 1️⃣ Always hide the spinner
+      setImporting(false);
+
+      // 2️⃣ Reset the file‑input so the user can pick another file
+      if (fileRef.current) fileRef.current.value = "";
     }
-    setImporting(false);
-    if (fileRef.current) fileRef.current.value = "";
   }
 
   return (
